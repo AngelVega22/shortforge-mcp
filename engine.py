@@ -1,0 +1,215 @@
+"""Motor de edicion para Reels (9:16) basado solo en ffmpeg. Gratis, sin APIs."""
+import json
+import os
+import subprocess
+import tempfile
+
+W, H, FPS = 1080, 1920, 30
+
+GRADES = {
+    "none": "",
+    "warm": "eq=saturation=1.15:contrast=1.05,colorbalance=rs=.06:bs=-.06",
+    "cool": "eq=saturation=1.05:contrast=1.05,colorbalance=rs=-.05:bs=.07",
+    "punchy": "eq=saturation=1.35:contrast=1.15:brightness=0.02,unsharp=5:5:0.8",
+    "cinematic": "eq=saturation=0.9:contrast=1.15,colorbalance=rs=.05:bs=.05:gs=-.02,vignette=PI/5",
+    "bw": "hue=s=0,eq=contrast=1.2",
+}
+
+
+def run(cmd):
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode != 0:
+        raise RuntimeError("ffmpeg fallo:\n" + p.stderr[-2000:])
+    return p.stdout
+
+
+def probe(path):
+    out = run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height",
+               "-of", "json", path])
+    d = json.loads(out)
+    vs = [s for s in d["streams"] if s["codec_type"] == "video"]
+    return {"duration": float(d["format"]["duration"]),
+            "width": vs[0]["width"] if vs else None, "height": vs[0]["height"] if vs else None,
+            "has_video": bool(vs), "has_audio": any(s["codec_type"] == "audio" for s in d["streams"])}
+
+
+def normalize_clip(clip, out):
+    """Clip -> 1080x1920@30, con recorte, velocidad, zoom punch y color grade."""
+    src = clip["path"]
+    info = probe(src)
+    start = float(clip.get("start", 0))
+    end = float(clip.get("end", info["duration"]))
+    speed = float(clip.get("speed", 1.0))
+    dur = (end - start) / speed
+    fit = clip.get("fit", "cover")  # cover = recorta | blur = fondo difuminado
+    if fit == "blur":
+        base = (f"split[a][b];[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                f"boxblur=30:5[bg];[b]scale={W}:{H}:force_original_aspect_ratio=decrease[fg];"
+                f"[bg][fg]overlay=(W-w)/2:(H-h)/2")
+    else:
+        base = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
+    chain = [f"setpts=(PTS-STARTPTS)/{speed}", base, f"fps={FPS}"]
+    zoom = clip.get("zoom")  # "in" | "out" | "punch"
+    if zoom:
+        k = 0.10
+        if zoom == "in":
+            z = f"1+{k}*t/{dur:.3f}"
+        elif zoom == "out":
+            z = f"1+{k}-{k}*t/{dur:.3f}"
+        else:  # punch: golpe de zoom rapido al inicio que se relaja
+            z = f"1+{k}*exp(-6*t)"
+        chain.append(f"scale=w='trunc({W}*({z})/2)*2':h='trunc({H}*({z})/2)*2':eval=frame,crop={W}:{H}")
+    g = GRADES.get(clip.get("grade", "none"), "")
+    if g:
+        chain.append(g)
+    chain.append("format=yuv420p,setsar=1")
+    # el filtro 'blur' usa split+overlay, por eso va como filter_complex
+    fc = ",".join(chain[:1]) + "," + chain[1] + "," + ",".join(chain[2:]) if fit != "blur" else \
+        chain[0] + "," + chain[1] + "," + ",".join(chain[2:])
+    run(["ffmpeg", "-y", "-ss", str(start), "-t", str(end - start), "-i", src, "-an",
+         "-filter_complex", f"[0:v]{fc}[v]", "-map", "[v]", "-r", str(FPS),
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out])
+    return dur
+
+
+def join_clips(files, durs, transition, tdur, out):
+    if len(files) == 1:
+        run(["ffmpeg", "-y", "-i", files[0], "-c", "copy", out])
+        return sum(durs)
+    inputs = []
+    for f in files:
+        inputs += ["-i", f]
+    parts, last, acc = [], "[0:v]", durs[0]
+    for i in range(1, len(files)):
+        off = acc - tdur
+        tag = f"[x{i}]"
+        parts.append(f"{last}[{i}:v]xfade=transition={transition}:duration={tdur}:offset={off:.3f}{tag}")
+        last, acc = tag, acc + durs[i] - tdur
+    run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(parts), "-map", last,
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out])
+    return acc
+
+
+# ---------------- subtitulos / textos (ASS) ----------------
+
+def _t(s):
+    h, r = divmod(max(s, 0), 3600)
+    m, r = divmod(r, 60)
+    return f"{int(h)}:{int(m):02d}:{r:05.2f}"
+
+
+def _esc(s):
+    return s.replace("\\", "").replace("{", "(").replace("}", ")")
+
+
+def build_ass(words, texts, style):
+    hi = style.get("highlight", "00E5FF")[::-1]  # RRGGBB -> BBGGRR (ASS)
+    hi = "".join(style.get("highlight", "FFD400")[i:i + 2] for i in (4, 2, 0))
+    size = style.get("size", 84)
+    font = style.get("font", "Inter")
+    pos_y = style.get("y", 1350)
+    lines = [
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 2", "",
+        "[V4+ Styles]",
+        "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,"
+        "Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,"
+        "MarginV,Encoding",
+        f"Style: Cap,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1",
+        f"Style: Title,{font},{style.get('title_size', 110)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,8,4,5,70,70,0,1",
+        "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
+    ]
+    n = int(style.get("words_per_line", 3))
+    for g in range(0, len(words), n):
+        grp = words[g:g + n]
+        for i, w in enumerate(grp):
+            s = w["s"]
+            e = grp[i + 1]["s"] if i + 1 < len(grp) else w["e"]
+            txt = []
+            for j, x in enumerate(grp):
+                word = _esc(x["w"]).upper() if style.get("upper", True) else _esc(x["w"])
+                if j == i:
+                    txt.append(f"{{\\c&H{hi}&\\fscx115\\fscy115}}{word}{{\\c&HFFFFFF&\\fscx100\\fscy100}}")
+                else:
+                    txt.append(word)
+            pop = "{\\fscx80\\fscy80\\t(0,90,\\fscx100\\fscy100)}"
+            lines.append(f"Dialogue: 1,{_t(s)},{_t(e)},Cap,,0,0,0,,{{\\pos({W // 2},{pos_y})}}{pop}" + " ".join(txt))
+    pos = {"top": 360, "center": H // 2, "bottom": 1500}
+    for t in texts:
+        y = pos.get(t.get("position", "top"), 360)
+        anim = t.get("anim", "pop")
+        fx = {"pop": "{\\fscx40\\fscy40\\t(0,180,\\fscx100\\fscy100)\\fad(0,150)}",
+              "fade": "{\\fad(250,250)}",
+              "slide": f"{{\\move({W // 2},{y + 120},{W // 2},{y},0,250)\\fad(150,150)}}"}[anim]
+        p = "" if anim == "slide" else f"{{\\pos({W // 2},{y})}}"
+        lines.append(f"Dialogue: 2,{_t(t['start'])},{_t(t['end'])},Title,,0,0,0,,{p}{fx}{_esc(t['text'])}")
+    return "\n".join(lines) + "\n"
+
+
+def estimate_words(text, duration, lead=0.05):
+    """Tiempos aproximados por palabra (proporcional a letras) cuando no hay Whisper."""
+    toks = text.split()
+    weights = [max(len(t.strip('.,;:!?¡¿')), 2) + (4 if t[-1] in ".,;:!?" else 0) for t in toks]
+    total, t0, out = sum(weights), lead, []
+    span = duration - lead
+    for tok, w in zip(toks, weights):
+        d = span * w / total
+        out.append({"w": tok, "s": round(t0, 3), "e": round(t0 + d, 3)})
+        t0 += d
+    return out
+
+
+def render(spec):
+    """Renderiza un reel completo a partir de un timeline JSON."""
+    out = os.path.abspath(spec.get("out", "out/reel.mp4"))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="reel_")
+    files, durs = [], []
+    for i, c in enumerate(spec["clips"]):
+        f = os.path.join(tmp, f"c{i}.mp4")
+        durs.append(normalize_clip(c, f))
+        files.append(f)
+    joined = os.path.join(tmp, "joined.mp4")
+    total = join_clips(files, durs, spec.get("transition", "fade"), float(spec.get("transition_dur", 0.25)), joined)
+
+    voice, music = spec.get("voice"), spec.get("music")
+    vdur = probe(voice)["duration"] if voice else None
+    words = spec.get("words")
+    if not words and spec.get("script") and vdur:
+        words = estimate_words(spec["script"], vdur)
+    ass = build_ass(words or [], spec.get("texts", []), spec.get("caption_style", {}))
+    ass_path = os.path.join(tmp, "subs.ass")
+    open(ass_path, "w", encoding="utf-8").write(ass)
+
+    vf = f"subtitles={ass_path}"
+    cmd = ["ffmpeg", "-y", "-i", joined]
+    afc, amap = "", []
+    idx = 1
+    if voice:
+        cmd += ["-i", voice]
+        vi = idx
+        idx += 1
+    if music:
+        cmd += ["-stream_loop", "-1", "-i", music]
+        mi = idx
+    if voice and music:
+        mv = float(spec.get("music_volume", 0.18))
+        afc = (f"[{vi}:a]loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[vo][sc];"
+               f"[{mi}:a]volume={mv}[m];[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md];"
+               f"[vo][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95,atrim=0:{total:.3f}[a]")
+    elif voice:
+        afc = f"[{vi}:a]loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:{total:.3f}[a]"
+    elif music:
+        afc = f"[{mi}:a]volume={spec.get('music_volume', 0.5)},afade=t=out:st={total - 1:.3f}:d=1,atrim=0:{total:.3f}[a]"
+    fc = f"[0:v]{vf}[v]" + (";" + afc if afc else "")
+    cmd += ["-filter_complex", fc, "-map", "[v]"]
+    if afc:
+        cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+    cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", out]
+    run(cmd)
+    return {"out": out, "duration": round(total, 2), **{k: v for k, v in probe(out).items() if k in ("width", "height")}}
+
+
+def frame(video, t, out):
+    run(["ffmpeg", "-y", "-ss", str(t), "-i", video, "-frames:v", "1", out])
+    return out

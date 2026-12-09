@@ -1,0 +1,3 @@
+# opcional, en tu PC (gratis):
+# faster-whisper   -> transcripcion con tiempos por palabra
+# TTS              -> clonacion de voz XTTS-v2 (coqui)

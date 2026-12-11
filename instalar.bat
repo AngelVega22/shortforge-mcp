@@ -5,6 +5,9 @@ set "PY=%~dp0.venv311\Scripts\python.exe"
 if not exist "%PY%" set "PY=%~dp0.venv\Scripts\python.exe"
 set "PYW=%PY:python.exe=pythonw.exe%"
 
+echo [0/4] Instalando dependencias (Whisper para subtitulos exactos)...
+"%PY%" -m pip install -q -r "%~dp0requirements.txt"
+
 echo [1/4] Conectando el MCP a Claude Code...
 claude mcp remove shortforge --scope user >nul 2>&1
 claude mcp add shortforge --scope user -- "%PY%" "%~dp0server.py"

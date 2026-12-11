@@ -69,8 +69,8 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
             subprocess.run(["espeak-ng", "-v", language, "-s", "165", "-w", out, text], check=True)
         else:
             return {"error": "Instala TTS (XTTS) para clonar voz o espeak-ng para voz generica."}
-    except ImportError:
-        return {"error": "pip install coqui-tts   (clonacion XTTS-v2, descarga ~2 GB la primera vez)"}
+    except ImportError as e:
+        return {"error": f"Falta una dependencia para XTTS: {e}. Prueba: pip install coqui-tts torch torchaudio"}
     return {"out": out, "duration": engine.probe(out)["duration"]}
 
 

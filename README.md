@@ -15,7 +15,7 @@ Requisitos: ffmpeg y Python 3.10+.
 
 ## Opcional (gratis, en tu PC)
     pip install faster-whisper   # tiempos exactos por palabra
-    pip install coqui-tts              # clonar tu voz con XTTS-v2 (~2 GB la primera vez)
+    pip install coqui-tts torch torchaudio  # clonar tu voz con XTTS-v2 (~2 GB la primera vez)
 
 Pon tu muestra de voz (6-30 s) en `voice/` (está en .gitignore, no se sube).
 

@@ -210,8 +210,16 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
             import torch
             import torchaudio as ta
             from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-            dev = "cuda" if torch.cuda.is_available() else "cpu"
-            model = ChatterboxMultilingualTTS.from_pretrained(device=dev)
+            devs = (["cuda"] if torch.cuda.is_available() else
+                    ["mps"] if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else []) + ["cpu"]
+            model = None
+            for dev in devs:  # prueba GPU / Apple Silicon y cae a CPU si falla
+                try:
+                    model = ChatterboxMultilingualTTS.from_pretrained(device=dev)
+                    break
+                except Exception:
+                    if dev == "cpu":
+                        raise
             wav = model.generate(text, language_id=language, audio_prompt_path=reference_voice)
             ta.save(out, wav, model.sr)
         elif reference_voice and engine_name == "xtts":

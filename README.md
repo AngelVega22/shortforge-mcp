@@ -84,3 +84,9 @@ Claude corrige y repite hasta 3 veces antes de entregar. Tambien puedes llamar a
 El menu compacto oculta las opciones de programas: usa Shift + clic derecho, o ejecuta una vez
 `menu_clasico_windows11.bat` (opcional; se deshace con `menu_clasico_deshacer.bat`).
 La ventana Shortforge recuerda tu ultima carpeta y estilo.
+
+## macOS
+    bash instalar_mac.sh
+Instala ffmpeg y Python 3.11 con Homebrew, crea el entorno, conecta el MCP, instala los agentes y deja
+`Shortforge.command` en el Escritorio (doble clic: eliges carpeta, escribes el tema y se abre Terminal con Claude Code).
+La voz usa la GPU de Apple Silicon (MPS) si funciona y, si no, la CPU.

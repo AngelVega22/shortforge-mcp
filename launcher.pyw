@@ -35,10 +35,21 @@ def crear(folder, tema, estilo, root):
     prompt = (f"Usa el MCP shortforge en esta carpeta. Tema del short: {tema or 'elige tú un tema según los clips'}. "
               f"Estilo: {estilo}. Haz todo el flujo del prompt /short sin preguntarme nada más: "
               "guion, voz con mi muestra, subtítulos, revisión de calidad y entrega.").replace('"', "'")
-    cmd = f'cmd /k claude "{prompt}" ' + " ".join(PERMISOS)
-    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
-    subprocess.Popen(cmd, cwd=folder, creationflags=flags)
+    if sys.platform == "darwin":  # macOS: abre Terminal
+        import shlex
+        sh = f"cd {shlex.quote(folder)} && claude {shlex.quote(prompt)} " + " ".join(PERMISOS)
+        sh = sh.replace("\\", "\\\\").replace('"', '\\"')
+        subprocess.Popen(["osascript", "-e", f'tell application "Terminal" to do script "{sh}"',
+                          "-e", 'tell application "Terminal" to activate'])
+    else:
+        cmd = f'cmd /k claude "{prompt}" ' + " ".join(PERMISOS)
+        subprocess.Popen(cmd, cwd=folder, creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
     status.set("Listo: se abrió Claude Code. El video aparecerá en tu carpeta como short_01.mp4")
+
+
+def abrir(p):
+    if os.path.isdir(p):
+        subprocess.Popen(["open", p]) if sys.platform == "darwin" else os.startfile(p)
 
 
 root = tk.Tk()
@@ -64,7 +75,7 @@ e.focus_set()
 ttk.Label(root, text="Estilo").pack(anchor="w", **pad)
 ttk.Combobox(root, textvariable=estilo_var, values=list(ESTILOS), state="readonly").pack(anchor="w", padx=16)
 ttk.Button(root, text="Crear short", command=lambda: crear(folder_var.get(), tema_var.get(), ESTILOS[estilo_var.get()], root)).pack(pady=14, ipadx=24, ipady=6)
-ttk.Button(root, text="Abrir carpeta", command=lambda: os.startfile(folder_var.get()) if os.path.isdir(folder_var.get()) else None).pack(anchor="e", padx=16)
+ttk.Button(root, text="Abrir carpeta", command=lambda: abrir(folder_var.get())).pack(anchor="e", padx=16)
 ttk.Label(root, textvariable=status, foreground="#555").pack(anchor="w", padx=16)
 root.bind("<Return>", lambda _e: crear(folder_var.get(), tema_var.get(), ESTILOS[estilo_var.get()], root))
 root.mainloop()

@@ -56,3 +56,11 @@ Se recomienda un venv aparte con Python 3.11:
 
 Funciona en CPU pero es lento; con GPU NVIDIA es mucho mas rapido. Las voces salen con una marca de agua
 inaudible (PerTh). XTTS-v2 sigue disponible con `--engine xtts` (solo uso no comercial).
+
+## Uso rapido (Windows)
+    shortforge voz "Hola, esta es mi voz"          # usa voice\muestra.wav y guarda en out\voz.wav
+    shortforge voz guion.txt --out out\guion.wav   # texto largo desde archivo
+    shortforge render examples\ejemplo.json
+
+Conectar a Claude Code una sola vez (luego solo hablas): doble clic a `conectar_claude.bat`.
+Despues, en Claude Code: "genera la voz de este guion con mi muestra y monta un short con los clips de esta carpeta".

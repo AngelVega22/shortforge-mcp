@@ -634,7 +634,7 @@ def render_animation(kind, spec, out, with_music=True):
     audio = os.path.splitext(out)[0] + "_audio.wav"
     make_audio(audio, dur, ev, style, with_music)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-i", audio, "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+           "-i", "-", "-i", audio, "-af", "loudnorm=I=-14:TP=-2:LRA=9", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:

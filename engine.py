@@ -1,6 +1,7 @@
 """Motor de edicion para Reels (9:16) basado solo en ffmpeg. Gratis, sin APIs."""
 import json
 import os
+import re
 import subprocess
 import tempfile
 
@@ -384,16 +385,18 @@ def render(spec):
     mv = max(float(spec.get("music_volume", 0.15)), 0.01)
     voice_lufs = float(spec.get("voice_lufs", -14))
     # el fondo se fija en LUFS reales: con voz ~14 dB por debajo de ella; sin voz mas presente
-    bed = (-28 + 20 * math.log10(mv / 0.15)) if voice else (-17 + 20 * math.log10(mv / 0.5))
-    bed = min(bed, voice_lufs - 6 if voice else -12)
+    bed = (-28 + 20 * math.log10(mv / 0.15)) if voice else (-15 + 20 * math.log10(mv / 0.5))
+    bed = min(bed, voice_lufs - 6 if voice else -11)
     sfx_v = float(spec.get("sfx_volume", 0.32))
     if voice:  # limpia graves, comprime y da presencia: voz mas clara y fuerte
-        ch.append(f"[{vi}:a]highpass=f=70,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
-                  f"equalizer=f=3200:t=q:w=1:g=2,loudnorm=I={voice_lufs}:TP=-2:LRA=7" + ",apad[vo]")
+        ch.append(f"[{vi}:a]apad=pad_dur=2.5,highpass=f=70,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
+                  f"equalizer=f=3200:t=q:w=1:g=2,loudnorm=I={voice_lufs}:TP=-2:LRA=7,atrim=0:{vdur + 0.6:.2f},apad[vo]")
         mix.append("[vo]")
     if music:
         fade = f"afade=t=out:st={max(total - 1, 0):.3f}:d=1"
-        base = f"[{mi}:a]atrim=0:{total + 1:.2f},asetpts=PTS-STARTPTS,loudnorm=I={bed:.1f}:TP=-3:LRA=7,{fade}"
+        # se rellena con silencio antes de loudnorm porque este filtro se come el final del audio
+        base = (f"[{mi}:a]atrim=0:{total + 1:.2f},asetpts=PTS-STARTPTS,apad=whole_dur={total + 4:.2f},"
+                f"loudnorm=I={bed:.1f}:TP=-3:LRA=7,atrim=0:{total + 0.5:.2f},{fade}")
         ch.append(base + "[md]")  # sin sidechain: el fondo ya va ~14 dB por debajo de la voz y no se corta al acabar esta
         mix.append("[md]")
     if sfx_path:
@@ -403,13 +406,31 @@ def render(spec):
     if mix:
         body = (mix[0] + "anull") if len(mix) == 1 else "".join(mix) + f"amix=inputs={len(mix)}:duration=longest:normalize=0"
         # voz y sidechain se rellenan con silencio (apad): el fondo y los efectos no se cortan cuando acaba la voz
-        afc = ";".join(ch + [f"{body},atrim=0:{total:.3f},asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-2:LRA=9,alimiter=limit=0.89:level=0[a]"])
+        glue = "" if voice else ",acompressor=threshold=-20dB:ratio=4:attack=3:release=60:makeup=3"  # sin voz: doma los golpes del bombo para poder subir el volumen
+        afc = ";".join(ch + [f"{body},atrim=0:{total:.3f},asetpts=PTS-STARTPTS{glue}[a]"])
     audio_report = {"voz_lufs": voice_lufs if voice else None, "musica_fondo_lufs": round(bed, 1) if music else None,
                     "voz_sobre_musica_db": round(voice_lufs - bed, 1) if (voice and music) else None,
                     "sfx_pico_db": round(20 * math.log10(max(sfx_v * 0.9, 1e-4)), 1) if sfx_path else None}
-    fc = f"[0:v]{vf}[v]" + (";" + afc if afc else "")
+    final_af = None
+    if afc:  # normalizacion de sonoridad en DOS pasadas: mezcla -> medir -> ajuste lineal exacto a -14 LUFS
+        mix_wav = os.path.join(tmp, "mix.wav")
+        run(cmd + ["-filter_complex", afc, "-map", "[a]", "-vn", "-t", f"{total:.3f}", "-ar", "48000", mix_wav], cwd=tmp)
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", mix_wav, "-af",
+                            "loudnorm=I=-14:TP=-2:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
+        import json as _json
+        m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr, re.S)
+        try:
+            d = _json.loads(m.group(0))
+            ok = float(d["input_i"]) > -70
+        except Exception:
+            ok = False
+        final_af = ("loudnorm=I=-14:TP=-2:LRA=9" + (f":measured_I={d['input_i']}:measured_LRA={d['input_lra']}:measured_TP={d['input_tp']}"
+                    f":measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true" if ok else "") +
+                    ",alimiter=limit=0.79:level=0")
+    cmd = ["ffmpeg", "-y", "-i", joined] + (["-i", mix_wav] if final_af else [])
+    fc = f"[0:v]{vf}[v]" + (f";[1:a]{final_af}[a]" if final_af else "")
     cmd += ["-filter_complex", fc, "-map", "[v]"]
-    if afc:
+    if final_af:
         cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", out]

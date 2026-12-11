@@ -359,7 +359,7 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
     script + narrate=True: ademas la locutas con tu voz clonada y subtitulos."""
     if kind not in animations.KINDS:
         return {"error": f"kind debe ser uno de {list(animations.KINDS)}"}
-    spec = spec or ANIM_EXAMPLES[kind]
+    spec = {**ANIM_EXAMPLES[kind], **(spec or {})}  # lo que falte se completa con el ejemplo
     folder = _folder(folder)
     os.makedirs(folder, exist_ok=True)
     if script and (narrate or voice_file):
@@ -402,7 +402,9 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                 c["hold"] = round(d + pad - u, 3)
             tl.append(c)
         elif "anim" in sg:
-            sp = dict(sg.get("spec") or ANIM_EXAMPLES[sg["anim"]])
+            if sg["anim"] not in animations.KINDS:
+                return {"error": f"anim debe ser uno de {list(animations.KINDS)}"}
+            sp = {**ANIM_EXAMPLES[sg["anim"]], **(sg.get("spec") or {})}  # lo que falte se completa con el ejemplo
             d = float(sp.get("dur", 10))
             sp["dur"] = d + pad
             ap = os.path.join(folder, f"_anim_{i}.mp4")
@@ -450,7 +452,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         ms = [a for a in _scan(folder)[2]]
         music = ms[0] if ms else ""
     cap = dict(preset["caption"])
-    cap.update({"theme": theme, "progress": True})
+    cap.update({"theme": theme, "progress": True, "y": 1480})
     out = os.path.join(folder, name)
     res = engine.render({"clips": tl, "transition": preset["transition"], "transition_dur": tdur,
                          "voice": voice if has_voice else None, "script": script, "words": words,
@@ -567,6 +569,20 @@ def check_setup() -> dict:
     return {**r, "listo": not fix, "pendiente": fix}
 
 
+def _chunks(text, limit=230):
+    """Agrupa frases en trozos de <= limit caracteres para el TTS."""
+    out, cur = [], ""
+    for s in _sentences(text) or [text]:
+        if cur and len(cur) + len(s) + 1 > limit:
+            out.append(cur)
+            cur = s
+        else:
+            cur = (cur + " " + s).strip()
+    if cur:
+        out.append(cur)
+    return out
+
+
 @mcp.tool()
 def generate_voice(text: str, out: str = "", reference_voice: str = "", language: str = "es",
                    engine_name: str = "chatterbox") -> dict:
@@ -589,8 +605,11 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                 except Exception:
                     if dev == "cpu":
                         raise
-            wav = model.generate(text, language_id=language, audio_prompt_path=reference_voice)
-            ta.save(out, wav, model.sr)
+            parts = []
+            for c in _chunks(text):  # por trozos: los textos largos no se cortan ni pierden la voz
+                parts += [model.generate(c, language_id=language, audio_prompt_path=reference_voice),
+                          torch.zeros(1, int(0.22 * model.sr))]
+            ta.save(out, torch.cat([p.reshape(1, -1).cpu() for p in parts[:-1]], dim=1), model.sr)
         elif reference_voice and engine_name == "xtts":
             from TTS.api import TTS
             TTS("tts_models/multilingual/multi-dataset/xtts_v2").tts_to_file(

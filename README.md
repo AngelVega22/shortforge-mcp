@@ -108,3 +108,17 @@ Ejemplo de mezcla (en Claude Code: "mezcla mi clip con una animacion de reparto 
                    {"gen":"Y ASI DE FACIL","dur":3}], script="...", style="neon")
 
 Todavia no incluye: `cross-section` ni personajes estilo 3D (`zack-d-films`).
+
+## Videos tipo redes (sin clips) — escenas virales
+
+`make_short` en modo generado crea **una escena por idea corta** (cada 2-3 s): emoji-sticker animado con rebote,
+rayos y flash de impacto, **contador de numeros** (cuenta de 0 a `$1,200` o `73%`), subtitulos palabra por palabra,
+**whoosh en cada corte, pop y ding**, y una **musica groove** sintetizada si no pones una. Todo gratis.
+Para dirigirlo tu mismo: `beats=[{"text": "...", "emoji": "💰", "number": "$1,200", "query": "money counting"}]`.
+
+### Videos reales de stock (gratis, opcional)
+1. Crea una clave gratis en https://www.pexels.com/api/ (1 minuto).
+2. Dile a Claude: `set_pexels_key <tu clave>` (o variable `PEXELS_API_KEY`).
+3. `make_short` alternara automaticamente **videos verticales reales** (por el `query` de cada beat) con las escenas animadas.
+
+Emojis: Twemoji (CC-BY 4.0), se descargan una vez a `~/.shortforge/emoji`.

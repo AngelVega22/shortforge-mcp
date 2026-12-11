@@ -244,9 +244,9 @@ def build_ass(words, texts, style, warnings=None):
         lines += deco_events(style.get("theme", "sunset"), style["gen_ranges"], hi)
     if style.get("progress", True) and style.get("total"):
         lines.append(progress_event(style["total"], hi))
-    pos = {"top": 360, "center": H // 2, "bottom": 1500}
+    pos = {"top": 290, "center": H // 2, "bottom": 1500}
     for t in texts:
-        y = pos.get(t.get("position", "top"), 360)
+        y = pos.get(t.get("position", "top"), 290)
         anim = t.get("anim", "pop")
         tl, ts, fits = wrap_fit(t["text"], style.get("title_size", 110))
         if not fits:
@@ -279,10 +279,33 @@ def render(spec):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="reel_")
     files, durs = [], []
+    jobs = {}
     for i, c in enumerate(spec["clips"]):
         f = os.path.join(tmp, f"c{i}.mp4")
-        durs.append(gen_clip(c["gen"], float(c["dur"]), int(c.get("idx", i)), f) if "gen" in c else normalize_clip(c, f))
         files.append(f)
+        if "scene" in c:
+            jobs[i] = (c["scene"], c.get("theme", "sunset"), float(c["dur"]), int(c.get("idx", i)), f)
+    done = {}
+    if len(jobs) > 1:  # las escenas son independientes: se renderizan en paralelo
+        try:
+            from concurrent.futures import ProcessPoolExecutor
+            import scenes
+            with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 2, len(jobs))) as ex:
+                futs = {i: ex.submit(scenes.render_scene, *a) for i, a in jobs.items()}
+                done = {i: fu.result() for i, fu in futs.items()}
+        except Exception:
+            done = {}
+    for i, c in enumerate(spec["clips"]):
+        f = files[i]
+        if i in done:
+            durs.append(done[i])
+        elif "scene" in c:
+            import scenes
+            durs.append(scenes.render_scene(*jobs[i]))
+        elif "gen" in c:
+            durs.append(gen_clip(c["gen"], float(c["dur"]), int(c.get("idx", i)), f))
+        else:
+            durs.append(normalize_clip(c, f))
     joined = os.path.join(tmp, "joined.mp4")
     total = join_clips(files, durs, spec.get("transition", "fade"), float(spec.get("transition_dur", 0.25)), joined)
 
@@ -302,29 +325,51 @@ def render(spec):
 
     vf = "subtitles=subs.ass"  # ruta relativa: evita problemas con C:\\ y ":" en Windows
     cmd = ["ffmpeg", "-y", "-i", joined]
-    afc, amap = "", []
-    idx = 1
+    # SFX: whoosh en cada corte + eventos extra (pop / ding) del llamador
+    sfx_path = None
+    if spec.get("sfx", True):
+        import scenes
+        ev, acc = [], 0.0
+        for k, dd in enumerate(durs[:-1]):
+            acc += dd - float(spec.get("transition_dur", 0.25))
+            ev.append((max(acc - 0.05, 0), "whoosh"))
+        ev += [tuple(e) for e in spec.get("sfx_events", [])]
+        if ev:
+            sfx_path = scenes.sfx_track(ev, total, os.path.join(tmp, "sfx.wav"))
+    idx, vi, mi, si = 1, None, None, None
     if voice:
         cmd += ["-i", voice]
-        vi = idx
-        idx += 1
+        vi, idx = idx, idx + 1
     if music:
         cmd += ["-stream_loop", "-1", "-i", music]
-        mi = idx
-    if voice and music:
+        mi, idx = idx, idx + 1
+    if sfx_path:
+        cmd += ["-i", sfx_path]
+        si = idx
+    ch, mix = [], []
+    ln = "loudnorm=I=-16:TP=-1.5:LRA=11"
+    if voice:
+        ch.append(f"[{vi}:a]{ln}" + (",asplit=2[vo][sc]" if music else "[vo]"))
+        mix.append("[vo]")
+    if music:
         mv = float(spec.get("music_volume", 0.18))
-        afc = (f"[{vi}:a]loudnorm=I=-16:TP=-1.5:LRA=11,asplit=2[vo][sc];"
-               f"[{mi}:a]volume={mv}[m];[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md];"
-               f"[vo][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95,atrim=0:{total:.3f}[a]")
-    elif voice:
-        afc = f"[{vi}:a]loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:{total:.3f}[a]"
-    elif music:
-        afc = f"[{mi}:a]loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st={total - 1:.3f}:d=1,atrim=0:{total:.3f}[a]"
+        if voice:
+            ch.append(f"[{mi}:a]volume={mv}[m];[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md]")
+        else:
+            ch.append(f"[{mi}:a]{ln},volume={mv * 1.6:.2f},afade=t=out:st={max(total - 1, 0):.3f}:d=1[md]")
+        mix.append("[md]")
+    if sfx_path:
+        ch.append(f"[{si}:a]volume={float(spec.get('sfx_volume', 0.55))}[sf]")
+        mix.append("[sf]")
+    afc = ""
+    if mix:
+        body = mix[0] + "anull" if len(mix) == 1 else "".join(mix) + f"amix=inputs={len(mix)}:duration=longest:normalize=0"
+        afc = ";".join(ch + [f"{body},alimiter=limit=0.95,atrim=0:{total:.3f}[a]"])
     fc = f"[0:v]{vf}[v]" + (";" + afc if afc else "")
     cmd += ["-filter_complex", fc, "-map", "[v]"]
     if afc:
         cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
-    cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+    cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", out]
     run(cmd, cwd=tmp)
     return {"out": out, "duration": round(total, 2), "warnings": warnings,

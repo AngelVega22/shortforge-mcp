@@ -13,6 +13,8 @@ from mcp.server.fastmcp import FastMCP
 import animations
 import engine
 import qa
+import scenes
+import stock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
@@ -23,6 +25,7 @@ mcp = FastMCP("shortforge", instructions=(
     "Crea videos cortos verticales 9:16 con o SIN clips (modo generado: fondos animados + texto) y estilos "
     "viral/cinematic/limpio/pixel/neon (list_templates). ANIMACIONES ilustradas sin clips: make_animation "
     "(money-split, chain-reaction, pixel-game, papercut); MEZCLAS de tus videos con animaciones: compose_video. Flujo: "
+    "Para videos tipo redes (sin clips) llama make_short con 'beats': una escena por idea corta con emoji, numero y query de stock en ingles. "
     "0) si algo falla, llama check_setup (dice exactamente que falta); 1) list_workspace(folder) para ver clips/audios; 2) escribe el guion (si el usuario no lo dio) "
     "ajustado a ~150 palabras/minuto; 3) make_short(folder, script, title, style) hace TODO: voz clonada, "
     "subtitulos palabra por palabra, efectos, musica y render; 4) revisa los fotogramas de 'previews' "
@@ -52,6 +55,12 @@ PRESETS = {
 }
 
 
+def _mark(out):
+    """Anota los videos que genera el MCP para no reutilizarlos como material de entrada."""
+    with open(os.path.join(os.path.dirname(out), ".shortforge_out"), "a", encoding="utf-8") as f:
+        f.write(os.path.basename(out) + "\n")
+
+
 def _folder(folder):
     return os.path.abspath(folder or os.getcwd())
 
@@ -59,10 +68,12 @@ def _folder(folder):
 def _scan(folder):
     folder = _folder(folder)
     vids, auds, txts = [], [], []
+    mk = os.path.join(folder, ".shortforge_out")
+    made = set(open(mk, encoding="utf-8").read().split("\n")) if os.path.exists(mk) else set()
     for n in sorted(os.listdir(folder)):
         p = os.path.join(folder, n)
         e = os.path.splitext(n)[1].lower()
-        if not os.path.isfile(p) or n.lower().startswith("short_"):
+        if not os.path.isfile(p) or n.lower().startswith(("short_", "_", "anim_", "mezcla_")) or n in made:
             continue
         if e in VIDEO_EXT:
             vids.append(p)
@@ -106,7 +117,8 @@ def _silence(path, seconds):
 def make_short(folder: str = "", script: str = "", title: str = "", style: str = "viral",
                mode: str = "auto", narrate: bool = True, cta: str = "", progress_bar: bool = True,
                clips: list = None, music: str = "", voice_file: str = "", voice_sample: str = "",
-               language: str = "es", music_volume: float = 0.0, name: str = "short_01.mp4") -> dict:
+               language: str = "es", music_volume: float = 0.0, name: str = "short_01.mp4",
+               beats: list = None, use_stock: bool = True, auto_music: bool = True, sfx: bool = True) -> dict:
     """TODO EN UNO: crea el short completo. Funciona CON o SIN videos.
 
     - mode: auto (usa tus clips si hay; si no, genera todo) | clips | generado (sin videos: fondos animados +
@@ -162,7 +174,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
         words = engine.estimate_words(script, vdur) if script else None
     needed = vdur + 0.4
     tdur = 0.25
-    tl, center, gen_r = [], [], []
+    tl, center, gen_r, sfx_ev = [], [], [], []
 
     if mode == "clips":
         n = len(vids)
@@ -175,38 +187,45 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
         if total < needed:
             tl[-1]["hold"] = round(needed - total, 3)
         visible_end = max(total, needed)
-    else:  # generado | mixto: una escena por frase
-        sents = _sentences(script) or [script]
+    else:  # generado | mixto: un beat = una escena
+        bl = scenes.plan_beats(script, beats)
+        sents = [b["text"] for b in bl]
         nw = [max(len(x.split()), 1) for x in sents]
         bounds, cum = [0.0], 0
         for k in range(len(sents) - 1):
             cum += nw[k]
             wi = min(len(words) - 1, round(cum / sum(nw) * len(words)))
-            bounds.append(max(words[wi]["s"], bounds[-1] + 1.2))
-        bounds.append(max(needed, bounds[-1] + 1.2))
-        cursors, vi = {}, 0
-        for i in range(len(sents)):
+            bounds.append(max(words[wi]["s"], bounds[-1] + 1.1))
+        bounds.append(max(needed, bounds[-1] + 1.1))
+        cursors, vi, stock_ok = {}, 0, use_stock and bool(stock.get_key())
+        stock_dir = os.path.join(folder, "stock")
+        for i, bt in enumerate(bl):
             d = bounds[i + 1] - bounds[i]
-            pad = tdur if i < len(sents) - 1 else 0
-            use_clip = mode == "mixto" and i % 2 == 0
-            if use_clip:
-                v = vids[vi % len(vids)]
+            pad = tdur if i < len(bl) - 1 else 0
+            src = None
+            if mode == "mixto" and i % 2 == 0:
+                src = vids[vi % len(vids)]
                 vi += 1
-                cd = engine.probe(v)["duration"]
+            elif stock_ok and not bt.get("number") and i % 3 != 1 and i < len(bl) - 1:
+                got = stock.search(bt.get("query", ""), stock_dir, 1, min_dur=min(d + pad, 4))
+                src = got[0] if got else None
+            if src:
+                cd = engine.probe(src)["duration"]
                 u = min(d + pad, cd)
-                st = cursors.get(v, 0.0)
+                st = cursors.get(src, 0.0)
                 if st + u > cd:
                     st = 0.0
-                cursors[v] = st + u
-                c = {"path": v, "start": round(st, 3), "end": round(st + u, 3), "grade": preset["grade"],
+                cursors[src] = st + u
+                c = {"path": src, "start": round(st, 3), "end": round(st + u, 3), "grade": preset["grade"],
                      "zoom": preset["zooms"][i % len(preset["zooms"])], "fit": "cover"}
                 if d + pad > u:
                     c["hold"] = round(d + pad - u, 3)
                 tl.append(c)
             else:
-                tl.append({"gen": theme, "dur": round(d + pad, 3), "idx": i})
-                center.append([round(bounds[i], 2), round(bounds[i + 1], 2)])
-                gen_r.append([round(bounds[i], 2), round(bounds[i + 1], 2)])
+                tl.append({"scene": bt, "theme": theme, "dur": round(d + pad, 3), "idx": i})
+                sfx_ev.append((round(bounds[i] + 0.08, 2), "pop"))
+                if bt.get("number"):
+                    sfx_ev.append((round(bounds[i] + 1.35, 2), "ding"))
         visible_end = bounds[-1]
 
     texts = [{"text": title, "start": 0.2, "end": min(3.0, needed), "position": "top", "anim": "pop"}] if title else []
@@ -217,21 +236,27 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                 tl[-1]["dur"] = round(tl[-1]["dur"] + tdur, 3)
             else:
                 tl[-1]["end"] = round(tl[-1]["end"], 3)
-        tl.append({"gen": theme, "dur": cta_d, "idx": len(tl)})
+        tl.append({"scene": {"text": cta, "emoji": "1f449"}, "theme": theme, "dur": cta_d, "idx": len(tl)})
         texts.append({"text": cta, "start": round(visible_end + 0.1, 2), "end": round(visible_end + cta_d - 0.2, 2),
-                      "position": "center", "anim": "pop"})
-        gen_r.append([round(visible_end, 2), round(visible_end + cta_d, 2)])
+                      "position": "bottom", "anim": "pop"})
+        sfx_ev.append((round(visible_end + 0.05, 2), "pop"))
 
     if not music and musics:
         music = musics[0]
+    if not music and auto_music:
+        music = scenes.groove(visible_end + (1.9 if cta else 0) + 1, os.path.join(folder, "_musica_auto.wav"),
+                              bpm={"cinematic": 88, "limpio": 100, "pixel": 124, "neon": 118}.get(style, 112),
+                              mood="dark" if style in ("cinematic", "neon") else "upbeat")
     out = os.path.join(folder, name)
     cap = dict(preset["caption"])
     cap.update({"center_ranges": center, "gen_ranges": gen_r, "theme": theme, "progress": progress_bar})
+    cap["size"] = max(cap.get("size", 80), 108)
     has_voice = bool(narrate or voice_file)
     spec = {"clips": tl, "transition": preset["transition"], "transition_dur": tdur, "voice": voice if has_voice else None,
             "script": script, "words": words, "music": music or None, "music_volume": music_volume,
-            "texts": texts, "caption_style": cap, "out": out}
+            "texts": texts, "caption_style": cap, "out": out, "sfx": sfx, "sfx_events": sfx_ev}
     res = engine.render(spec)
+    _mark(out)
     d = res["duration"]
     prev = [engine.frame(out, round(t, 1), os.path.join(folder, f"short_preview_{k}.png"))
             for k, t in enumerate((0.8, d * 0.25, d * 0.5, d * 0.75, max(d - 0.8, 0.5)))]
@@ -247,6 +272,8 @@ def list_templates() -> dict:
             "modes": {"auto": "usa tus clips si hay; si no, genera todo",
                       "clips": "solo tus videos", "generado": "sin videos: fondos animados + texto grande + particulas",
                       "mixto": "alterna tus clips con escenas generadas"},
+            "escenas_virales": "cada frase = escena con emoji-sticker animado, rayos, flash, contador de numeros y SFX; "
+                               "con clave Pexels alterna videos reales de stock (beats=[{text,emoji,number,query}] para dirigirlo)",
             "extras": {"cta": "tarjeta final con llamada a la accion", "progress_bar": "barra de progreso superior",
                        "narrate=false": "sin voz: solo texto y musica", "title": "titulo animado arriba"},
             "animaciones": {k: "make_animation(kind, spec) - ejemplo de spec en ANIM_EXAMPLES" for k in animations.KINDS},
@@ -292,6 +319,7 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
                              voice_file=voice_file, name=name)
     out = os.path.join(folder, name)
     res = animations.render_animation(kind, spec, out, music)
+    _mark(out)
     return {**res, "previews": _previews(out, folder, res["duration"], "anim_preview"), "qa": qa.check(out)}
 
 
@@ -380,9 +408,26 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                          "voice": voice if has_voice else None, "script": script, "words": words,
                          "music": music or None, "music_volume": music_volume, "texts": texts,
                          "caption_style": cap, "out": out})
+    _mark(out)
     d = res["duration"]
     report = qa.check(out, voice if has_voice else None, res.pop("warnings", []))
     return {**res, "previews": _previews(out, folder, d), "segmentos": n, "qa": report}
+
+
+@mcp.tool()
+def set_pexels_key(key: str) -> dict:
+    """Guarda tu clave GRATIS de Pexels (https://www.pexels.com/api/) para usar videos reales de stock en make_short."""
+    stock.save_key(key)
+    return {"ok": True, "nota": "Listo: make_short ahora mezcla videos de stock reales con las escenas generadas."}
+
+
+@mcp.tool()
+def buscar_stock(query: str, folder: str = "", n: int = 3) -> dict:
+    """Descarga n videos verticales de stock (Pexels, libres de derechos) para 'query' (mejor en ingles) a folder/stock."""
+    if not stock.get_key():
+        return {"error": "Falta la clave gratis de Pexels: crea una en https://www.pexels.com/api/ y llama set_pexels_key(key)."}
+    r = stock.search(query, os.path.join(_folder(folder), "stock"), n)
+    return {"videos": r} if r else {"error": "Sin resultados o sin conexion."}
 
 
 @mcp.tool()
@@ -455,6 +500,7 @@ def check_setup() -> dict:
     r = {"ffmpeg": bool(shutil.which("ffmpeg")), "libass_subtitulos": "subtitles" in
          subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout,
          "faster_whisper": has("faster_whisper") or "se instala solo al usarlo",
+         "stock_pexels": bool(stock.get_key()) or "opcional: set_pexels_key(clave gratis) para usar videos reales de stock",
          "voz_chatterbox": has("chatterbox"), "muestra_de_voz": sample or False}
     fix = []
     if not r["ffmpeg"]:

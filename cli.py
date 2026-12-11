@@ -15,13 +15,14 @@ def main():
     v.add_argument("texto")
     v.add_argument("--ref", default="")
     v.add_argument("--lang", default="es")
+    v.add_argument("--engine", default="chatterbox", choices=["chatterbox", "xtts"])
     v.add_argument("--out", default="out/voz.wav")
     a = p.parse_args()
     if a.cmd == "render":
         print(json.dumps(engine.render(json.load(open(a.timeline, encoding="utf-8"))), indent=2))
     else:
         import server
-        print(json.dumps(server.generate_voice(a.texto, a.out, a.ref, a.lang), indent=2))
+        print(json.dumps(server.generate_voice(a.texto, a.out, a.ref, a.lang, a.engine), indent=2))
 
 
 if __name__ == "__main__":

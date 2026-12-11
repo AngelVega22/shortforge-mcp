@@ -45,3 +45,14 @@ probe_media, render_reel, preview_frame, transcribe_words, generate_voice.
 - `No matching distribution found for TTS`: el paquete `TTS` original no soporta Python 3.12+. Usa `pip install coqui-tts`.
   Si aun falla con Python 3.13, instala Python 3.11 (`winget install Python.Python.3.11`) y crea el venv con `py -3.11 -m venv .venv`.
 - Licencia: el modelo XTTS-v2 es de uso no comercial (CPML). Revisalo si vas a monetizar los videos.
+
+## Voz con licencia libre (recomendado si monetizas)
+Motor por defecto: **Chatterbox Multilingual** (MIT, uso comercial permitido, espanol incluido).
+Se recomienda un venv aparte con Python 3.11:
+
+    py -3.11 -m venv .venv311
+    .venv311\Scripts\pip install -r requirements.txt chatterbox-tts
+    .venv311\Scripts\python cli.py voz "Hola, prueba" --ref voice\muestra.wav --out out\voz.wav
+
+Funciona en CPU pero es lento; con GPU NVIDIA es mucho mas rapido. Las voces salen con una marca de agua
+inaudible (PerTh). XTTS-v2 sigue disponible con `--engine xtts` (solo uso no comercial).

@@ -56,22 +56,38 @@ def transcribe_words(media: str, language: str = "es", model: str = "small") -> 
 
 
 @mcp.tool()
-def generate_voice(text: str, out: str = "", reference_voice: str = "", language: str = "es") -> dict:
-    """Genera voz a partir de texto. Con reference_voice (6-30 s de TU voz) clona la voz usando XTTS-v2
-    (local, gratis; pip install TTS). Sin ella usa espeak-ng/piper si existen. Solo voces propias o con permiso."""
+def generate_voice(text: str, out: str = "", reference_voice: str = "", language: str = "es",
+                   engine: str = "chatterbox") -> dict:
+    """Genera voz a partir de texto, clonando la de reference_voice (5-30 s de TU voz o con permiso).
+    engine="chatterbox": licencia MIT (uso comercial OK)  -> pip install chatterbox-tts   (Python 3.11 recomendado)
+    engine="xtts": XTTS-v2, licencia NO comercial (CPML)  -> pip install coqui-tts[codec] six
+    Sin reference_voice y con espeak-ng instalado usa una voz generica."""
     out = out or os.path.join(OUT, "voz.wav")
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     try:
-        if reference_voice:
-            from TTS.api import TTS  # coqui XTTS-v2
+        if reference_voice and engine == "chatterbox":
+            import torch
+            import torchaudio as ta
+            from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+            dev = "cuda" if torch.cuda.is_available() else "cpu"
+            model = ChatterboxMultilingualTTS.from_pretrained(device=dev)
+            wav = model.generate(text, language_id=language, audio_prompt_path=reference_voice)
+            ta.save(out, wav, model.sr)
+        elif reference_voice and engine == "xtts":
+            from TTS.api import TTS  # coqui XTTS-v2 (no comercial)
             TTS("tts_models/multilingual/multi-dataset/xtts_v2").tts_to_file(
                 text=text, speaker_wav=reference_voice, language=language, file_path=out)
         elif shutil.which("espeak-ng"):
             subprocess.run(["espeak-ng", "-v", language, "-s", "165", "-w", out, text], check=True)
         else:
-            return {"error": "Instala TTS (XTTS) para clonar voz o espeak-ng para voz generica."}
+            return {"error": "Indica reference_voice (clonar) o instala espeak-ng para una voz generica."}
     except ImportError as e:
-        return {"error": f"Falta una dependencia para XTTS: {e}. Prueba: pip install coqui-tts torch torchaudio"}
-    return {"out": out, "duration": engine.probe(out)["duration"]}
+        return {"error": f"Falta una dependencia para '{engine}': {e}"}
+    return {"out": out, "duration": engine_probe(out)}
+
+
+def engine_probe(path):
+    return engine.probe(path)["duration"]
 
 
 if __name__ == "__main__":

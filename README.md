@@ -64,3 +64,11 @@ inaudible (PerTh). XTTS-v2 sigue disponible con `--engine xtts` (solo uso no com
 
 Conectar a Claude Code una sola vez (luego solo hablas): doble clic a `conectar_claude.bat`.
 Despues, en Claude Code: "genera la voz de este guion con mi muestra y monta un short con los clips de esta carpeta".
+
+## Flujo corto (recomendado)
+1. Una vez: doble clic a `conectar_claude.bat`.
+2. Cada video: **arrastra la carpeta de clips sobre `short.bat`**. Abre Claude Code ahi y solo te pregunta el tema.
+3. Claude escribe el guion y llama `make_short`: voz clonada, subtitulos, efectos, musica y render en una sola llamada.
+   Estilos: `viral`, `cinematic`, `limpio`. Resultado: `short_01.mp4` dentro de la misma carpeta.
+
+Dentro de Claude Code tambien puedes escribir `/mcp__shortforge__short mi tema`.

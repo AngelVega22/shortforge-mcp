@@ -48,7 +48,10 @@ def normalize_clip(clip, out):
                 f"[bg][fg]overlay=(W-w)/2:(H-h)/2")
     else:
         base = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
-    chain = [f"setpts=(PTS-STARTPTS)/{speed}", base, f"fps={FPS}"]
+    hold = float(clip.get("hold", 0))  # congela el ultimo fotograma si falta duracion
+    dur += hold
+    chain = [f"setpts=(PTS-STARTPTS)/{speed}" + (f",tpad=stop_mode=clone:stop_duration={hold:.3f}" if hold > 0 else ""),
+             base, f"fps={FPS}"]
     zoom = clip.get("zoom")  # "in" | "out" | "punch"
     if zoom:
         k = 0.10

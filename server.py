@@ -9,6 +9,7 @@ import subprocess
 from mcp.server.fastmcp import FastMCP
 
 import engine
+import qa
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
@@ -21,6 +22,9 @@ mcp = FastMCP("shortforge", instructions=(
     "ajustado a ~150 palabras/minuto; 3) make_short(folder, script, title, style) hace TODO: voz clonada, "
     "subtitulos palabra por palabra, efectos, musica y render; 4) revisa los fotogramas de 'previews' "
     "y ajusta con make_short(..., style=...) o render_reel para cambios finos. "
+    "Si existen los subagentes short-guionista y short-qa, delegales el guion y la revision; si no, hazlo tu. "
+    "SIEMPRE revisa los fotogramas de 'previews' con Read y el reporte 'qa': si hay errores o texto cortado, "
+    "corrige y vuelve a ejecutar (maximo 3 iteraciones) antes de entregar. "
     "No pidas al usuario rutas ni parametros tecnicos: usa los valores por defecto. "
     "Solo clona voces propias o con permiso."))
 
@@ -139,9 +143,18 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
             "voice": voice, "script": script, "words": words, "music": music or None,
             "music_volume": music_volume, "texts": texts, "caption_style": preset["caption"], "out": out}
     res = engine.render(spec)
+    d = res["duration"]
     prev = [engine.frame(out, round(t, 1), os.path.join(folder, f"short_preview_{k}.png"))
-            for k, t in enumerate((0.8, res["duration"] / 2, max(res["duration"] - 1, 0.5)))]
-    return {**res, "previews": prev, "style": style, "words_exactos": bool(words)}
+            for k, t in enumerate((0.8, d * 0.25, d * 0.5, d * 0.75, max(d - 0.8, 0.5)))]
+    report = qa.check(out, voice, res.pop("warnings", []))
+    return {**res, "previews": prev, "style": style, "words_exactos": bool(words), "qa": report}
+
+
+@mcp.tool()
+def qa_check(video: str, voice: str = "") -> dict:
+    """Control de calidad automatico: resolucion, audio, voz cortada, pantallas negras, imagen congelada.
+    Devuelve ok/issues y una lista visual para revisar los fotogramas (usa preview_frame)."""
+    return qa.check(video, voice or None)
 
 
 @mcp.tool()
@@ -218,8 +231,10 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
 def short(tema: str = "") -> str:
     """Crea un short completo con los clips de la carpeta actual."""
     return (f"Usa el MCP shortforge. Mira la carpeta actual con list_workspace. Tema: {tema or '(preguntame solo el tema)'}. "
-            "Escribe tu el guion (unos 25-35 s hablados, gancho fuerte en la primera frase), un titulo corto, "
-            "y ejecuta make_short con style=viral. Revisa los fotogramas y entrégame la ruta del video.")
+            "Actua como director: 1) delega el guion al subagente short-guionista (25-35 s, gancho en la primera frase) "
+            "y define un titulo de maximo 8 palabras; 2) ejecuta make_short con style=viral; 3) delega la revision "
+            "al subagente short-qa pasandole 'previews' y 'qa'; 4) aplica sus correcciones y repite (maximo 3 veces); "
+            "5) entregame la ruta del video y un resumen de 3 lineas.")
 
 
 if __name__ == "__main__":

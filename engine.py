@@ -105,12 +105,50 @@ def _esc(s):
     return s.replace("\\", "").replace("{", "(").replace("}", ")")
 
 
-def build_ass(words, texts, style):
-    hi = style.get("highlight", "00E5FF")[::-1]  # RRGGBB -> BBGGRR (ASS)
-    hi = "".join(style.get("highlight", "FFD400")[i:i + 2] for i in (4, 2, 0))
+SAFE_W = 860  # ancho util (px) dentro de 1080, con margen para la interfaz de Reels/TikTok
+
+
+def text_w(t, size):
+    """Ancho estimado (px) de un texto en negrita tipo Inter."""
+    w = 0.0
+    for ch in t:
+        if ch == " ":
+            w += 0.30
+        elif ch.isupper() or ch.isdigit():
+            w += 0.70
+        elif ch in ".,;:!\u00a1\u00bf?'\"":
+            w += 0.32
+        else:
+            w += 0.58
+    return w * size
+
+
+def wrap_fit(text, size0, min_size=56, max_lines=3, max_w=SAFE_W):
+    """Parte el texto en lineas y reduce la letra hasta que quepa en pantalla."""
+    words, size = text.split(), size0
+    while True:
+        lines, cur = [], ""
+        for w in words:
+            t = (cur + " " + w).strip()
+            if cur and text_w(t, size) > max_w:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = t
+        lines.append(cur)
+        fits = all(text_w(l, size) <= max_w for l in lines) and len(lines) <= max_lines
+        if fits or size <= min_size:
+            return lines, size, fits
+        size -= 4
+
+
+def build_ass(words, texts, style, warnings=None):
+    warnings = warnings if warnings is not None else []
+    hi = "".join(style.get("highlight", "FFD400")[i:i + 2] for i in (4, 2, 0))  # RRGGBB -> BBGGRR
     size = style.get("size", 84)
     font = style.get("font", "Inter")
     pos_y = style.get("y", 1350)
+    upper = style.get("upper", True)
     lines = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 2", "",
         "[V4+ Styles]",
@@ -121,30 +159,46 @@ def build_ass(words, texts, style):
         f"Style: Title,{font},{style.get('title_size', 110)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,8,4,5,70,70,0,1",
         "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
     ]
+    show = lambda x: (_esc(x["w"]).upper() if upper else _esc(x["w"]))
     n = int(style.get("words_per_line", 3))
-    for g in range(0, len(words), n):
-        grp = words[g:g + n]
+    groups, cur = [], []
+    for w in words:
+        trial = cur + [w]
+        if cur and (len(trial) > n or text_w(" ".join(show(x) for x in trial), size) * 1.08 > SAFE_W):
+            groups.append(cur)
+            cur = [w]
+        else:
+            cur = trial
+    if cur:
+        groups.append(cur)
+    for grp in groups:
+        width = text_w(" ".join(show(x) for x in grp), size) * 1.08
+        gsize = size if width <= SAFE_W else int(size * SAFE_W / width)
+        fs = f"\\fs{gsize}" if gsize != size else ""
         for i, w in enumerate(grp):
             s = w["s"]
             e = grp[i + 1]["s"] if i + 1 < len(grp) else w["e"]
             txt = []
             for j, x in enumerate(grp):
-                word = _esc(x["w"]).upper() if style.get("upper", True) else _esc(x["w"])
                 if j == i:
-                    txt.append(f"{{\\c&H{hi}&\\fscx115\\fscy115}}{word}{{\\c&HFFFFFF&\\fscx100\\fscy100}}")
+                    txt.append(f"{{\\c&H{hi}&\\fscx115\\fscy115}}{show(x)}{{\\c&HFFFFFF&\\fscx100\\fscy100}}")
                 else:
-                    txt.append(word)
-            pop = "{\\fscx80\\fscy80\\t(0,90,\\fscx100\\fscy100)}"
+                    txt.append(show(x))
+            pop = "{\\fscx80\\fscy80\\t(0,90,\\fscx100\\fscy100)" + fs + "}"
             lines.append(f"Dialogue: 1,{_t(s)},{_t(e)},Cap,,0,0,0,,{{\\pos({W // 2},{pos_y})}}{pop}" + " ".join(txt))
     pos = {"top": 360, "center": H // 2, "bottom": 1500}
     for t in texts:
         y = pos.get(t.get("position", "top"), 360)
         anim = t.get("anim", "pop")
-        fx = {"pop": "{\\fscx40\\fscy40\\t(0,180,\\fscx100\\fscy100)\\fad(0,150)}",
-              "fade": "{\\fad(250,250)}",
-              "slide": f"{{\\move({W // 2},{y + 120},{W // 2},{y},0,250)\\fad(150,150)}}"}[anim]
+        tl, ts, fits = wrap_fit(t["text"], style.get("title_size", 110))
+        if not fits:
+            warnings.append(f"El titulo '{t['text'][:40]}...' es demasiado largo; acortalo.")
+        body = "\\N".join(_esc(l) for l in tl)
+        fx = {"pop": "{\\fscx40\\fscy40\\t(0,180,\\fscx100\\fscy100)\\fad(0,150)",
+              "fade": "{\\fad(250,250)",
+              "slide": f"{{\\move({W // 2},{y + 120},{W // 2},{y},0,250)\\fad(150,150)"}[anim] + f"\\fs{ts}}}"
         p = "" if anim == "slide" else f"{{\\pos({W // 2},{y})}}"
-        lines.append(f"Dialogue: 2,{_t(t['start'])},{_t(t['end'])},Title,,0,0,0,,{p}{fx}{_esc(t['text'])}")
+        lines.append(f"Dialogue: 2,{_t(t['start'])},{_t(t['end'])},Title,,0,0,0,,{p}{fx}{body}")
     return "\n".join(lines) + "\n"
 
 
@@ -181,7 +235,8 @@ def render(spec):
     words = spec.get("words")
     if not words and spec.get("script") and vdur:
         words = estimate_words(spec["script"], vdur)
-    ass = build_ass(words or [], spec.get("texts", []), spec.get("caption_style", {}))
+    warnings = []
+    ass = build_ass(words or [], spec.get("texts", []), spec.get("caption_style", {}), warnings)
     ass_path = os.path.join(tmp, "subs.ass")
     open(ass_path, "w", encoding="utf-8").write(ass)
 
@@ -212,7 +267,8 @@ def render(spec):
     cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", out]
     run(cmd, cwd=tmp)
-    return {"out": out, "duration": round(total, 2), **{k: v for k, v in probe(out).items() if k in ("width", "height")}}
+    return {"out": out, "duration": round(total, 2), "warnings": warnings,
+            **{k: v for k, v in probe(out).items() if k in ("width", "height")}}
 
 
 def frame(video, t, out):

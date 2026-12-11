@@ -66,9 +66,16 @@ Conectar a Claude Code una sola vez (luego solo hablas): doble clic a `conectar_
 Despues, en Claude Code: "genera la voz de este guion con mi muestra y monta un short con los clips de esta carpeta".
 
 ## Flujo corto (recomendado)
-1. Una vez: doble clic a `conectar_claude.bat`.
-2. Cada video: **arrastra la carpeta de clips sobre `short.bat`**. Abre Claude Code ahi y solo te pregunta el tema.
+1. Una vez: doble clic a **`instalar.bat`** (conecta el MCP, instala los agentes, agrega clic derecho y acceso directo).
+2. Cada video: **clic derecho en la carpeta de clips > "Crear short con Shortforge"** (o el icono Shortforge del escritorio),
+   escribe el tema y pulsa Crear. (Alternativa: arrastrar la carpeta sobre `short.bat`.)
 3. Claude escribe el guion y llama `make_short`: voz clonada, subtitulos, efectos, musica y render en una sola llamada.
    Estilos: `viral`, `cinematic`, `limpio`. Resultado: `short_01.mp4` dentro de la misma carpeta.
 
 Dentro de Claude Code tambien puedes escribir `/mcp__shortforge__short mi tema`.
+
+## Calidad automatica
+Cada short pasa por un control de calidad: titulo y subtitulos que se ajustan solos al ancho de pantalla,
+y un reporte (`qa`) que revisa resolucion, audio, voz cortada, pantallas negras e imagen congelada.
+Los subagentes `short-guionista` y `short-qa` (carpeta `agents/`) escriben el guion y revisan los fotogramas;
+Claude corrige y repite hasta 3 veces antes de entregar. Tambien puedes llamar a `qa_check` en cualquier video.

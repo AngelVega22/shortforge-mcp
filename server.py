@@ -5,6 +5,7 @@ Flujo recomendado (1 llamada):  make_short(folder, script, title, style)
 import os
 import shutil
 import subprocess
+import sys
 
 from mcp.server.fastmcp import FastMCP
 
@@ -18,7 +19,7 @@ VOICE_NAMES = ("voz", "voice", "muestra", "short_")
 
 mcp = FastMCP("shortforge", instructions=(
     "Crea videos cortos verticales 9:16 desde una carpeta de clips. Flujo: "
-    "1) list_workspace(folder) para ver clips/audios; 2) escribe el guion (si el usuario no lo dio) "
+    "0) si algo falla, llama check_setup (dice exactamente que falta); 1) list_workspace(folder) para ver clips/audios; 2) escribe el guion (si el usuario no lo dio) "
     "ajustado a ~150 palabras/minuto; 3) make_short(folder, script, title, style) hace TODO: voz clonada, "
     "subtitulos palabra por palabra, efectos, musica y render; 4) revisa los fotogramas de 'previews' "
     "y ajusta con make_short(..., style=...) o render_reel para cambios finos. "
@@ -187,15 +188,48 @@ def preview_frame(video: str, seconds: float) -> str:
                                                      f"short_frame_{seconds:.1f}.png"))
 
 
+def _ensure(module, package=None):
+    """Importa un modulo; si falta, lo instala solo en este mismo entorno (el MCP queda 'todo listo')."""
+    import importlib
+    try:
+        return importlib.import_module(module)
+    except ImportError:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", package or module],
+                       check=True, capture_output=True, timeout=900)
+        importlib.invalidate_caches()
+        return importlib.import_module(module)
+
+
 @mcp.tool()
 def transcribe_words(media: str, language: str = "es", model: str = "small") -> list:
-    """Tiempos por palabra con faster-whisper (local, gratis). Requiere: pip install faster-whisper."""
+    """Tiempos por palabra con faster-whisper (local, gratis). Si falta, se instala automaticamente."""
     try:
-        from faster_whisper import WhisperModel
-        segs, _ = WhisperModel(model, compute_type="int8").transcribe(media, language=language, word_timestamps=True)
+        fw = _ensure("faster_whisper", "faster-whisper")
+        segs, _ = fw.WhisperModel(model, compute_type="int8").transcribe(media, language=language, word_timestamps=True)
         return [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for s in segs for w in s.words]
     except Exception as e:  # sin whisper se estiman los tiempos
-        return [{"error": str(e)}]
+        return [{"error": str(e)[:300]}]
+
+
+@mcp.tool()
+def check_setup() -> dict:
+    """Revisa que todo este listo (ffmpeg, subtitulos, voz, muestra) y dice como arreglar lo que falte."""
+    import importlib.util as iu
+    has = lambda m: iu.find_spec(m) is not None
+    sample = next((p for p in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a"))
+                   if os.path.exists(p)), None)
+    r = {"ffmpeg": bool(shutil.which("ffmpeg")), "libass_subtitulos": "subtitles" in
+         subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout,
+         "faster_whisper": has("faster_whisper") or "se instala solo al usarlo",
+         "voz_chatterbox": has("chatterbox"), "muestra_de_voz": sample or False}
+    fix = []
+    if not r["ffmpeg"]:
+        fix.append("Instala ffmpeg (Windows: winget install Gyan.FFmpeg | Mac: brew install ffmpeg) y reabre la terminal.")
+    if not r["voz_chatterbox"]:
+        fix.append("Instala la voz: pip install chatterbox-tts (en el entorno de este MCP).")
+    if not sample:
+        fix.append("Copia tu muestra de voz (10-20 s) a voice/muestra.wav dentro del proyecto.")
+    return {**r, "listo": not fix, "pendiente": fix}
 
 
 @mcp.tool()

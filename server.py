@@ -49,13 +49,17 @@ PRESETS = {
     "pixel": {"theme": "pixel", "grade": "pixel", "zooms": ["punch", None], "transition": "wipeleft",
               "caption": {"size": 84, "highlight": "00E5A0", "words_per_line": 3, "upper": True},
               "desc": "Retro 8-bit: clips pixelados, fondos de pixeles, subtitulos verde neon."},
+    "kuramente": {"theme": "kura", "grade": "none", "zooms": ["in", "out"], "transition": "fade",
+                  "caption": {"size": 104, "highlight": "FF8A65", "words_per_line": 3, "upper": False},
+                  "desc": "Marca Kuramente: azul marino + coral, fotos propias y mockups de celular."},
     "neon": {"theme": "neon", "grade": "neon", "zooms": ["in", "punch"], "transition": "circleopen",
              "caption": {"size": 80, "highlight": "FF2BD6", "words_per_line": 3, "upper": True},
              "desc": "Futurista: colores neon magenta/azul, particulas cuadradas, transicion circular."},
 }
 
 
-VIRAL_TRANS = {"viral": ["slideup", "circleopen", "zoomin", "wipeleft", "slideleft"],
+VIRAL_TRANS = {"kuramente": ["slideleft", "fade", "slideup", "circleopen"],
+               "viral": ["slideup", "circleopen", "zoomin", "wipeleft", "slideleft"],
                "neon": ["circleopen", "pixelize", "slideup", "zoomin"], "pixel": ["pixelize", "wipeleft", "slideup"],
                "cinematic": ["fade", "dissolve", "fadeblack"], "limpio": ["fade", "slideup"]}
 
@@ -123,7 +127,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                mode: str = "auto", narrate: bool = True, cta: str = "", progress_bar: bool = True,
                clips: list = None, music: str = "", voice_file: str = "", voice_sample: str = "",
                language: str = "es", music_volume: float = 0.0, name: str = "short_01.mp4",
-               beats: list = None, use_stock: bool = True, auto_music: bool = True, sfx: bool = True) -> dict:
+               beats: list = None, cta_beat: dict = None, use_stock: bool = True, auto_music: bool = True, sfx: bool = True) -> dict:
     """TODO EN UNO: crea el short completo. Funciona CON o SIN videos.
 
     - mode: auto (usa tus clips si hay; si no, genera todo) | clips | generado (sin videos: fondos animados +
@@ -134,6 +138,11 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
     - cta: frase final de llamada a la accion (ej. "Sigueme para mas") como tarjeta de cierre.
     - progress_bar: barra de progreso arriba. voice_sample/voice_file/music/clips como antes."""
     folder, vids, musics, voices, txts = _scan(folder)
+    if cta_beat:
+        cta_beat = dict(cta_beat)
+        for k_ in ("image", "bg"):
+            if cta_beat.get(k_) and not os.path.isabs(cta_beat[k_]):
+                cta_beat[k_] = os.path.join(folder, cta_beat[k_])
     if clips:
         vids = [c if os.path.isabs(c) else os.path.join(folder, c) for c in clips]
     mode = {"auto": "clips" if vids else "generado"}.get(mode, mode)
@@ -194,6 +203,10 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
         visible_end = max(total, needed)
     else:  # generado | mixto: un beat = una escena
         bl = scenes.plan_beats(script, beats)
+        for b_ in bl:  # rutas relativas -> carpeta del proyecto
+            for k_ in ("image", "bg", "clip"):
+                if b_.get(k_) and not os.path.isabs(b_[k_]):
+                    b_[k_] = os.path.join(folder, b_[k_])
         sents = [b["text"] for b in bl]
         nw = [max(len(x.split()), 1) for x in sents]
         bounds, cum = [0.0], 0
@@ -208,7 +221,9 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
             d = bounds[i + 1] - bounds[i]
             pad = tdur if i < len(bl) - 1 else 0
             src = None
-            if mode == "mixto" and i % 2 == 0:
+            if bt.get("clip"):
+                src = bt["clip"] if os.path.isabs(bt["clip"]) else os.path.join(folder, bt["clip"])
+            elif mode == "mixto" and i % 2 == 0:
                 src = vids[vi % len(vids)]
                 vi += 1
             elif stock_ok and not bt.get("number") and i % 3 != 1 and i < len(bl) - 1:
@@ -229,7 +244,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
             else:
                 tl.append({"scene": bt, "theme": theme, "dur": round(d + pad, 3), "idx": i})
                 sfx_ev.append((round(bounds[i] + 0.08, 2), "pop"))
-                if bt.get("number"):
+                if bt.get("layout") == "stat":
                     sfx_ev.append((round(bounds[i] + 1.35, 2), "ding"))
         visible_end = bounds[-1]
 
@@ -241,7 +256,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                 tl[-1]["dur"] = round(tl[-1]["dur"] + tdur, 3)
             else:
                 tl[-1]["end"] = round(tl[-1]["end"], 3)
-        tl.append({"scene": {"text": cta, "emoji": "1f449"}, "theme": theme, "dur": cta_d, "idx": len(tl)})
+        tl.append({"scene": cta_beat or {"text": cta, "emoji": "1f449"}, "theme": theme, "dur": cta_d, "idx": len(tl)})
         texts.append({"text": cta, "start": round(visible_end + 0.1, 2), "end": round(visible_end + cta_d - 0.2, 2),
                       "position": "bottom", "anim": "pop"})
         sfx_ev.append((round(visible_end + 0.05, 2), "pop"))

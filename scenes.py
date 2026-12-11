@@ -280,7 +280,7 @@ def _back(u):
     return 1 + (c1 + 1) * (u - 1) ** 3 + c1 * (u - 1) ** 2
 
 
-ACC = {"sunset": (255, 212, 0), "neon": (255, 60, 220), "pixel": (0, 229, 160), "aurora": (0, 240, 190), "mono": (0, 229, 255)}
+ACC = {"kura": (255, 138, 101), "sunset": (255, 212, 0), "neon": (255, 60, 220), "pixel": (0, 229, 160), "aurora": (0, 240, 190), "mono": (0, 229, 255)}
 
 
 def _paste(im, st, cx, cy, ang=0):
@@ -302,6 +302,8 @@ def _text(im, txt, cx, cy, size, fill, stroke=14, ang=0, maxw=940):
 
 
 def kinetic_fn(beat, theme, idx, dur=3.0):
+    if beat.get("layout") in ("photo", "phone", "logo"):
+        return media_fn(beat, theme, idx, dur)
     bg = A.bg_frame_fn(theme, idx, overlay=False)
     main = beat.get("emoji") or "2728"
     extras = [e for e in beat.get("extras", [])][:3]
@@ -381,6 +383,115 @@ def kinetic_fn(beat, theme, idx, dur=3.0):
             rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.42 * (1 - t / 0.14))
         return rgb
 
+    return fn
+
+
+
+# --------------------------------------------------------------- escenas con TUS imagenes (foto / celular / logo)
+def _cover(img, w, h):
+    k = max(w / img.width, h / img.height)
+    im = img.resize((int(img.width * k) + 1, int(img.height * k) + 1), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
+def _grad(h0, h1, a0, a1):
+    """Capa RGBA de oscurecimiento vertical (para que el texto se lea sobre fotos)."""
+    col = np.zeros((H, W, 4), dtype="uint8")
+    y = np.arange(H)
+    col[:, :, 3] = np.clip(a0 + (a1 - a0) * (y - h0) / max(h1 - h0, 1), 0, 255).astype("uint8")[:, None]
+    col[:, :, 0], col[:, :, 1], col[:, :, 2] = 8, 12, 30
+    return Image.fromarray(col, "RGBA")
+
+
+def media_fn(beat, theme, idx, dur):
+    lay = beat["layout"]
+    acc = ACC.get(theme, (255, 138, 101))
+    emo = beat.get("emoji")
+    stick = beat.get("sticker", True)
+    if lay == "photo":
+        big = _cover(Image.open(beat["image"]).convert("RGB"), int(W * 1.3), int(H * 1.3))
+        shade = _grad(0, H, 40, 40)
+        shade.alpha_composite(_grad(int(H * 0.55), H, 0, 190))
+        tint = Image.new("RGBA", (W, H), (20, 40, 90, 46))
+        direction = 1 if idx % 2 == 0 else -1
+
+        def fn(t):
+            u = A.clamp(t / dur)
+            u = u if direction > 0 else 1 - u
+            cw = big.width / (1.30 - 0.15 * u)
+            chh = cw * H / W
+            cx = big.width / 2 + (u - 0.5) * (big.width - cw) * 0.9
+            cy = big.height / 2 + (0.5 - u) * (big.height - chh) * 0.6 * (1 if idx % 3 else -1)
+            box = (cx - cw / 2, cy - chh / 2, cx + cw / 2, cy + chh / 2)
+            im = big.resize((W, H), Image.BILINEAR, box=box).convert("RGBA")
+            im.alpha_composite(tint)
+            im.alpha_composite(shade)
+            if emo and stick:
+                sc = max(_back((t - 0.45) / 0.45), 0.001)
+                _paste(im, sticker(emo, 300 * sc), 860, 470 + 14 * math.sin(t * 2.4), 12 + 4 * math.sin(t * 1.7))
+            rgb = im.convert("RGB")
+            if t < 0.16:
+                rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.5 * (1 - t / 0.16))
+            return rgb
+        return fn
+
+    bgf = A.bg_frame_fn(theme, idx, overlay=False)
+    if beat.get("bg"):
+        bgi = _cover(Image.open(beat["bg"]).convert("RGB"), W, H).filter(ImageFilter.GaussianBlur(26))
+        bgi = Image.blend(bgi, Image.new("RGB", (W, H), (18, 30, 62)), 0.45)
+        bgf = lambda t, _b=bgi: _b
+
+    if lay == "phone":
+        pw, phh, bz = 560, 996, 18
+        shot = Image.open(beat["image"]).convert("RGB")
+        body = Image.new("RGBA", (pw + 2 * bz + 80, phh + 2 * bz + 80), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(body)
+        bd.rounded_rectangle([40, 40, 40 + pw + 2 * bz, 40 + phh + 2 * bz], 78, fill=(14, 18, 32, 255), outline=(255, 255, 255, 70), width=3)
+        sh = Image.new("RGBA", body.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([40, 70, 40 + pw + 2 * bz, 70 + phh + 2 * bz], 78, fill=(0, 0, 0, 150))
+        sh = sh.filter(ImageFilter.GaussianBlur(26))
+        mask = Image.new("L", (pw, phh), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw - 1, phh - 1], 62, fill=255)
+
+        def fn(t):
+            im = bgf(t).convert("RGBA")
+            u = A.ease_out(t / 0.6)
+            z = 1.0 + 0.10 * A.clamp(t / dur)
+            sw, shh = shot.width / z, shot.height / z
+            top = (shot.height - shh) * (0.0 + 0.35 * A.clamp(t / dur))
+            scr = shot.resize((pw, phh), Image.BILINEAR, box=(shot.width / 2 - sw / 2, top, shot.width / 2 + sw / 2, top + shh))
+            ph = body.copy()
+            ph.paste(scr, (40 + bz, 40 + bz), mask)
+            ang = -7 * (1 - u) + 1.6 * math.sin(t * 1.2)
+            cy = 770 + (1 - u) * 1000 + 10 * math.sin(t * 2.2)
+            both = Image.alpha_composite(sh, ph)
+            _paste(im, both, 540, cy, ang)
+            for k, e in enumerate(beat.get("extras", [])[:2]):
+                sc = max(_back((t - 0.55 - k * 0.15) / 0.4), 0.001)
+                _paste(im, sticker(e, 190 * sc), 120 + k * 840, 400 + k * 640 + 18 * math.sin(t * 2 + k), -14 + 28 * k)
+            rgb = im.convert("RGB")
+            if t < 0.12:
+                rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.35 * (1 - t / 0.12))
+            return rgb
+        return fn
+
+    # logo: tarjeta crema con el logo + url
+    logo = Image.open(beat["image"]).convert("RGBA")
+    k = 780 / logo.width
+    logo = logo.resize((780, int(logo.height * k)), Image.LANCZOS)
+    card = Image.new("RGBA", (940, 460), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle([0, 0, 939, 459], 80, fill=(246, 240, 228, 255))
+    card.alpha_composite(logo, ((940 - logo.width) // 2, (460 - logo.height) // 2))
+
+    def fn(t):
+        im = bgf(t).convert("RGBA")
+        cp = max(_back((t - 0.05) / 0.5), 0.001)
+        c = card.resize((max(int(940 * cp), 4), max(int(460 * cp), 4)), Image.LANCZOS)
+        _paste(im, c, 540, 760 + 10 * math.sin(t * 2.2), -3 * (1 - A.ease_out(t / 0.5)))
+        if beat.get("url"):
+            _text(im, beat["url"], 540, 1090, int(86 * A.clamp((t - 0.3) / 0.3 + 0.05)), acc, 10, maxw=900)
+        return im.convert("RGB")
     return fn
 
 

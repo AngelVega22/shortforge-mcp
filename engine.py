@@ -88,7 +88,8 @@ def join_clips(files, durs, transition, tdur, out):
     for i in range(1, len(files)):
         off = acc - tdur
         tag = f"[x{i}]"
-        parts.append(f"{last}[{i}:v]xfade=transition={transition}:duration={tdur}:offset={off:.3f}{tag}")
+        tr = transition[(i - 1) % len(transition)] if isinstance(transition, (list, tuple)) else transition
+        parts.append(f"{last}[{i}:v]xfade=transition={tr}:duration={tdur}:offset={off:.3f}{tag}")
         last, acc = tag, acc + durs[i] - tdur
     run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(parts), "-map", last,
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out])
@@ -364,7 +365,7 @@ def render(spec):
     afc = ""
     if mix:
         body = mix[0] + "anull" if len(mix) == 1 else "".join(mix) + f"amix=inputs={len(mix)}:duration=longest:normalize=0"
-        afc = ";".join(ch + [f"{body},alimiter=limit=0.95,atrim=0:{total:.3f}[a]"])
+        afc = ";".join(ch + [f"{body},alimiter=limit=0.89,atrim=0:{total:.3f}[a]"])
     fc = f"[0:v]{vf}[v]" + (";" + afc if afc else "")
     cmd += ["-filter_complex", fc, "-map", "[v]"]
     if afc:

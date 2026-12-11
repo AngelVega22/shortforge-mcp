@@ -550,7 +550,7 @@ def _vignette():
     return _NOISE["v"]
 
 
-def bg_frame_fn(theme, idx=0):
+def bg_frame_fn(theme, idx=0, overlay=True):
     from PIL import ImageFilter
     pal = BG_PAL.get(theme, BG_PAL["sunset"])[idx % 2]
     base = pal[3]
@@ -574,14 +574,15 @@ def bg_frame_fn(theme, idx=0):
             im = im.resize((W, H), Image.BICUBIC)
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         o = ImageDraw.Draw(ov)
-        if theme == "sunset":  # sol retro con franjas
+        ot = theme if overlay else ""
+        if ot == "sunset":  # sol retro con franjas
             o.ellipse([240, 380, 840, 980], fill=(255, 230, 170, 70))
             for j in range(9):
                 yy = 620 + j * 44
                 o.rectangle([200, yy, 880, yy + 6 + j * 3], fill=(0, 0, 0, 0))
             for j in range(9):
                 o.rectangle([200, 640 + j * 40, 880, 640 + j * 40 + 4 + j * 2], fill=(40, 10, 60, 120))
-        elif theme == "neon":  # suelo cuadriculado en perspectiva
+        elif ot == "neon":  # suelo cuadriculado en perspectiva
             hz = 1240
             for k in range(-9, 10):
                 o.line([(540 + k * 40, hz), (540 + k * 260, H)], fill=(255, 60, 200, 120), width=3)
@@ -590,13 +591,13 @@ def bg_frame_fn(theme, idx=0):
                 yy = hz + p * (H - hz)
                 o.line([(0, yy), (W, yy)], fill=(0, 220, 255, int(60 + 120 * p)), width=3)
             o.rectangle([0, hz - 3, W, hz + 2], fill=(255, 255, 255, 90))
-        elif theme in ("aurora", "mono"):  # estrellas / polvo
+        elif ot in ("aurora", "mono"):  # estrellas / polvo
             rs = np.random.RandomState(3)
             for k in range(34):
                 x, y, s = rs.randint(20, W - 20), rs.randint(40, H - 40), rs.randint(2, 5)
                 tw = 0.5 + 0.5 * math.sin(t * 2 + k)
                 o.ellipse([x - s, y - s, x + s, y + s], fill=(255, 255, 255, int(40 + 150 * tw * (1 if theme == "aurora" else .5))))
-        elif theme == "pixel":
+        elif ot == "pixel":
             rs = np.random.RandomState(5)
             for k in range(30):
                 x, y = rs.randint(0, 67) * 16, rs.randint(0, 119) * 16

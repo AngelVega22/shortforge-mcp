@@ -55,6 +55,11 @@ PRESETS = {
 }
 
 
+VIRAL_TRANS = {"viral": ["slideup", "circleopen", "zoomin", "wipeleft", "slideleft"],
+               "neon": ["circleopen", "pixelize", "slideup", "zoomin"], "pixel": ["pixelize", "wipeleft", "slideup"],
+               "cinematic": ["fade", "dissolve", "fadeblack"], "limpio": ["fade", "slideup"]}
+
+
 def _mark(out):
     """Anota los videos que genera el MCP para no reutilizarlos como material de entrada."""
     with open(os.path.join(os.path.dirname(out), ".shortforge_out"), "a", encoding="utf-8") as f:
@@ -252,8 +257,8 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
     cap.update({"center_ranges": center, "gen_ranges": gen_r, "theme": theme, "progress": progress_bar})
     cap["size"] = max(cap.get("size", 80), 108)
     has_voice = bool(narrate or voice_file)
-    spec = {"clips": tl, "transition": preset["transition"], "transition_dur": tdur, "voice": voice if has_voice else None,
-            "script": script, "words": words, "music": music or None, "music_volume": music_volume,
+    spec = {"clips": tl, "transition": VIRAL_TRANS.get(style, preset["transition"]) if mode != "clips" else preset["transition"],
+            "transition_dur": tdur, "voice": voice if has_voice else None, "script": script, "words": words, "music": music or None, "music_volume": music_volume,
             "texts": texts, "caption_style": cap, "out": out, "sfx": sfx, "sfx_events": sfx_ev}
     res = engine.render(spec)
     _mark(out)

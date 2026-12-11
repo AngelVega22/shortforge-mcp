@@ -101,6 +101,26 @@ def find_number(text):
     return ""
 
 
+def extra_emojis(text, main, k=3):
+    t = " " + _norm(text) + " "
+    out = []
+    for stems, code in EMOJI_MAP:
+        if code != main and code not in out and any(x in t for x in stems):
+            out.append(code)
+    for c in ("2728", "2b50", "1f4a5", "1f525"):
+        if len(out) >= k:
+            break
+        if c != main and c not in out:
+            out.append(c)
+    return out[:k]
+
+
+def key_word(text):
+    ws = [w.strip(".,;:!?\u00a1\u00bf\"'") for w in text.split()]
+    ws = [w for w in ws if _norm(w) not in STOP and len(w) > 3 and not re.search(r"\d", w)]
+    return max(ws, key=len).upper() if ws else text.split()[0].upper()
+
+
 def keywords(text, k=3):
     ws = [w for w in re.findall(r"[a-zA-Záéíóúñü]+", text) if _norm(w) not in STOP and len(w) > 3]
     ws.sort(key=lambda w: -len(w))
@@ -141,57 +161,89 @@ def plan_beats(script, user_beats=None, max_words=9):
         b.setdefault("emoji", pick_emoji(b["text"], i, n))
         b.setdefault("number", find_number(b["text"]))
         b.setdefault("query", keywords(b["text"]))
+        b.setdefault("extras", extra_emojis(b["text"], b["emoji"]))
+        b.setdefault("word", key_word(b["text"]))
+        b.setdefault("layout", "stat" if b["number"] else ("hero" if i in (0, n - 1) or i % 2 == 0 else "bigword"))
     return beats
 
 
 # --------------------------------------------------------------- emoji
 _EMO = {}
+SVG_URL = "https://raw.githubusercontent.com/jdecked/twemoji/main/assets/svg/{code}.svg"
+
+
+def _fetch(url, path):
+    req = urllib.request.Request(url, headers={"User-Agent": "shortforge"})
+    with urllib.request.urlopen(req, timeout=15) as r, open(path, "wb") as f:
+        f.write(r.read())
 
 
 def emoji_img(code):
-    """RGBA del emoji (Twemoji 72px, cacheado). Si no hay red devuelve un sticker generico."""
+    """RGBA nitido del emoji: Twemoji SVG renderizado a 512px (resvg), o PNG 72px, o estrella de respaldo."""
     code = str(code).lower().replace("u+", "").replace("-fe0f", "")
-    if code in _EMO:
-        return _EMO[code]
     if not re.fullmatch(r"[0-9a-f]+(-[0-9a-f]+)*", code):  # el usuario paso el emoji en si
         code = "-".join(f"{ord(c):x}" for c in code if ord(c) != 0xfe0f)
-    p = os.path.join(CACHE, code + ".png")
+    if code in _EMO:
+        return _EMO[code]
+    os.makedirs(CACHE, exist_ok=True)
+    big, small, svg = (os.path.join(CACHE, code + e) for e in ("_512.png", ".png", ".svg"))
     img = None
     try:
-        if not os.path.exists(p):
-            os.makedirs(CACHE, exist_ok=True)
-            req = urllib.request.Request(EMOJI_URL.format(code=code), headers={"User-Agent": "shortforge"})
-            with urllib.request.urlopen(req, timeout=15) as r, open(p, "wb") as f:
-                f.write(r.read())
-        img = Image.open(p).convert("RGBA")
+        if os.path.exists(big):
+            img = Image.open(big).convert("RGBA")
+        else:
+            try:
+                if not os.path.exists(svg):
+                    _fetch(SVG_URL.format(code=code), svg)
+                import io
+                import resvg_py
+                data = resvg_py.svg_to_bytes(svg_path=svg, width=512, height=512)
+                img = Image.open(io.BytesIO(bytes(data))).convert("RGBA")
+                img.save(big)
+            except Exception:
+                img = None
+            if img is None:
+                if not os.path.exists(small):
+                    _fetch(EMOJI_URL.format(code=code), small)
+                img = Image.open(small).convert("RGBA")
     except Exception:
         img = None
     if img is None:  # respaldo: estrella dibujada
-        img = Image.new("RGBA", (72, 72), (0, 0, 0, 0))
+        img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        pts = [(36 + (30 if k % 2 == 0 else 13) * math.sin(k * math.pi / 5), 38 - (30 if k % 2 == 0 else 13) * math.cos(k * math.pi / 5)) for k in range(10)]
+        pts = [(128 + (110 if k % 2 == 0 else 48) * math.sin(k * math.pi / 5), 134 - (110 if k % 2 == 0 else 48) * math.cos(k * math.pi / 5)) for k in range(10)]
         d.polygon(pts, fill=(255, 205, 40, 255))
     _EMO[code] = img
     return img
 
 
-def sticker(img, size, outline=22):
-    """Emoji grande y nitido con contorno blanco + sombra (look sticker de TikTok)."""
-    big = img.resize((size, size), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 90, 2))
-    pad = outline + 30
+_ST = {}
+
+
+def sticker(code, size, outline=None):
+    """Emoji con contorno blanco + sombra suave (look sticker de TikTok). Cacheado por (codigo, tamano)."""
+    size = max(int(size // 6 * 6), 24)
+    key = (code, size)
+    if key in _ST:
+        return _ST[key]
+    if len(_ST) > 80:
+        _ST.clear()
+    outline = outline or max(8, size // 22)
+    big = emoji_img(code).resize((size, size), Image.LANCZOS)
+    pad = outline + size // 12
     canvas = Image.new("RGBA", (size + pad * 2, size + pad * 2), (0, 0, 0, 0))
     canvas.alpha_composite(big, (pad, pad))
     a = canvas.split()[3]
-    ring = a.filter(ImageFilter.MaxFilter(2 * (outline // 2) + 1)).filter(ImageFilter.GaussianBlur(1.2))
+    ring = a.filter(ImageFilter.MaxFilter(2 * (outline // 2) + 1)).filter(ImageFilter.GaussianBlur(1.0))
     white = Image.new("RGBA", canvas.size, (255, 255, 255, 255))
     white.putalpha(ring)
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 255))
-    shadow.putalpha(ring.point(lambda v: int(v * 0.45)).filter(ImageFilter.GaussianBlur(16)))
+    shadow.putalpha(ring.point(lambda v: int(v * 0.5)).filter(ImageFilter.GaussianBlur(size // 28 + 6)))
     out = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    out.alpha_composite(shadow, (0, 24))
+    out.alpha_composite(shadow, (0, size // 20 + 6))
     out.alpha_composite(white)
-    out.alpha_composite(big, (pad, pad)) if False else None
     out.alpha_composite(canvas)
+    _ST[key] = out
     return out
 
 
@@ -228,71 +280,112 @@ def _back(u):
     return 1 + (c1 + 1) * (u - 1) ** 3 + c1 * (u - 1) ** 2
 
 
-def kinetic_fn(beat, theme, idx):
-    bg = A.bg_frame_fn(theme, idx)
-    emo = emoji_img(beat.get("emoji") or "2728")
-    num = parse_number(beat["number"]) if beat.get("number") else None
-    ecy = 640 if num else 800
-    esize = 330 if num else 470
-    cache = {}
-    accent = {"neon": (255, 43, 214), "sunset": (255, 212, 0), "pixel": (0, 229, 160)}.get(theme, (255, 212, 0))
+ACC = {"sunset": (255, 212, 0), "neon": (255, 60, 220), "pixel": (0, 229, 160), "aurora": (0, 240, 190), "mono": (0, 229, 255)}
 
-    def sticker_at(size):
-        size = max(int(size // 8 * 8), 16)
-        if size not in cache:
-            if len(cache) > 12:
-                cache.clear()
-            cache[size] = sticker(emo, size)
-        return cache[size]
+
+def _paste(im, st, cx, cy, ang=0):
+    if ang:
+        st = st.rotate(ang, Image.BICUBIC, expand=True)
+    im.alpha_composite(st, (int(cx - st.width / 2), int(cy - st.height / 2)))
+
+
+def _text(im, txt, cx, cy, size, fill, stroke=14, ang=0, maxw=940):
+    size = int(size)
+    bb = A.font(size).getbbox(txt, stroke_width=stroke)
+    if bb[2] - bb[0] > maxw:  # reduce la letra para que quepa (antes de dibujar)
+        size = max(int(size * maxw / (bb[2] - bb[0])), 20)
+    f = A.font(size)
+    layer = Image.new("RGBA", (W + 300, int(size * 2.2)), (0, 0, 0, 0))
+    ImageDraw.Draw(layer).text((layer.width // 2, layer.height // 2), txt, font=f, fill=fill + (255,), anchor="mm",
+                               stroke_width=stroke, stroke_fill=(14, 8, 28, 255))
+    _paste(im, layer, cx, cy, ang)
+
+
+def kinetic_fn(beat, theme, idx, dur=3.0):
+    bg = A.bg_frame_fn(theme, idx, overlay=False)
+    main = beat.get("emoji") or "2728"
+    extras = [e for e in beat.get("extras", [])][:3]
+    num = parse_number(beat["number"]) if beat.get("number") else None
+    layout = beat.get("layout", "stat" if num else "hero")
+    if layout == "stat" and not num:
+        layout = "bigword"
+    acc = ACC.get(theme, (255, 212, 0))
+    rs = np.random.RandomState(idx * 7 + 3)
+    bokeh = [(rs.uniform(0, 540), rs.uniform(0, 960), rs.uniform(14, 46), rs.uniform(18, 60), rs.uniform(14, 42)) for _ in range(16)]
+    cy0 = 800
 
     def fn(t):
         im = bg(t).convert("RGBA")
-        ov = Image.new("RGBA", (W // 2, H // 2), (0, 0, 0, 0))  # medio tamano: es suave y rinde el doble
+        # --- capa suave (medio tamano): bokeh que sube + rayos + anillo
+        ov = Image.new("RGBA", (W // 2, H // 2), (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
-        cy2 = ecy / 2
-        for k in range(14):  # rayos giratorios
-            a0 = k * 2 * math.pi / 14 + t * 0.25
-            a1 = a0 + 0.11
-            d.polygon([(270, cy2), (270 + 750 * math.cos(a0), cy2 + 750 * math.sin(a0)),
-                       (270 + 750 * math.cos(a1), cy2 + 750 * math.sin(a1))], fill=(255, 255, 255, 20))
+        for x, y, r, sp, al in bokeh:
+            yy = (y - t * sp) % 1040 - 40
+            d.ellipse([x - r, yy - r, x + r, yy + r], fill=(255, 255, 255, int(al)))
+        ov = ov.filter(ImageFilter.GaussianBlur(5))
+        d = ImageDraw.Draw(ov)
+        for k in range(12):
+            a0 = k * 2 * math.pi / 12 + t * 0.22
+            d.polygon([(270, cy0 / 2), (270 + 800 * math.cos(a0), cy0 / 2 + 800 * math.sin(a0)),
+                       (270 + 800 * math.cos(a0 + 0.1), cy0 / 2 + 800 * math.sin(a0 + 0.1))], fill=(255, 255, 255, 18))
         u = A.clamp(t / 0.7)
-        if u < 1:  # anillo de impacto
-            r = 100 + 325 * A.ease_out(u)
-            d.ellipse([270 - r, cy2 - r, 270 + r, cy2 + r], outline=(255, 255, 255, int(160 * (1 - u))), width=7)
+        if u < 1:
+            r = 100 + 330 * A.ease_out(u)
+            d.ellipse([270 - r, cy0 / 2 - r, 270 + r, cy0 / 2 + r], outline=(255, 255, 255, int(170 * (1 - u))), width=7)
         im.alpha_composite(ov.resize((W, H), Image.BILINEAR))
-        # emoji: entra con rebote, luego flota
-        sc = max(_back(t / 0.42), 0.001) * (1 + 0.025 * math.sin(t * 3.2))
-        st = sticker_at(esize * sc)
-        ang = (1 - A.ease_out(t / 0.42)) * -28 + 4 * math.sin(t * 1.7)
-        st = st.rotate(ang, Image.BICUBIC, expand=True)
-        bob = 16 * math.sin(t * 2.4)
-        im.alpha_composite(st, (int(540 - st.width / 2), int(ecy + bob - st.height / 2)))
-        # numero grande con cuenta ascendente
-        if num:
+
+        pop = max(_back(t / 0.42), 0.001)
+        bob = 14 * math.sin(t * 2.4)
+        if layout == "hero":
+            sz = 560 * pop * (1 + 0.025 * math.sin(t * 3.2))
+            ang = (1 - A.ease_out(t / 0.42)) * -28 + 4 * math.sin(t * 1.7)
+            for k, e in enumerate(extras):  # mini stickers orbitando
+                ph = t * 0.9 + k * 2 * math.pi / max(len(extras), 1)
+                sc = max(_back((t - 0.25 - k * 0.12) / 0.4), 0.001)
+                _paste(im, sticker(e, 170 * sc), 540 + 400 * math.cos(ph), cy0 + 70 * math.sin(ph) * 1.0 + 330 * math.sin(ph) * 0.55, 10 * math.sin(t * 2 + k))
+            _paste(im, sticker(main, sz), 540, cy0 + bob, ang)
+        elif layout == "stat":
             frac = A.ease_out((t - 0.25) / 1.1)
-            txt = fmt_number(num, frac)
-            ns = 250 * max(_back((t - 0.15) / 0.4), 0.05)
-            f = A.font(int(ns))
-            layer = Image.new("RGBA", (W, 420), (0, 0, 0, 0))
-            ld = ImageDraw.Draw(layer)
-            col = accent if frac >= 1 else (255, 255, 255)
-            ld.text((540, 210), txt, font=f, fill=col + (255,), anchor="mm", stroke_width=16, stroke_fill=(15, 8, 30, 255))
-            if layer.getbbox() and layer.getbbox()[2] - layer.getbbox()[0] > 960:  # no salirse de la pantalla
-                k = 960 / (layer.getbbox()[2] - layer.getbbox()[0])
-                layer = layer.resize((int(W * k), int(420 * k)), Image.LANCZOS)
-                layer = layer.crop((int(W * k / 2) - 540, 0, int(W * k / 2) + 540, layer.height)) if layer.width > W else layer
-            im.alpha_composite(layer, ((W - layer.width) // 2, 960 - layer.height // 2 + 20))
-        # flash de impacto
+            cp = max(_back((t - 0.05) / 0.4), 0.001)
+            cw, ch = 940 * cp, 520 * cp
+            card = Image.new("RGBA", (960, 540), (0, 0, 0, 0))
+            cd = ImageDraw.Draw(card)
+            cd.rounded_rectangle([10, 10, 950, 530], 70, fill=(20, 8, 40, 150), outline=(255, 255, 255, 200), width=5)
+            card = card.resize((max(int(cw), 4), max(int(ch), 4)), Image.LANCZOS)
+            _paste(im, card, 540, 860 + bob * 0.4)
+            ns = max(_back((t - 0.15) / 0.4), 0.05)
+            _text(im, fmt_number(num, frac), 540, 880 + bob * 0.4, int(270 * ns), acc if frac >= 1 else (255, 255, 255), 14, maxw=820)
+            _paste(im, sticker(main, 330 * pop), 830, 560 + bob, (1 - A.ease_out(t / 0.42)) * 40 + 12)
+            for k, e in enumerate(extras[:2]):
+                sc = max(_back((t - 0.35 - k * 0.15) / 0.4), 0.001)
+                _paste(im, sticker(e, 150 * sc), 190 + k * 700, 1230 + 24 * math.sin(t * 2 + k * 2), -12 + 24 * k)
+        else:  # bigword: palabra gigante
+            w = beat.get("word") or beat["text"].split()[0].upper()
+            ws = max(_back((t - 0.05) / 0.4), 0.05)
+            _text(im, w, 540, 880 + bob * 0.5, int(240 * ws), acc, 18, ang=-4 * ws, maxw=960)
+            _paste(im, sticker(main, 380 * pop), 300, 560 + bob, (1 - A.ease_out(t / 0.42)) * -40 - 10)
+            for k, e in enumerate(extras[:2]):
+                sc = max(_back((t - 0.3 - k * 0.15) / 0.4), 0.001)
+                _paste(im, sticker(e, 170 * sc), 860 - k * 560, 1180 + 20 * math.sin(t * 2 + k), 14 - 28 * k)
+
+        # --- camara: zoom lento + temblor al impacto
+        rgb = im.convert("RGB")
+        z = 1.0 + 0.06 * A.clamp(t / dur) + 0.04 * (1 - A.ease_out(t / 0.5))
+        dx = 16 * math.sin(t * 90) * max(0, 1 - t / 0.25)
+        dy = 12 * math.cos(t * 77) * max(0, 1 - t / 0.25)
+        zw, zh = int(W * z), int(H * z)
+        rgb = rgb.resize((zw, zh), Image.BILINEAR)
+        x0, y0 = int((zw - W) / 2 + dx), int((zh - H) / 2 + dy)
+        rgb = rgb.crop((x0, y0, x0 + W, y0 + H))
         if t < 0.14:
-            fl = Image.new("RGBA", (W, H), (255, 255, 255, int(110 * (1 - t / 0.14))))
-            im.alpha_composite(fl)
-        return im.convert("RGB")
+            rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.42 * (1 - t / 0.14))
+        return rgb
 
     return fn
 
 
 def render_scene(beat, theme, dur, idx, out):
-    fn = kinetic_fn(beat, theme, idx)
+    fn = kinetic_fn(beat, theme, idx, dur)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)

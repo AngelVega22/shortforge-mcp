@@ -15,7 +15,7 @@ Requisitos: ffmpeg y Python 3.10+.
 
 ## Opcional (gratis, en tu PC)
     pip install faster-whisper   # tiempos exactos por palabra
-    pip install TTS              # clonar tu voz con XTTS-v2 (~2 GB la primera vez)
+    pip install coqui-tts              # clonar tu voz con XTTS-v2 (~2 GB la primera vez)
 
 Pon tu muestra de voz (6-30 s) en `voice/` (está en .gitignore, no se sube).
 
@@ -39,3 +39,9 @@ probe_media, render_reel, preview_frame, transcribe_words, generate_voice.
 - El audio original de los clips se descarta (solo voz + música).
 - Clona únicamente tu propia voz o una con permiso de su dueño.
 - Transiciones: cualquiera de ffmpeg `xfade` (fade, wipeleft, slideup, circleopen, zoomin...).
+
+## Problemas comunes (Windows)
+- `FileNotFoundError` al renderizar: ffmpeg no esta en el PATH. Instala (`winget install ffmpeg`) y **reabre la terminal**.
+- `No matching distribution found for TTS`: el paquete `TTS` original no soporta Python 3.12+. Usa `pip install coqui-tts`.
+  Si aun falla con Python 3.13, instala Python 3.11 (`winget install Python.Python.3.11`) y crea el venv con `py -3.11 -m venv .venv`.
+- Licencia: el modelo XTTS-v2 es de uso no comercial (CPML). Revisalo si vas a monetizar los videos.

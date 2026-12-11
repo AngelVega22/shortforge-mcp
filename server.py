@@ -70,7 +70,7 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
         else:
             return {"error": "Instala TTS (XTTS) para clonar voz o espeak-ng para voz generica."}
     except ImportError:
-        return {"error": "pip install TTS   (clonacion XTTS-v2, descarga ~2 GB la primera vez)"}
+        return {"error": "pip install coqui-tts   (clonacion XTTS-v2, descarga ~2 GB la primera vez)"}
     return {"out": out, "duration": engine.probe(out)["duration"]}
 
 

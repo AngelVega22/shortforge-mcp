@@ -365,7 +365,7 @@ def render(spec):
     afc = ""
     if mix:
         body = mix[0] + "anull" if len(mix) == 1 else "".join(mix) + f"amix=inputs={len(mix)}:duration=longest:normalize=0"
-        afc = ";".join(ch + [f"{body},alimiter=limit=0.8,atrim=0:{total:.3f}[a]"])
+        afc = ";".join(ch + [f"{body},alimiter=limit=0.9:level=0,atrim=0:{total:.3f}[a]"])
     fc = f"[0:v]{vf}[v]" + (";" + afc if afc else "")
     cmd += ["-filter_complex", fc, "-map", "[v]"]
     if afc:

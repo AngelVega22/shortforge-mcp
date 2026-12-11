@@ -183,7 +183,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
     if narrate or voice_file:
         tw = transcribe_words(voice, language)
         if tw and "w" in tw[0]:
-            words, exact = tw, True
+            words, exact = (engine.align_words(tw, script) if script else tw), True
     if not words:
         words = engine.estimate_words(script, vdur) if script else None
     needed = vdur + 0.4
@@ -281,7 +281,13 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
     prev = [engine.frame(out, round(t, 1), os.path.join(folder, f"short_preview_{k}.png"))
             for k, t in enumerate((0.8, d * 0.25, d * 0.5, d * 0.75, max(d - 0.8, 0.5)))]
     report = qa.check(out, voice if has_voice else None, res.pop("warnings", []))
-    return {**res, "previews": prev, "style": style, "mode": mode, "escenas": len(tl),
+    sheet = None
+    if mode != "clips":
+        try:
+            sheet = _scene_sheet(out, folder, bounds, d)
+        except Exception:
+            sheet = None
+    return {**res, "previews": prev, "qa_escenas": sheet, "style": style, "mode": mode, "escenas": len(tl),
             "words_exactos": exact, "qa": report}
 
 
@@ -319,6 +325,27 @@ ANIM_EXAMPLES = {
 def _previews(out, folder, d, prefix="short_preview"):
     return [engine.frame(out, round(t, 1), os.path.join(folder, f"{prefix}_{k}.png"))
             for k, t in enumerate((0.8, d * 0.25, d * 0.5, d * 0.75, max(d - 0.8, 0.5)))]
+
+
+def _scene_sheet(out, folder, bounds, total):
+    """Hoja de contacto: para CADA escena, un fotograma al inicio y otro al final (donde el zoom/scroll es maximo).
+    Sirve para ver recortes de imagenes, texto cortado o stickers que tapan subtitulos."""
+    from PIL import Image
+    tiles = []
+    for i in range(len(bounds) - 1):
+        for t in (bounds[i] + 0.45, bounds[i + 1] - 0.25):
+            p = os.path.join(folder, "_qa_tmp.png")
+            engine.frame(out, round(min(max(t, 0.1), total - 0.1), 2), p)
+            tiles.append(Image.open(p).convert("RGB").resize((216, 384)))
+    cols = 6
+    rows = (len(tiles) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * 220, rows * 388), (30, 30, 30))
+    for k, im in enumerate(tiles):
+        sheet.paste(im, ((k % cols) * 220, (k // cols) * 388))
+    path = os.path.join(folder, "escenas_qa.png")
+    sheet.save(path)
+    os.remove(os.path.join(folder, "_qa_tmp.png"))
+    return path
 
 
 @mcp.tool()
@@ -407,7 +434,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         has_voice = True
         vd = engine.probe(voice)["duration"]
         tw = transcribe_words(voice, language)
-        words = tw if tw and "w" in tw[0] else engine.estimate_words(script, vd)
+        words = engine.align_words(tw, script) if tw and "w" in tw[0] else engine.estimate_words(script, vd)
         if vd + 0.4 > visible:  # la voz es mas larga: congela el ultimo segmento
             tl[-1]["hold"] = round(tl[-1].get("hold", 0) + vd + 0.4 - visible, 3) if "dur" not in tl[-1] else tl[-1].get("hold", 0)
             if "dur" in tl[-1]:

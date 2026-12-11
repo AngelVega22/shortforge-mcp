@@ -3,3 +3,4 @@ faster-whisper
 pillow
 numpy
 resvg-py
+setuptools<81

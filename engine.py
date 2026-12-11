@@ -261,6 +261,38 @@ def build_ass(words, texts, style, warnings=None):
     return "\n".join(lines) + "\n"
 
 
+def align_words(tw, script):
+    """Usa los TIEMPOS de Whisper pero el TEXTO del guion (asi 'Kuramente' no sale 'Curamente')."""
+    import difflib
+    import unicodedata
+    norm = lambda s: "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if c.isalnum())
+    toks = script.split()
+    if not tw or not toks:
+        return tw
+    a, b = [norm(x["w"]) for x in tw], [norm(t) for t in toks]
+    out = [None] * len(toks)
+    for blk in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
+        for k in range(blk.size):
+            out[blk.b + k] = (tw[blk.a + k]["s"], tw[blk.a + k]["e"])
+    # huecos: se reparte el tiempo entre el ultimo fin conocido y el siguiente inicio conocido
+    i = 0
+    while i < len(out):
+        if out[i] is None:
+            j = i
+            while j < len(out) and out[j] is None:
+                j += 1
+            t0 = out[i - 1][1] if i > 0 else tw[0]["s"]
+            t1 = out[j][0] if j < len(out) else tw[-1]["e"]
+            t1 = max(t1, t0 + 0.12 * (j - i))
+            step = (t1 - t0) / (j - i)
+            for k in range(i, j):
+                out[k] = (t0 + step * (k - i), t0 + step * (k - i + 1))
+            i = j
+        else:
+            i += 1
+    return [{"w": t, "s": round(s, 3), "e": round(e_, 3)} for t, (s, e_) in zip(toks, out)]
+
+
 def estimate_words(text, duration, lead=0.05):
     """Tiempos aproximados por palabra (proporcional a letras) cuando no hay Whisper."""
     toks = text.split()

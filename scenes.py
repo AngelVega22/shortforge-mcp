@@ -443,7 +443,7 @@ def media_fn(beat, theme, idx, dur):
         bgf = lambda t, _b=bgi: _b
 
     if lay == "phone":
-        pw, phh, bz = 560, 996, 18
+        pw, phh, bz = 600, 1066, 18
         shot = Image.open(beat["image"]).convert("RGB")
         body = Image.new("RGBA", (pw + 2 * bz + 80, phh + 2 * bz + 80), (0, 0, 0, 0))
         bd = ImageDraw.Draw(body)
@@ -451,20 +451,25 @@ def media_fn(beat, theme, idx, dur):
         sh = Image.new("RGBA", body.size, (0, 0, 0, 0))
         ImageDraw.Draw(sh).rounded_rectangle([40, 70, 40 + pw + 2 * bz, 70 + phh + 2 * bz], 78, fill=(0, 0, 0, 150))
         sh = sh.filter(ImageFilter.GaussianBlur(26))
+        k_ = pw / shot.width  # la captura se ajusta al ANCHO de la pantalla: nunca se corta por los lados
+        full = shot.resize((pw, max(int(shot.height * k_), 1)), Image.LANCZOS)
+        rng = max(full.height - phh, 0)
         mask = Image.new("L", (pw, phh), 0)
         ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw - 1, phh - 1], 62, fill=255)
 
         def fn(t):
             im = bgf(t).convert("RGBA")
             u = A.ease_out(t / 0.6)
-            z = 1.0 + 0.10 * A.clamp(t / dur)
-            sw, shh = shot.width / z, shot.height / z
-            top = (shot.height - shh) * (0.0 + 0.35 * A.clamp(t / dur))
-            scr = shot.resize((pw, phh), Image.BILINEAR, box=(shot.width / 2 - sw / 2, top, shot.width / 2 + sw / 2, top + shh))
+            off = rng * (beat.get("scroll_from", 0.0) + (beat.get("scroll_to", 1.0) - beat.get("scroll_from", 0.0)) * A.ease_io(t / dur))
+            scr = Image.new("RGB", (pw, phh), (246, 240, 228))
+            if rng > 0:  # captura larga: se desplaza como un scroll real, sin recortar a los lados
+                scr = full.crop((0, int(off), pw, int(off) + phh))
+            else:  # captura corta: se centra completa
+                scr.paste(full, (0, (phh - full.height) // 2))
             ph = body.copy()
             ph.paste(scr, (40 + bz, 40 + bz), mask)
             ang = -7 * (1 - u) + 1.6 * math.sin(t * 1.2)
-            cy = 770 + (1 - u) * 1000 + 10 * math.sin(t * 2.2)
+            cy = 790 + (1 - u) * 1000 + 10 * math.sin(t * 2.2)
             both = Image.alpha_composite(sh, ph)
             _paste(im, both, 540, cy, ang)
             for k, e in enumerate(beat.get("extras", [])[:2]):

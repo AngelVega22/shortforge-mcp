@@ -90,3 +90,21 @@ La ventana Shortforge recuerda tu ultima carpeta y estilo.
 Instala ffmpeg y Python 3.11 con Homebrew, crea el entorno, conecta el MCP, instala los agentes y deja
 `Shortforge.command` en el Escritorio (doble clic: eliges carpeta, escribes el tema y se abre Terminal con Claude Code).
 La voz usa la GPU de Apple Silicon (MPS) si funciona y, si no, la CPU.
+
+## Animaciones ilustradas y mezclas (sin necesitar videos)
+Dibujadas por codigo (Pillow + numpy), con musica y efectos de sonido generados. Herramientas del MCP:
+
+| Herramienta | Que hace |
+|---|---|
+| `make_animation(kind, spec)` | `money-split` (reparto de dinero), `chain-reaction` (dominos/bolas/palancas), `pixel-game` (8-bit con HUD), `papercut` (paisaje de papel recortado) |
+| `compose_video(segments)` | Combina TUS videos con animaciones y escenas generadas, en el orden que quieras, con voz y subtitulos opcionales |
+| `make_short(mode=...)` | `clips`, `generado` (sin videos), `mixto`, `auto` |
+| `list_templates` | Catalogo con ejemplos de `spec` |
+
+Ejemplo de mezcla (en Claude Code: "mezcla mi clip con una animacion de reparto de dinero y cierra con un texto"):
+
+    compose_video([{"clip":"a.mp4","start":0,"end":4},
+                   {"anim":"money-split","spec":{"total":1500,"dur":9,"parts":[...]}},
+                   {"gen":"Y ASI DE FACIL","dur":3}], script="...", style="neon")
+
+Todavia no incluye: `cross-section` ni personajes estilo 3D (`zack-d-films`).

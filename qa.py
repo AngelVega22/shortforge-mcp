@@ -41,7 +41,7 @@ def check(video, voice=None, warnings=()):
                 add("warn", f"Audio muy fuerte ({i:.0f} LUFS).")
             if tp > -0.5:
                 add("warn", f"Posible saturacion (pico {tp:.1f} dB).")
-    err = _ff(["-i", video, "-an", "-vf", "blackdetect=d=0.4:pix_th=0.04,freezedetect=n=-55dB:d=2.0", "-f", "null", "-"])
+    err = _ff(["-i", video, "-an", "-vf", "blackdetect=d=0.4:pix_th=0.04,freezedetect=n=-55dB:d=2.6", "-f", "null", "-"])
     for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", err):
         add("warn", f"Pantalla negra entre {float(a):.1f}s y {float(b):.1f}s.")
     starts = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", err)]

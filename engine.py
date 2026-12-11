@@ -13,6 +13,8 @@ GRADES = {
     "punchy": "eq=saturation=1.35:contrast=1.15:brightness=0.02,unsharp=5:5:0.8",
     "cinematic": "eq=saturation=0.9:contrast=1.15,colorbalance=rs=.05:bs=.05:gs=-.02,vignette=PI/5",
     "bw": "hue=s=0,eq=contrast=1.2",
+    "pixel": "scale=iw/8:ih/8:flags=neighbor,scale=iw*8:ih*8:flags=neighbor,eq=saturation=1.4:contrast=1.2",
+    "neon": "eq=saturation=1.5:contrast=1.15:brightness=-0.03,colorbalance=rs=.08:bs=.12:gs=-.05",
 }
 
 
@@ -91,6 +93,62 @@ def join_clips(files, durs, transition, tdur, out):
     run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(parts), "-map", last,
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out])
     return acc
+
+
+
+# ---------------- escenas generativas (sin clips) ----------------
+THEMES = {
+    "sunset": [("0x1a0b2e", "0xff3d81", "0xffb347"), ("0x0f0c29", "0x7b2ff7", "0xf107a3")],
+    "aurora": [("0x0b132b", "0x1c7c8c", "0x5bc0be"), ("0x1b0f3a", "0xff3d81", "0x1de9b6")],
+    "pixel": [("0x0f0c29", "0x302b63", "0xff6a00"), ("0x1a1a2e", "0x16213e", "0x00c97a")],
+    "neon": [("0x05010f", "0x3a0ca3", "0xf72585"), ("0x000814", "0x00b4d8", "0xb5179e")],
+    "mono": [("0x111111", "0x2b2b2b", "0x444444"), ("0x0d1117", "0x1f2a37", "0x2f4156")],
+}
+
+
+def gen_clip(theme, dur, idx, out):
+    """Fondo animado 1080x1920 generado con ffmpeg (sin necesidad de videos)."""
+    c0, c1, c2 = THEMES.get(theme, THEMES["sunset"])[idx % len(THEMES.get(theme, THEMES["sunset"]))]
+    angle = [(0, 0, 270, 480), (270, 0, 0, 480), (0, 480, 270, 0), (135, 0, 135, 480)][idx % 4]
+    blur = "gblur=sigma=10," if theme in ("aurora", "sunset", "neon") else ""
+    pix = "pixelize=w=40:h=40," if theme == "pixel" else ""
+    vf = (f"{blur}scale={W}:{H}:flags=bicubic,{pix}vignette=PI/6,fps={FPS},format=yuv420p,setsar=1")
+    run(["ffmpeg", "-y", "-f", "lavfi", "-i",
+         f"gradients=s=270x480:c0={c0}:c1={c1}:c2={c2}:nb_colors=3:x0={angle[0]}:y0={angle[1]}:x1={angle[2]}:y1={angle[3]}:speed=0.06:d={dur:.3f}:r={FPS}",
+         "-vf", vf, "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out])
+    return dur
+
+
+def _poly(kind, r):
+    if kind == "square":
+        return f"m 0 0 l {2 * r} 0 {2 * r} {2 * r} 0 {2 * r}"
+    p = [(1, 0), (1.7, .3), (2, 1), (1.7, 1.7), (1, 2), (.3, 1.7), (0, 1), (.3, .3)]
+    pts = " ".join(f"{int(x * r)} {int(y * r)}" for x, y in p)
+    return f"m {int(p[0][0] * r)} {int(p[0][1] * r)} l {pts}"
+
+
+def deco_events(theme, ranges, color="FFFFFF", seed=7):
+    """Particulas flotantes (ASS) dentro de los rangos de tiempo dados."""
+    import random
+    rnd, ev = random.Random(seed), []
+    kind = "square" if theme in ("pixel", "neon") else "circle"
+    for a, b in ranges:
+        for _ in range(max(3, int((b - a) * 2.2))):
+            st = rnd.uniform(a, max(a, b - 1.2))
+            en = min(b, st + rnd.uniform(2.5, 5.0))
+            r = rnd.randint(8, 24)
+            x, y = rnd.randint(40, W - 80), rnd.randint(int(H * .35), H - 100)
+            dx, dy = rnd.randint(-80, 80), rnd.randint(250, 650)
+            blur = 0 if kind == "square" else 5
+            ev.append(f"Dialogue: 0,{_t(st)},{_t(en)},Cap,,0,0,0,,{{\\an7\\p1\\1c&H{color}&\\alpha&HB4&\\blur{blur}"
+                      f"\\move({x},{y},{x + dx},{y - dy})\\fad(400,400)}}{_poly(kind, r)}{{\\p0}}")
+    return ev
+
+
+def progress_event(total, color):
+    ms = int(total * 1000)
+    return (f"Dialogue: 3,{_t(0)},{_t(total)},Cap,,0,0,0,,{{\\an7\\pos(0,0)\\p1\\1c&H{color}&\\fscx0\\t(0,{ms},\\fscx100)}}"
+            f"m 0 0 l {W} 0 {W} 12 0 12{{\\p0}}")
 
 
 # ---------------- subtitulos / textos (ASS) ----------------
@@ -172,8 +230,11 @@ def build_ass(words, texts, style, warnings=None):
     if cur:
         groups.append(cur)
     for grp in groups:
-        width = text_w(" ".join(show(x) for x in grp), size) * 1.08
-        gsize = size if width <= SAFE_W else int(size * SAFE_W / width)
+        inr = any(a <= grp[0]["s"] < b for a, b in style.get("center_ranges", []))
+        gy = H // 2 if inr else pos_y
+        base = int(size * 1.25) if inr else size
+        width = text_w(" ".join(show(x) for x in grp), base) * 1.08
+        gsize = base if width <= SAFE_W else int(base * SAFE_W / width)
         fs = f"\\fs{gsize}" if gsize != size else ""
         for i, w in enumerate(grp):
             s = w["s"]
@@ -185,7 +246,11 @@ def build_ass(words, texts, style, warnings=None):
                 else:
                     txt.append(show(x))
             pop = "{\\fscx80\\fscy80\\t(0,90,\\fscx100\\fscy100)" + fs + "}"
-            lines.append(f"Dialogue: 1,{_t(s)},{_t(e)},Cap,,0,0,0,,{{\\pos({W // 2},{pos_y})}}{pop}" + " ".join(txt))
+            lines.append(f"Dialogue: 1,{_t(s)},{_t(e)},Cap,,0,0,0,,{{\\pos({W // 2},{gy})}}{pop}" + " ".join(txt))
+    if style.get("gen_ranges"):
+        lines += deco_events(style.get("theme", "sunset"), style["gen_ranges"], hi)
+    if style.get("progress", True) and style.get("total"):
+        lines.append(progress_event(style["total"], hi))
     pos = {"top": 360, "center": H // 2, "bottom": 1500}
     for t in texts:
         y = pos.get(t.get("position", "top"), 360)
@@ -223,7 +288,7 @@ def render(spec):
     files, durs = [], []
     for i, c in enumerate(spec["clips"]):
         f = os.path.join(tmp, f"c{i}.mp4")
-        durs.append(normalize_clip(c, f))
+        durs.append(gen_clip(c["gen"], float(c["dur"]), int(c.get("idx", i)), f) if "gen" in c else normalize_clip(c, f))
         files.append(f)
     joined = os.path.join(tmp, "joined.mp4")
     total = join_clips(files, durs, spec.get("transition", "fade"), float(spec.get("transition_dur", 0.25)), joined)
@@ -236,7 +301,9 @@ def render(spec):
     if not words and spec.get("script") and vdur:
         words = estimate_words(spec["script"], vdur)
     warnings = []
-    ass = build_ass(words or [], spec.get("texts", []), spec.get("caption_style", {}), warnings)
+    cs = dict(spec.get("caption_style", {}))
+    cs.setdefault("total", total)
+    ass = build_ass(words or [], spec.get("texts", []), cs, warnings)
     ass_path = os.path.join(tmp, "subs.ass")
     open(ass_path, "w", encoding="utf-8").write(ass)
 
@@ -259,7 +326,7 @@ def render(spec):
     elif voice:
         afc = f"[{vi}:a]loudnorm=I=-16:TP=-1.5:LRA=11,atrim=0:{total:.3f}[a]"
     elif music:
-        afc = f"[{mi}:a]volume={spec.get('music_volume', 0.5)},afade=t=out:st={total - 1:.3f}:d=1,atrim=0:{total:.3f}[a]"
+        afc = f"[{mi}:a]loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st={total - 1:.3f}:d=1,atrim=0:{total:.3f}[a]"
     fc = f"[0:v]{vf}[v]" + (";" + afc if afc else "")
     cmd += ["-filter_complex", fc, "-map", "[v]"]
     if afc:

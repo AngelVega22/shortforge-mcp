@@ -3,12 +3,14 @@
 Flujo recomendado (1 llamada):  make_short(folder, script, title, style)
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 from mcp.server.fastmcp import FastMCP
 
+import animations
 import engine
 import qa
 
@@ -18,7 +20,9 @@ AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
 VOICE_NAMES = ("voz", "voice", "muestra", "short_")
 
 mcp = FastMCP("shortforge", instructions=(
-    "Crea videos cortos verticales 9:16 desde una carpeta de clips. Flujo: "
+    "Crea videos cortos verticales 9:16 con o SIN clips (modo generado: fondos animados + texto) y estilos "
+    "viral/cinematic/limpio/pixel/neon (list_templates). ANIMACIONES ilustradas sin clips: make_animation "
+    "(money-split, chain-reaction, pixel-game, papercut); MEZCLAS de tus videos con animaciones: compose_video. Flujo: "
     "0) si algo falla, llama check_setup (dice exactamente que falta); 1) list_workspace(folder) para ver clips/audios; 2) escribe el guion (si el usuario no lo dio) "
     "ajustado a ~150 palabras/minuto; 3) make_short(folder, script, title, style) hace TODO: voz clonada, "
     "subtitulos palabra por palabra, efectos, musica y render; 4) revisa los fotogramas de 'previews' "
@@ -30,12 +34,21 @@ mcp = FastMCP("shortforge", instructions=(
     "Solo clona voces propias o con permiso."))
 
 PRESETS = {
-    "viral": {"grade": "punchy", "zooms": ["punch", "in", "punch", "out"], "transition": "slideup",
-              "caption": {"size": 80, "highlight": "FFD400", "words_per_line": 3, "upper": True}},
-    "cinematic": {"grade": "cinematic", "zooms": ["in", "out"], "transition": "fade",
-                  "caption": {"size": 76, "highlight": "FFFFFF", "words_per_line": 4, "upper": False}},
-    "limpio": {"grade": "none", "zooms": [None], "transition": "fade",
-               "caption": {"size": 80, "highlight": "00E5FF", "words_per_line": 3, "upper": False}},
+    "viral": {"theme": "sunset", "grade": "punchy", "zooms": ["punch", "in", "punch", "out"], "transition": "slideup",
+              "caption": {"size": 80, "highlight": "FFD400", "words_per_line": 3, "upper": True},
+              "desc": "Dinamico: zoom con golpe, color fuerte, subtitulos amarillos, fondo atardecer."},
+    "cinematic": {"theme": "aurora", "grade": "cinematic", "zooms": ["in", "out"], "transition": "fade",
+                  "caption": {"size": 76, "highlight": "FFFFFF", "words_per_line": 4, "upper": False},
+                  "desc": "Sobrio y elegante: color de cine, transiciones suaves, fondo aurora."},
+    "limpio": {"theme": "mono", "grade": "none", "zooms": [None], "transition": "fade",
+               "caption": {"size": 80, "highlight": "00E5FF", "words_per_line": 3, "upper": False},
+               "desc": "Minimal: sin efectos de color, subtitulos cian, fondo gris oscuro."},
+    "pixel": {"theme": "pixel", "grade": "pixel", "zooms": ["punch", None], "transition": "wipeleft",
+              "caption": {"size": 84, "highlight": "00E5A0", "words_per_line": 3, "upper": True},
+              "desc": "Retro 8-bit: clips pixelados, fondos de pixeles, subtitulos verde neon."},
+    "neon": {"theme": "neon", "grade": "neon", "zooms": ["in", "punch"], "transition": "circleopen",
+             "caption": {"size": 80, "highlight": "FF2BD6", "words_per_line": 3, "upper": True},
+             "desc": "Futurista: colores neon magenta/azul, particulas cuadradas, transicion circular."},
 }
 
 
@@ -72,37 +85,57 @@ def list_workspace(folder: str = "") -> dict:
             "styles": list(PRESETS)}
 
 
+def _sentences(text):
+    parts = [p.strip() for p in re.split(r"(?<=[.!?\u2026])\s+", text.strip()) if p.strip()]
+    out = []
+    for p in parts:
+        if out and len(p.split()) < 4:
+            out[-1] += " " + p
+        else:
+            out.append(p)
+    return out
+
+
+def _silence(path, seconds):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono",
+                    "-t", f"{seconds:.2f}", path], check=True)
+    return path
+
+
 @mcp.tool()
 def make_short(folder: str = "", script: str = "", title: str = "", style: str = "viral",
+               mode: str = "auto", narrate: bool = True, cta: str = "", progress_bar: bool = True,
                clips: list = None, music: str = "", voice_file: str = "", voice_sample: str = "",
-               language: str = "es", music_volume: float = 0.15, name: str = "short_01.mp4") -> dict:
-    """TODO EN UNO: crea el short completo desde una carpeta.
+               language: str = "es", music_volume: float = 0.0, name: str = "short_01.mp4") -> dict:
+    """TODO EN UNO: crea el short completo. Funciona CON o SIN videos.
 
-    - folder: carpeta con los clips (por defecto la actual). Usa todos los videos en orden alfabetico,
-      o pasa 'clips' con nombres concretos.
-    - script: texto que dira la voz (si vacio, lee guion.txt de la carpeta).
-    - title: titulo animado arriba (opcional).
-    - style: viral | cinematic | limpio.
-    - voice_sample: tu muestra de voz (por defecto voice/muestra.wav del proyecto o muestra.* de la carpeta).
-    - voice_file: audio de voz ya hecho (omite la generacion).
-    - music: archivo de musica (por defecto el primer audio de la carpeta que no sea voz).
-    Devuelve la ruta del video y fotogramas de vista previa."""
+    - mode: auto (usa tus clips si hay; si no, genera todo) | clips | generado (sin videos: fondos animados +
+      texto grande + particulas) | mixto (alterna tus clips con escenas generadas).
+    - style: viral | cinematic | limpio | pixel | neon (ver list_templates).
+    - script: lo que dira la voz (si vacio, lee guion.txt). title: titulo animado arriba.
+    - narrate: False = sin voz (solo texto en pantalla y musica).
+    - cta: frase final de llamada a la accion (ej. "Sigueme para mas") como tarjeta de cierre.
+    - progress_bar: barra de progreso arriba. voice_sample/voice_file/music/clips como antes."""
     folder, vids, musics, voices, txts = _scan(folder)
     if clips:
         vids = [c if os.path.isabs(c) else os.path.join(folder, c) for c in clips]
-    if not vids:
-        return {"error": f"No hay videos en {folder}"}
+    mode = {"auto": "clips" if vids else "generado"}.get(mode, mode)
+    if mode in ("clips",) and not vids:
+        return {"error": f"Modo 'clips' pero no hay videos en {folder}. Usa mode='generado'."}
+    if mode == "mixto" and not vids:
+        mode = "generado"
     if not script:
         g = next((t for t in txts if os.path.basename(t).lower().startswith("guion")), None)
         script = open(g, encoding="utf-8").read().strip() if g else ""
     if not script and not voice_file:
         return {"error": "Falta el guion: pasalo en 'script' o crea guion.txt en la carpeta."}
     preset = PRESETS.get(style, PRESETS["viral"])
+    theme = preset["theme"]
 
-    # 1) voz
+    # 1) voz (o silencio)
     if voice_file:
         voice = voice_file if os.path.isabs(voice_file) else os.path.join(folder, voice_file)
-    else:
+    elif narrate:
         sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
         if not sample:
             for c in [*voices, os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")]:
@@ -113,42 +146,243 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
         r = generate_voice(script, voice, sample, language)
         if "error" in r:
             return r
+    else:
+        voice = _silence(os.path.join(folder, "voz_silencio.wav"), max(8.0, len(script.split()) / 2.4 + 0.6))
+        music_volume = music_volume or 0.5
+    music_volume = music_volume or 0.15
     vdur = engine.probe(voice)["duration"]
 
     # 2) tiempos por palabra
-    words = None
-    tw = transcribe_words(voice, language)
-    if tw and "w" in tw[0]:
-        words = tw
-
-    # 3) reparto de clips segun la duracion de la voz
-    n = len(vids)
-    tdur = 0.25 if n > 1 else 0
+    words, exact = None, False
+    if narrate or voice_file:
+        tw = transcribe_words(voice, language)
+        if tw and "w" in tw[0]:
+            words, exact = tw, True
+    if not words:
+        words = engine.estimate_words(script, vdur) if script else None
     needed = vdur + 0.4
-    share = (needed + tdur * (n - 1)) / n
-    tl_clips = []
-    for i, v in enumerate(vids):
-        cd = engine.probe(v)["duration"]
-        use = min(cd, share)
-        z = preset["zooms"][i % len(preset["zooms"])]
-        tl_clips.append({"path": v, "start": 0, "end": round(use, 3), "grade": preset["grade"],
-                         "zoom": z, "fit": "cover"})
-    total = sum(c["end"] for c in tl_clips) - tdur * (n - 1)
-    if total < needed:
-        tl_clips[-1]["hold"] = round(needed - total, 3)
+    tdur = 0.25
+    tl, center, gen_r = [], [], []
+
+    if mode == "clips":
+        n = len(vids)
+        share = (needed + tdur * (n - 1)) / n
+        for i, v in enumerate(vids):
+            use = min(engine.probe(v)["duration"], share)
+            tl.append({"path": v, "start": 0, "end": round(use, 3), "grade": preset["grade"],
+                       "zoom": preset["zooms"][i % len(preset["zooms"])], "fit": "cover"})
+        total = sum(c["end"] for c in tl) - tdur * (n - 1)
+        if total < needed:
+            tl[-1]["hold"] = round(needed - total, 3)
+        visible_end = max(total, needed)
+    else:  # generado | mixto: una escena por frase
+        sents = _sentences(script) or [script]
+        nw = [max(len(x.split()), 1) for x in sents]
+        bounds, cum = [0.0], 0
+        for k in range(len(sents) - 1):
+            cum += nw[k]
+            wi = min(len(words) - 1, round(cum / sum(nw) * len(words)))
+            bounds.append(max(words[wi]["s"], bounds[-1] + 1.2))
+        bounds.append(max(needed, bounds[-1] + 1.2))
+        cursors, vi = {}, 0
+        for i in range(len(sents)):
+            d = bounds[i + 1] - bounds[i]
+            pad = tdur if i < len(sents) - 1 else 0
+            use_clip = mode == "mixto" and i % 2 == 0
+            if use_clip:
+                v = vids[vi % len(vids)]
+                vi += 1
+                cd = engine.probe(v)["duration"]
+                u = min(d + pad, cd)
+                st = cursors.get(v, 0.0)
+                if st + u > cd:
+                    st = 0.0
+                cursors[v] = st + u
+                c = {"path": v, "start": round(st, 3), "end": round(st + u, 3), "grade": preset["grade"],
+                     "zoom": preset["zooms"][i % len(preset["zooms"])], "fit": "cover"}
+                if d + pad > u:
+                    c["hold"] = round(d + pad - u, 3)
+                tl.append(c)
+            else:
+                tl.append({"gen": theme, "dur": round(d + pad, 3), "idx": i})
+                center.append([round(bounds[i], 2), round(bounds[i + 1], 2)])
+                gen_r.append([round(bounds[i], 2), round(bounds[i + 1], 2)])
+        visible_end = bounds[-1]
+
+    texts = [{"text": title, "start": 0.2, "end": min(3.0, needed), "position": "top", "anim": "pop"}] if title else []
+    if cta:  # tarjeta de cierre
+        cta_d = 1.9
+        if tl:
+            if "dur" in tl[-1]:
+                tl[-1]["dur"] = round(tl[-1]["dur"] + tdur, 3)
+            else:
+                tl[-1]["end"] = round(tl[-1]["end"], 3)
+        tl.append({"gen": theme, "dur": cta_d, "idx": len(tl)})
+        texts.append({"text": cta, "start": round(visible_end + 0.1, 2), "end": round(visible_end + cta_d - 0.2, 2),
+                      "position": "center", "anim": "pop"})
+        gen_r.append([round(visible_end, 2), round(visible_end + cta_d, 2)])
+
     if not music and musics:
         music = musics[0]
     out = os.path.join(folder, name)
-    texts = [{"text": title, "start": 0.2, "end": min(3.0, needed), "position": "top", "anim": "pop"}] if title else []
-    spec = {"clips": tl_clips, "transition": preset["transition"], "transition_dur": tdur or 0.25,
-            "voice": voice, "script": script, "words": words, "music": music or None,
-            "music_volume": music_volume, "texts": texts, "caption_style": preset["caption"], "out": out}
+    cap = dict(preset["caption"])
+    cap.update({"center_ranges": center, "gen_ranges": gen_r, "theme": theme, "progress": progress_bar})
+    has_voice = bool(narrate or voice_file)
+    spec = {"clips": tl, "transition": preset["transition"], "transition_dur": tdur, "voice": voice if has_voice else None,
+            "script": script, "words": words, "music": music or None, "music_volume": music_volume,
+            "texts": texts, "caption_style": cap, "out": out}
     res = engine.render(spec)
     d = res["duration"]
     prev = [engine.frame(out, round(t, 1), os.path.join(folder, f"short_preview_{k}.png"))
             for k, t in enumerate((0.8, d * 0.25, d * 0.5, d * 0.75, max(d - 0.8, 0.5)))]
-    report = qa.check(out, voice, res.pop("warnings", []))
-    return {**res, "previews": prev, "style": style, "words_exactos": bool(words), "qa": report}
+    report = qa.check(out, voice if has_voice else None, res.pop("warnings", []))
+    return {**res, "previews": prev, "style": style, "mode": mode, "escenas": len(tl),
+            "words_exactos": exact, "qa": report}
+
+
+@mcp.tool()
+def list_templates() -> dict:
+    """Catalogo de estilos, modos y escenas disponibles."""
+    return {"styles": {k: v["desc"] for k, v in PRESETS.items()},
+            "modes": {"auto": "usa tus clips si hay; si no, genera todo",
+                      "clips": "solo tus videos", "generado": "sin videos: fondos animados + texto grande + particulas",
+                      "mixto": "alterna tus clips con escenas generadas"},
+            "extras": {"cta": "tarjeta final con llamada a la accion", "progress_bar": "barra de progreso superior",
+                       "narrate=false": "sin voz: solo texto y musica", "title": "titulo animado arriba"},
+            "animaciones": {k: "make_animation(kind, spec) - ejemplo de spec en ANIM_EXAMPLES" for k in animations.KINDS},
+            "ejemplos_spec": ANIM_EXAMPLES,
+            "mezcla": "compose_video(segments=[{clip},{anim},{gen}...]) combina tus videos con animaciones y escenas generadas",
+            "transiciones": ["fade", "slideup", "wipeleft", "circleopen", "zoomin", "dissolve", "pixelize"]}
+
+
+ANIM_EXAMPLES = {
+    "money-split": {"total": 1500, "currency": "US$", "title": "Asi se reparte tu sueldo", "dur": 24,
+                    "parts": [{"name": "Necesidades", "pct": 50, "note": "renta, comida"}, {"name": "Deseos", "pct": 30}, {"name": "Ahorro", "pct": 20}],
+                    "cta": "Guardalo"},
+    "chain-reaction": {"title": "Todo empieza con un mensaje", "dur": 24, "result": "Cita confirmada", "cta": "Compartelo",
+                       "steps": [{"label": "Escribes un mensaje", "kind": "domino"}, {"label": "El asistente responde", "kind": "ball"},
+                                 {"label": "Se crea la cita", "kind": "lever"}, {"label": "Se confirma", "kind": "button"}]},
+    "pixel-game": {"title": "SUPER LUNES", "dur": 24, "cta": "Sigueme para mas",
+                   "levels": [{"name": "MONDAY 1-1", "enemy": "9AM MEETING"}, {"name": "TUESDAY 1-2", "enemy": "INBOX 99+"}]},
+    "papercut": {"title": "Todo crece con paciencia", "dur": 22, "captions": ["Una semilla", "Un poco de agua", "Mucho tiempo"],
+                 "cta": "Sigue creciendo"},
+}
+
+
+def _previews(out, folder, d, prefix="short_preview"):
+    return [engine.frame(out, round(t, 1), os.path.join(folder, f"{prefix}_{k}.png"))
+            for k, t in enumerate((0.8, d * 0.25, d * 0.5, d * 0.75, max(d - 0.8, 0.5)))]
+
+
+@mcp.tool()
+def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "animacion_01.mp4",
+                   script: str = "", narrate: bool = False, voice_file: str = "", music: bool = True) -> dict:
+    """Crea una ANIMACION ilustrada vertical SIN necesitar videos: dibujada por codigo, con musica y efectos de sonido.
+
+    kind: money-split | chain-reaction | pixel-game | papercut  (ver ANIM_EXAMPLES en list_templates).
+    spec: datos de la animacion (si se omite se usa el ejemplo). Todos aceptan "dur" (segundos).
+    script + narrate=True: ademas la locutas con tu voz clonada y subtitulos."""
+    if kind not in animations.KINDS:
+        return {"error": f"kind debe ser uno de {list(animations.KINDS)}"}
+    spec = spec or ANIM_EXAMPLES[kind]
+    folder = _folder(folder)
+    os.makedirs(folder, exist_ok=True)
+    if script and (narrate or voice_file):
+        return compose_video([{"anim": kind, "spec": spec}], folder=folder, script=script, narrate=narrate,
+                             voice_file=voice_file, name=name)
+    out = os.path.join(folder, name)
+    res = animations.render_animation(kind, spec, out, music)
+    return {**res, "previews": _previews(out, folder, res["duration"], "anim_preview"), "qa": qa.check(out)}
+
+
+@mcp.tool()
+def compose_video(segments: list, folder: str = "", script: str = "", title: str = "", style: str = "viral",
+                  narrate: bool = True, voice_file: str = "", voice_sample: str = "", music: str = "",
+                  music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
+                  language: str = "es") -> dict:
+    """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
+
+    segments: lista en orden, cada elemento uno de:
+      {"clip": "a.mp4", "start": 0, "end": 4}            tu video (recortado)
+      {"anim": "money-split", "spec": {...}}              animacion ilustrada (spec.dur = segundos, ej. 8)
+      {"gen": "FRASE OPCIONAL", "dur": 3}                 fondo animado del estilo con texto grande
+    script: si lo das, se locuta (voz clonada) con subtitulos sobre todo el video; si no, solo musica/animaciones."""
+    folder = _folder(folder)
+    preset = PRESETS.get(style, PRESETS["viral"])
+    theme, tdur = preset["theme"], 0.25
+    n = len(segments)
+    tl, texts, durs = [], [], []
+    for i, sg in enumerate(segments):
+        pad = tdur if i < n - 1 else 0
+        if "clip" in sg:
+            p = sg["clip"] if os.path.isabs(sg["clip"]) else os.path.join(folder, sg["clip"])
+            cd = engine.probe(p)["duration"]
+            st = float(sg.get("start", 0))
+            d = float(sg.get("end", cd)) - st
+            u = min(d + pad, cd - st)
+            c = {"path": p, "start": st, "end": round(st + u, 3), "grade": preset["grade"],
+                 "zoom": preset["zooms"][i % len(preset["zooms"])], "fit": sg.get("fit", "cover")}
+            if d + pad > u:
+                c["hold"] = round(d + pad - u, 3)
+            tl.append(c)
+        elif "anim" in sg:
+            sp = dict(sg.get("spec") or ANIM_EXAMPLES[sg["anim"]])
+            d = float(sp.get("dur", 10))
+            sp["dur"] = d + pad
+            ap = os.path.join(folder, f"_anim_{i}.mp4")
+            animations.render_animation(sg["anim"], sp, ap, with_music=False)
+            tl.append({"path": ap, "start": 0, "end": round(d + pad, 3), "grade": "none"})
+        else:
+            d = float(sg.get("dur", 3))
+            tl.append({"gen": theme, "dur": round(d + pad, 3), "idx": i})
+            if sg.get("gen"):
+                texts.append({"text": sg["gen"], "start": round(sum(durs) + 0.15, 2), "end": round(sum(durs) + d - 0.1, 2),
+                              "position": "center", "anim": "pop"})
+        durs.append(d)
+    visible = sum(durs)
+    # voz opcional
+    voice, words, has_voice = None, None, False
+    if script and (narrate or voice_file):
+        if voice_file:
+            voice = voice_file if os.path.isabs(voice_file) else os.path.join(folder, voice_file)
+        else:
+            sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
+            if not sample:
+                for c in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")):
+                    if os.path.exists(c):
+                        sample = c
+                        break
+            voice = os.path.join(folder, "voz.wav")
+            r = generate_voice(script, voice, sample, language)
+            if "error" in r:
+                return r
+        has_voice = True
+        vd = engine.probe(voice)["duration"]
+        tw = transcribe_words(voice, language)
+        words = tw if tw and "w" in tw[0] else engine.estimate_words(script, vd)
+        if vd + 0.4 > visible:  # la voz es mas larga: congela el ultimo segmento
+            tl[-1]["hold"] = round(tl[-1].get("hold", 0) + vd + 0.4 - visible, 3) if "dur" not in tl[-1] else tl[-1].get("hold", 0)
+            if "dur" in tl[-1]:
+                tl[-1]["dur"] = round(tl[-1]["dur"] + vd + 0.4 - visible, 3)
+            visible = vd + 0.4
+    if title:
+        texts.append({"text": title, "start": 0.2, "end": min(3.0, visible), "position": "top", "anim": "pop"})
+    if cta:
+        tl.append({"gen": theme, "dur": 1.9, "idx": len(tl)})
+        texts.append({"text": cta, "start": round(visible + 0.1, 2), "end": round(visible + 1.7, 2), "position": "center", "anim": "pop"})
+    if not music:
+        ms = [a for a in _scan(folder)[2]]
+        music = ms[0] if ms else ""
+    cap = dict(preset["caption"])
+    cap.update({"theme": theme, "progress": True})
+    out = os.path.join(folder, name)
+    res = engine.render({"clips": tl, "transition": preset["transition"], "transition_dur": tdur,
+                         "voice": voice if has_voice else None, "script": script, "words": words,
+                         "music": music or None, "music_volume": music_volume, "texts": texts,
+                         "caption_style": cap, "out": out})
+    d = res["duration"]
+    report = qa.check(out, voice if has_voice else None, res.pop("warnings", []))
+    return {**res, "previews": _previews(out, folder, d), "segmentos": n, "qa": report}
 
 
 @mcp.tool()
@@ -270,13 +504,19 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
 
 
 @mcp.prompt()
-def short(tema: str = "") -> str:
-    """Crea un short completo con los clips de la carpeta actual."""
-    return (f"Usa el MCP shortforge. Mira la carpeta actual con list_workspace. Tema: {tema or '(preguntame solo el tema)'}. "
-            "Actua como director: 1) delega el guion al subagente short-guionista (25-35 s, gancho en la primera frase) "
-            "y define un titulo de maximo 8 palabras; 2) ejecuta make_short con style=viral; 3) delega la revision "
-            "al subagente short-qa pasandole 'previews' y 'qa'; 4) aplica sus correcciones y repite (maximo 3 veces); "
-            "5) entregame la ruta del video y un resumen de 3 lineas.")
+def short(tema: str = "", estilo: str = "viral", modo: str = "auto") -> str:
+    """Crea un short completo (con tus clips, sin clips o mixto)."""
+    return (f"Usa el MCP shortforge. Tema: {tema or '(preguntame solo el tema)'}. Estilo: {estilo}. Modo: {modo}. "
+            "Actua como director: 1) llama list_workspace; 2) delega el guion al subagente short-guionista "
+            "(25-35 s, gancho en la primera frase) y define un titulo de maximo 8 palabras y una frase CTA corta; "
+            "3) ejecuta make_short con esos parametros; 4) delega la revision a short-qa con 'previews' y 'qa'; "
+            "5) aplica sus correcciones y repite (maximo 3 veces); 6) entregame la ruta y un resumen de 3 lineas.")
+
+
+@mcp.prompt()
+def short_sin_videos(tema: str = "", estilo: str = "pixel") -> str:
+    """Crea un short SOLO con fondos animados y texto, sin necesitar videos."""
+    return short(tema, estilo, "generado")
 
 
 if __name__ == "__main__":

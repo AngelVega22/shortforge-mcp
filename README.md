@@ -21,3 +21,21 @@ Pon tu muestra de voz (6-30 s) en `voice/` (está en .gitignore, no se sube).
 
 ## Herramientas
 probe_media, render_reel, preview_frame, transcribe_words, generate_voice.
+
+## Uso sin MCP (CLI)
+    python cli.py render examples/ejemplo.json
+    python cli.py voz "Hola, esto es una prueba" --ref voice/muestra.wav --out out/voz.wav
+
+## Flujo típico
+1. `voz` (o `generate_voice`) clona tu voz y genera el audio del guion.
+2. `transcribe_words` saca los tiempos por palabra (o usa `script` y se estiman).
+3. `render_reel` junta clips, efectos, texto, voz y música en 1080x1920.
+4. `preview_frame` para revisar fotogramas antes de publicar.
+
+## Prueba
+    python tests/smoke.py
+
+## Notas
+- El audio original de los clips se descarta (solo voz + música).
+- Clona únicamente tu propia voz o una con permiso de su dueño.
+- Transiciones: cualquiera de ffmpeg `xfade` (fade, wipeleft, slideup, circleopen, zoomin...).

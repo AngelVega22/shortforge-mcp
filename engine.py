@@ -16,8 +16,8 @@ GRADES = {
 }
 
 
-def run(cmd):
-    p = subprocess.run(cmd, capture_output=True, text=True)
+def run(cmd, cwd=None):
+    p = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
     if p.returncode != 0:
         raise RuntimeError("ffmpeg fallo:\n" + p.stderr[-2000:])
     return p.stdout
@@ -172,6 +172,8 @@ def render(spec):
     total = join_clips(files, durs, spec.get("transition", "fade"), float(spec.get("transition_dur", 0.25)), joined)
 
     voice, music = spec.get("voice"), spec.get("music")
+    voice = os.path.abspath(voice) if voice else None
+    music = os.path.abspath(music) if music else None
     vdur = probe(voice)["duration"] if voice else None
     words = spec.get("words")
     if not words and spec.get("script") and vdur:
@@ -180,7 +182,7 @@ def render(spec):
     ass_path = os.path.join(tmp, "subs.ass")
     open(ass_path, "w", encoding="utf-8").write(ass)
 
-    vf = f"subtitles={ass_path}"
+    vf = "subtitles=subs.ass"  # ruta relativa: evita problemas con C:\\ y ":" en Windows
     cmd = ["ffmpeg", "-y", "-i", joined]
     afc, amap = "", []
     idx = 1
@@ -206,7 +208,7 @@ def render(spec):
         cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
     cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", out]
-    run(cmd)
+    run(cmd, cwd=tmp)
     return {"out": out, "duration": round(total, 2), **{k: v for k, v in probe(out).items() if k in ("width", "height")}}
 
 

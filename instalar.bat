@@ -6,6 +6,7 @@ if not exist "%PY%" set "PY=%~dp0.venv\Scripts\python.exe"
 set "PYW=%PY:python.exe=pythonw.exe%"
 
 echo [1/4] Conectando el MCP a Claude Code...
+claude mcp remove shortforge --scope user >nul 2>&1
 claude mcp add shortforge --scope user -- "%PY%" "%~dp0server.py"
 
 echo [2/4] Instalando agentes (guionista y control de calidad)...
@@ -22,6 +23,5 @@ echo [4/4] Creando acceso directo en el escritorio...
 powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\Shortforge.lnk'); $s.TargetPath='%PYW%'; $s.Arguments='\"%~dp0launcher.pyw\"'; $s.WorkingDirectory='%~dp0'; $s.Save()"
 
 echo.
-echo Listo. Ahora: clic derecho en una carpeta de videos ^> "Crear short con Shortforge",
-echo o abre el acceso directo "Shortforge" del escritorio.
-pause
+echo Listo. Abriendo Shortforge...
+start "" "%PYW%" "%~dp0launcher.pyw"

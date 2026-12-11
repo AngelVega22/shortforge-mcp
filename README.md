@@ -79,3 +79,8 @@ Cada short pasa por un control de calidad: titulo y subtitulos que se ajustan so
 y un reporte (`qa`) que revisa resolucion, audio, voz cortada, pantallas negras e imagen congelada.
 Los subagentes `short-guionista` y `short-qa` (carpeta `agents/`) escriben el guion y revisan los fotogramas;
 Claude corrige y repite hasta 3 veces antes de entregar. Tambien puedes llamar a `qa_check` en cualquier video.
+
+## Windows 11: el clic derecho
+El menu compacto oculta las opciones de programas: usa Shift + clic derecho, o ejecuta una vez
+`menu_clasico_windows11.bat` (opcional; se deshace con `menu_clasico_deshacer.bat`).
+La ventana Shortforge recuerda tu ultima carpeta y estilo.

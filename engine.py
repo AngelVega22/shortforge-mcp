@@ -107,16 +107,9 @@ THEMES = {
 
 
 def gen_clip(theme, dur, idx, out):
-    """Fondo animado 1080x1920 generado con ffmpeg (sin necesidad de videos)."""
-    c0, c1, c2 = THEMES.get(theme, THEMES["sunset"])[idx % len(THEMES.get(theme, THEMES["sunset"]))]
-    angle = [(0, 0, 270, 480), (270, 0, 0, 480), (0, 480, 270, 0), (135, 0, 135, 480)][idx % 4]
-    blur = "gblur=sigma=10," if theme in ("aurora", "sunset", "neon") else ""
-    pix = "pixelize=w=40:h=40," if theme == "pixel" else ""
-    vf = (f"{blur}scale={W}:{H}:flags=bicubic,{pix}vignette=PI/6,fps={FPS},format=yuv420p,setsar=1")
-    run(["ffmpeg", "-y", "-f", "lavfi", "-i",
-         f"gradients=s=270x480:c0={c0}:c1={c1}:c2={c2}:nb_colors=3:x0={angle[0]}:y0={angle[1]}:x1={angle[2]}:y1={angle[3]}:speed=0.06:d={dur:.3f}:r={FPS}",
-         "-vf", vf, "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", out])
-    return dur
+    """Fondo disenado 1080x1920 (manchas de color moviles, grano, motivo por estilo)."""
+    import animations
+    return animations.bg_clip(theme, dur, idx, out)
 
 
 def _poly(kind, r):
@@ -139,8 +132,8 @@ def deco_events(theme, ranges, color="FFFFFF", seed=7):
             r = rnd.randint(8, 24)
             x, y = rnd.randint(40, W - 80), rnd.randint(int(H * .35), H - 100)
             dx, dy = rnd.randint(-80, 80), rnd.randint(250, 650)
-            blur = 0 if kind == "square" else 5
-            ev.append(f"Dialogue: 0,{_t(st)},{_t(en)},Cap,,0,0,0,,{{\\an7\\p1\\1c&H{color}&\\alpha&HB4&\\blur{blur}"
+            blur = 0 if kind == "square" else 9
+            ev.append(f"Dialogue: 0,{_t(st)},{_t(en)},Cap,,0,0,0,,{{\\an7\\p1\\bord0\\shad0\\1c&H{color}&\\alpha&HC8&\\blur{blur}"
                       f"\\move({x},{y},{x + dx},{y - dy})\\fad(400,400)}}{_poly(kind, r)}{{\\p0}}")
     return ev
 
@@ -232,7 +225,7 @@ def build_ass(words, texts, style, warnings=None):
     for grp in groups:
         inr = any(a <= grp[0]["s"] < b for a, b in style.get("center_ranges", []))
         gy = H // 2 if inr else pos_y
-        base = int(size * 1.25) if inr else size
+        base = int(size * 1.5) if inr else size
         width = text_w(" ".join(show(x) for x in grp), base) * 1.08
         gsize = base if width <= SAFE_W else int(base * SAFE_W / width)
         fs = f"\\fs{gsize}" if gsize != size else ""

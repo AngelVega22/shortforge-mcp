@@ -524,6 +524,106 @@ def papercut(spec):
     return frame, dur, ev, "soft"
 
 
+
+# ------------------------------------------------------------------ fondos disenados (escenas sin clips)
+BG_PAL = {
+    "sunset": [[(255, 94, 98), (255, 153, 102), (118, 75, 162), (30, 10, 60)], [(255, 126, 95), (254, 180, 123), (190, 60, 140), (50, 12, 70)]],
+    "aurora": [[(0, 201, 167), (0, 132, 200), (103, 58, 183), (6, 14, 40)], [(67, 206, 162), (24, 90, 157), (150, 80, 220), (8, 20, 50)]],
+    "pixel": [[(255, 106, 0), (238, 9, 121), (90, 30, 140), (20, 12, 50)], [(0, 201, 120), (30, 120, 220), (120, 60, 200), (12, 14, 40)]],
+    "neon": [[(247, 37, 133), (114, 9, 183), (0, 180, 216), (6, 0, 28)], [(0, 180, 216), (144, 19, 254), (247, 37, 133), (4, 0, 22)]],
+    "mono": [[(90, 100, 125), (60, 70, 95), (40, 46, 66), (14, 16, 24)], [(110, 110, 135), (60, 62, 90), (36, 40, 60), (12, 14, 22)]],
+}
+_NOISE = {}
+
+
+def _grain():
+    if "g" not in _NOISE:
+        _NOISE["g"] = [np.random.RandomState(i).randint(-7, 8, (H, W, 1)).astype("int16") for i in range(4)]
+    return _NOISE["g"]
+
+
+def _vignette():
+    if "v" not in _NOISE:
+        y, x = np.ogrid[:H, :W]
+        d = np.sqrt(((x - W / 2) / (W * 0.75)) ** 2 + ((y - H / 2) / (H * 0.62)) ** 2)
+        _NOISE["v"] = np.clip(1.15 - 0.55 * d ** 2, 0.55, 1.0)[:, :, None].astype("float32")
+    return _NOISE["v"]
+
+
+def bg_frame_fn(theme, idx=0):
+    from PIL import ImageFilter
+    pal = BG_PAL.get(theme, BG_PAL["sunset"])[idx % 2]
+    base = pal[3]
+    cw, chh = 270, 480
+    ph = [(0.0, 1.0), (2.1, 0.6), (4.2, 1.4), (1.3, 0.8), (5.0, 1.1)]
+
+    def fn(t):
+        im = Image.new("RGB", (cw, chh), base)
+        d = ImageDraw.Draw(im, "RGBA")
+        for k in range(5):
+            col = pal[k % 3]
+            a, sp = ph[k]
+            cx = cw * (0.5 + 0.42 * math.sin(t * 0.35 * sp + a + idx))
+            cy = chh * (0.5 + 0.40 * math.cos(t * 0.28 * sp + a * 1.7 + idx))
+            r = 120 + 30 * math.sin(t * 0.5 + k)
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col + (200,))
+        im = im.filter(ImageFilter.GaussianBlur(34))
+        if theme == "pixel":
+            im = im.resize((68, 120), Image.BILINEAR).resize((W, H), Image.NEAREST)
+        else:
+            im = im.resize((W, H), Image.BICUBIC)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        o = ImageDraw.Draw(ov)
+        if theme == "sunset":  # sol retro con franjas
+            o.ellipse([240, 380, 840, 980], fill=(255, 230, 170, 70))
+            for j in range(9):
+                yy = 620 + j * 44
+                o.rectangle([200, yy, 880, yy + 6 + j * 3], fill=(0, 0, 0, 0))
+            for j in range(9):
+                o.rectangle([200, 640 + j * 40, 880, 640 + j * 40 + 4 + j * 2], fill=(40, 10, 60, 120))
+        elif theme == "neon":  # suelo cuadriculado en perspectiva
+            hz = 1240
+            for k in range(-9, 10):
+                o.line([(540 + k * 40, hz), (540 + k * 260, H)], fill=(255, 60, 200, 120), width=3)
+            for j in range(10):
+                p = ((j + (t * 0.8) % 1) / 10) ** 2
+                yy = hz + p * (H - hz)
+                o.line([(0, yy), (W, yy)], fill=(0, 220, 255, int(60 + 120 * p)), width=3)
+            o.rectangle([0, hz - 3, W, hz + 2], fill=(255, 255, 255, 90))
+        elif theme in ("aurora", "mono"):  # estrellas / polvo
+            rs = np.random.RandomState(3)
+            for k in range(34):
+                x, y, s = rs.randint(20, W - 20), rs.randint(40, H - 40), rs.randint(2, 5)
+                tw = 0.5 + 0.5 * math.sin(t * 2 + k)
+                o.ellipse([x - s, y - s, x + s, y + s], fill=(255, 255, 255, int(40 + 150 * tw * (1 if theme == "aurora" else .5))))
+        elif theme == "pixel":
+            rs = np.random.RandomState(5)
+            for k in range(30):
+                x, y = rs.randint(0, 67) * 16, rs.randint(0, 119) * 16
+                if int(t * 2 + k) % 3:
+                    o.rectangle([x, y, x + 15, y + 15], fill=(255, 255, 255, 60))
+        arr = np.array(Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB"), dtype="int16")
+        arr = arr + _grain()[int(t * 12) % 4]
+        arr = (arr * _vignette()).clip(0, 255).astype("uint8")
+        return Image.fromarray(arr)
+
+    return fn
+
+
+def bg_clip(theme, dur, idx, out):
+    fn = bg_frame_fn(theme, idx)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", out]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    for i in range(int(dur * FPS) + 1):
+        p.stdin.write(fn(i / FPS).tobytes())
+    p.stdin.close()
+    err = p.stderr.read().decode(errors="ignore")
+    if p.wait() != 0:
+        raise RuntimeError("ffmpeg fallo (fondo):\n" + err[-1200:])
+    return dur
+
+
 KINDS = {"money-split": money_split, "chain-reaction": chain_reaction, "pixel-game": pixel_game, "papercut": papercut}
 
 

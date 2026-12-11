@@ -380,24 +380,33 @@ def render(spec):
         cmd += ["-i", sfx_path]
         si = idx
     ch, mix = [], []
-    ln = "loudnorm=I=-16:TP=-1.5:LRA=11"
-    if voice:
-        ch.append(f"[{vi}:a]{ln}" + (",asplit=2[vo][sc]" if music else "[vo]"))
+    import math
+    mv = max(float(spec.get("music_volume", 0.15)), 0.01)
+    voice_lufs = float(spec.get("voice_lufs", -14))
+    # el fondo se fija en LUFS reales: con voz ~14 dB por debajo de ella; sin voz mas presente
+    bed = (-28 + 20 * math.log10(mv / 0.15)) if voice else (-17 + 20 * math.log10(mv / 0.5))
+    bed = min(bed, voice_lufs - 6 if voice else -12)
+    sfx_v = float(spec.get("sfx_volume", 0.32))
+    if voice:  # limpia graves, comprime y da presencia: voz mas clara y fuerte
+        ch.append(f"[{vi}:a]highpass=f=70,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
+                  f"equalizer=f=3200:t=q:w=1:g=2,loudnorm=I={voice_lufs}:TP=-2:LRA=7" + ",apad[vo]")
         mix.append("[vo]")
     if music:
-        mv = float(spec.get("music_volume", 0.18))
-        if voice:
-            ch.append(f"[{mi}:a]volume={mv}[m];[m][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[md]")
-        else:
-            ch.append(f"[{mi}:a]{ln},volume={mv * 1.6:.2f},afade=t=out:st={max(total - 1, 0):.3f}:d=1[md]")
+        fade = f"afade=t=out:st={max(total - 1, 0):.3f}:d=1"
+        base = f"[{mi}:a]atrim=0:{total + 1:.2f},asetpts=PTS-STARTPTS,loudnorm=I={bed:.1f}:TP=-3:LRA=7,{fade}"
+        ch.append(base + "[md]")  # sin sidechain: el fondo ya va ~14 dB por debajo de la voz y no se corta al acabar esta
         mix.append("[md]")
     if sfx_path:
-        ch.append(f"[{si}:a]volume={float(spec.get('sfx_volume', 0.55))}[sf]")
+        ch.append(f"[{si}:a]volume={sfx_v}[sf]")
         mix.append("[sf]")
     afc = ""
     if mix:
-        body = mix[0] + "anull" if len(mix) == 1 else "".join(mix) + f"amix=inputs={len(mix)}:duration=longest:normalize=0"
-        afc = ";".join(ch + [f"{body},alimiter=limit=0.9:level=0,atrim=0:{total:.3f}[a]"])
+        body = (mix[0] + "anull") if len(mix) == 1 else "".join(mix) + f"amix=inputs={len(mix)}:duration=longest:normalize=0"
+        # voz y sidechain se rellenan con silencio (apad): el fondo y los efectos no se cortan cuando acaba la voz
+        afc = ";".join(ch + [f"{body},atrim=0:{total:.3f},asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-2:LRA=9,alimiter=limit=0.89:level=0[a]"])
+    audio_report = {"voz_lufs": voice_lufs if voice else None, "musica_fondo_lufs": round(bed, 1) if music else None,
+                    "voz_sobre_musica_db": round(voice_lufs - bed, 1) if (voice and music) else None,
+                    "sfx_pico_db": round(20 * math.log10(max(sfx_v * 0.9, 1e-4)), 1) if sfx_path else None}
     fc = f"[0:v]{vf}[v]" + (";" + afc if afc else "")
     cmd += ["-filter_complex", fc, "-map", "[v]"]
     if afc:
@@ -405,7 +414,7 @@ def render(spec):
     cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", out]
     run(cmd, cwd=tmp)
-    return {"out": out, "duration": round(total, 2), "warnings": warnings,
+    return {"out": out, "duration": round(total, 2), "warnings": warnings, "audio": audio_report,
             **{k: v for k, v in probe(out).items() if k in ("width", "height")}}
 
 

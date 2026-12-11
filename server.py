@@ -19,7 +19,7 @@ import stock
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 AUDIO_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
-VOICE_NAMES = ("voz", "voice", "muestra", "short_")
+VOICE_NAMES = ("voz", "voice", "muestra", "sample", "short_")
 
 mcp = FastMCP("shortforge", instructions=(
     "Crea videos cortos verticales 9:16 con o SIN clips (modo generado: fondos animados + texto) y estilos "
@@ -30,7 +30,7 @@ mcp = FastMCP("shortforge", instructions=(
     "ajustado a ~150 palabras/minuto; 3) make_short(folder, script, title, style) hace TODO: voz clonada, "
     "subtitulos palabra por palabra, efectos, musica y render; 4) revisa los fotogramas de 'previews' "
     "y ajusta con make_short(..., style=...) o render_reel para cambios finos. "
-    "Si existen los subagentes short-guionista y short-qa, delegales el guion y la revision; si no, hazlo tu. "
+    "Si existen los subagentes short-guionista, short-qa (imagen) y short-audio (mezcla, usa audio_check), delegales el guion y las revisiones; si no, hazlo tu. "
     "SIEMPRE revisa los fotogramas de 'previews' con Read y el reporte 'qa': si hay errores o texto cortado, "
     "corrige y vuelve a ejecutar (maximo 3 iteraciones) antes de entregar. "
     "No pidas al usuario rutas ni parametros tecnicos: usa los valores por defecto. "
@@ -90,8 +90,9 @@ def _scan(folder):
             auds.append(p)
         elif e == ".txt":
             txts.append(p)
-    music = [a for a in auds if not os.path.basename(a).lower().startswith(VOICE_NAMES)]
-    voice = [a for a in auds if os.path.basename(a).lower().startswith(VOICE_NAMES)]
+    is_voice = lambda a: any(k in os.path.basename(a).lower() for k in VOICE_NAMES)  # 'mi_voz.wav', 'voz_clon.wav'...
+    music = [a for a in auds if not is_voice(a)]
+    voice = [a for a in auds if is_voice(a)]
     return folder, vids, music, voice, txts
 
 
@@ -127,7 +128,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                mode: str = "auto", narrate: bool = True, cta: str = "", progress_bar: bool = True,
                clips: list = None, music: str = "", voice_file: str = "", voice_sample: str = "",
                language: str = "es", music_volume: float = 0.0, name: str = "short_01.mp4",
-               beats: list = None, cta_beat: dict = None, use_stock: bool = True, auto_music: bool = True, sfx: bool = True) -> dict:
+               beats: list = None, cta_beat: dict = None, sfx_volume: float = 0.32, voice_lufs: float = -14.0, use_stock: bool = True, auto_music: bool = True, sfx: bool = True) -> dict:
     """TODO EN UNO: crea el short completo. Funciona CON o SIN videos.
 
     - mode: auto (usa tus clips si hay; si no, genera todo) | clips | generado (sin videos: fondos animados +
@@ -274,7 +275,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
     has_voice = bool(narrate or voice_file)
     spec = {"clips": tl, "transition": VIRAL_TRANS.get(style, preset["transition"]) if mode != "clips" else preset["transition"],
             "transition_dur": tdur, "voice": voice if has_voice else None, "script": script, "words": words, "music": music or None, "music_volume": music_volume,
-            "texts": texts, "caption_style": cap, "out": out, "sfx": sfx, "sfx_events": sfx_ev}
+            "texts": texts, "caption_style": cap, "out": out, "sfx": sfx, "sfx_events": sfx_ev, "sfx_volume": sfx_volume, "voice_lufs": voice_lufs}
     res = engine.render(spec)
     _mark(out)
     d = res["duration"]
@@ -475,6 +476,13 @@ def buscar_stock(query: str, folder: str = "", n: int = 3) -> dict:
         return {"error": "Falta la clave gratis de Pexels: crea una en https://www.pexels.com/api/ y llama set_pexels_key(key)."}
     r = stock.search(query, os.path.join(_folder(folder), "stock"), n)
     return {"videos": r} if r else {"error": "Sin resultados o sin conexion."}
+
+
+@mcp.tool()
+def audio_check(video: str) -> dict:
+    """Analiza el AUDIO de un video (LUFS, pico, silencios, recortes) y dice si cumple el objetivo para redes (-14 LUFS).
+    Si falla: sube la voz con voice_lufs/baja music_volume (0.08-0.15) o sfx_volume (0.15-0.4) en make_short."""
+    return qa.audio_check(video)
 
 
 @mcp.tool()

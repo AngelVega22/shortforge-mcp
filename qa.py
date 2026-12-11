@@ -35,9 +35,9 @@ def check(video, voice=None, warnings=()):
         ld = loudness(video)
         if ld:
             i, tp = float(ld["input_i"]), float(ld["input_tp"])
-            if i < -22:
-                add("warn", f"Audio muy bajo ({i:.0f} LUFS). Objetivo: -16.")
-            if i > -10:
+            if i < -17:
+                add("warn", f"Audio bajo ({i:.0f} LUFS). Objetivo para redes: -14.")
+            if i > -11:
                 add("warn", f"Audio muy fuerte ({i:.0f} LUFS).")
             if tp > -0.5:
                 add("warn", f"Posible saturacion (pico {tp:.1f} dB).")
@@ -57,3 +57,33 @@ def check(video, voice=None, warnings=()):
                 "El sujeto del video esta bien encuadrado en vertical",
                 "Los primeros 2 segundos tienen gancho visual",
                 "Color y brillo coherentes entre clips"]}
+
+
+def audio_check(video):
+    """Analisis de audio de un video: sonoridad, pico, silencios largos y recortes. Para el subagente short-audio."""
+    info = engine.probe(video)
+    if not info["has_audio"]:
+        return {"ok": False, "issues": [{"level": "error", "msg": "El video no tiene audio."}]}
+    issues, add = [], lambda l, m: issues.append({"level": l, "msg": m})
+    ld = loudness(video) or {}
+    lufs, tp, lra = (float(ld.get(k, 0)) for k in ("input_i", "input_tp", "input_lra"))
+    if lufs < -17:
+        add("warn", f"Volumen general bajo ({lufs:.1f} LUFS): objetivo -14 (subir voz o bajar fondo).")
+    if lufs > -11:
+        add("warn", f"Volumen general muy alto ({lufs:.1f} LUFS).")
+    if tp > -1.0:
+        add("warn", f"Pico {tp:.1f} dBTP: riesgo de distorsion en plataformas (objetivo <= -1.5).")
+    if lra > 15:
+        add("warn", f"Rango dinamico alto ({lra:.0f} LU): voz y fondo muy desiguales.")
+    err = _ff(["-i", video, "-vn", "-af", "silencedetect=n=-45dB:d=1.2", "-f", "null", "-"])
+    sil = [(float(a), float(b)) for a, b in re.findall(r"silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)", err)]
+    for a, b in sil:
+        add("warn", f"Silencio de {b - a:.1f}s desde {a:.1f}s.")
+    err = _ff(["-i", video, "-vn", "-af", "astats=metadata=0:reset=0", "-f", "null", "-"])
+    m = re.search(r"Overall[\s\S]*?Peak level dB:\s*(-?[\d.]+)", err)
+    peak = float(m.group(1)) if m else None
+    if peak is not None and peak > -0.3:
+        add("warn", f"Pico de muestra {peak:.1f} dB: posible recorte.")
+    return {"ok": not any(i["level"] == "error" for i in issues), "lufs": round(lufs, 1), "true_peak_db": round(tp, 1),
+            "lra": round(lra, 1), "peak_db": peak, "silencios": sil, "issues": issues,
+            "objetivo": "-14 LUFS integrado, pico real <= -1.5 dBTP, voz claramente por encima de musica y efectos"}

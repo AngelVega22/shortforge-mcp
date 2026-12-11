@@ -139,15 +139,19 @@ def crear():
 
 def vigilar(f):
     try:
-        nuevos = [os.path.join(f, n) for n in os.listdir(f)
-                  if n.lower().endswith(".mp4") and n.lower().startswith(SALIDAS) and os.path.getmtime(os.path.join(f, n)) > resultado["t0"]]
+        nuevos = [os.path.join(f, n) for n in os.listdir(f)  # cualquier mp4 nuevo (excepto temporales "_...")
+                  if n.lower().endswith(".mp4") and not n.startswith("_") and os.path.getmtime(os.path.join(f, n)) > resultado["t0"]]
     except OSError:
         nuevos = []
     if nuevos:
         p = max(nuevos, key=os.path.getmtime)
         if time.time() - os.path.getmtime(p) > 4:  # ya termino de escribirse
             resultado["path"] = p
-            status.set("¡Listo! " + os.path.basename(p))
+            status.set("¡Listo! " + os.path.basename(p) + "  (pulsa «Ver video»)")
+            root.bell()
+            root.lift()
+            root.attributes("-topmost", True)
+            root.after(1500, lambda: root.attributes("-topmost", False))
             btn_ver.state(["!disabled"])
             return
     root.after(2000, lambda: vigilar(f))

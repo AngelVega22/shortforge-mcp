@@ -262,6 +262,22 @@ def build_ass(words, texts, style, warnings=None):
     return "\n".join(lines) + "\n"
 
 
+def speech_end(path):
+    """Segundo en que termina la ultima voz audible (ignora el silencio final)."""
+    import re as _re
+    d = probe(path)["duration"]
+    r = subprocess.run(["ffmpeg", "-i", path, "-af", "silencedetect=n=-42dB:d=0.25", "-f", "null", "-"], capture_output=True, text=True)
+    st = [float(x) for x in _re.findall(r"silence_start: ([0-9.]+)", r.stderr)]
+    return min(st[-1], d) if st and st[-1] > d - 1.5 else d
+
+
+def fit_last_word(words, path):
+    """La ultima palabra dura hasta que de verdad termina la voz (Whisper suele acortarla)."""
+    if words:
+        words[-1]["e"] = round(max(words[-1]["e"], speech_end(path)), 3)
+    return words
+
+
 def align_words(tw, script):
     """Usa los TIEMPOS de Whisper pero el TEXTO del guion (asi 'Kuramente' no sale 'Curamente')."""
     import difflib

@@ -208,6 +208,8 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
             words, exact = (engine.align_words(tw, script) if script else tw), True
     if not words:
         words = engine.estimate_words(script, vdur) if script else None
+    if words and (narrate or voice_file):
+        engine.fit_last_word(words, voice)
     needed = vdur + 0.4
     tdur = 0.25
     tl, center, gen_r, sfx_ev = [], [], [], []
@@ -474,6 +476,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         vd = engine.probe(voice)["duration"]
         tw = transcribe_words(voice, language)
         words = engine.align_words(tw, script) if tw and "w" in tw[0] else engine.estimate_words(script, vd)
+        engine.fit_last_word(words, voice)
         if vd + 0.4 > visible:  # la voz es mas larga: congela el ultimo segmento
             tl[-1]["hold"] = round(tl[-1].get("hold", 0) + vd + 0.4 - visible, 3) if "dur" not in tl[-1] else tl[-1].get("hold", 0)
             if "dur" in tl[-1]:
@@ -605,22 +608,61 @@ def check_setup() -> dict:
     return {**r, "listo": not fix, "pendiente": fix}
 
 
+def _patch_chatterbox():
+    """Chatterbox fuerza el fin de la voz en cuanto repite 2 tokens seguidos (algo normal en una 'm' o 'o'
+    sostenida), y por eso se comia el final ('kuramente punto co'). Aqui solo se corta si el texto ya
+    termino y hay 6 repeticiones. Asi no se pierde nunca el final de una frase."""
+    try:
+        import inspect
+        import textwrap
+        from chatterbox.models.t3.inference import alignment_stream_analyzer as m
+        cls = m.AlignmentStreamAnalyzer
+        if getattr(cls, "_shortforge_patched", False):
+            return True
+        src = textwrap.dedent(inspect.getsource(cls.step))
+        old = "len(set(self.generated_tokens[-2:])) == 1"
+        if old not in src:
+            return False
+        src = src.replace(old, "self.complete and len(self.generated_tokens) >= 6 and len(set(self.generated_tokens[-6:])) == 1")
+        # la cola larga (ultima palabra aun sonando) cortaba a los 200 ms: se da hasta 1 s para terminar la silaba
+        src = src.replace("sum(dim=0).max() >= 5)", "sum(dim=0).max() >= 25)")
+        ns = {}
+        exec(src, m.__dict__, ns)
+        cls.step = ns["step"]
+        cls._shortforge_patched = True
+        return True
+    except Exception:
+        return False
+
+
 def _tts_text(text, language="es"):
     """Escribe como se pronuncia: dominios y simbolos que el TTS lee mal o se come."""
     t = re.sub(r"\.(com|net|org|io|app|es|mx|co)\b", lambda m: (" punto " if language == "es" else " dot ") + m.group(1), text)
     return t.replace("&", " y " if language == "es" else " and ").replace("%", " por ciento" if language == "es" else " percent")
 
 
-def _abrupt_end(w, sr):
-    """True si el audio termina con voz todavia sonando (el modelo corto la ultima palabra)."""
+def _end_drop(w, sr):
+    """Caida (dB) del nivel justo antes de que la voz termine. Un final natural baja poco a poco (<20 dB);
+    si el modelo corta en seco la ultima silaba, cae >26 dB en menos de 100 ms."""
     import torch
     x = w.reshape(-1).float()
-    n = int(0.08 * sr)
-    if x.numel() < 4 * n:
-        return False
-    body = x[: -n].pow(2).mean().sqrt() + 1e-9
-    tail = x[-n:].pow(2).mean().sqrt()
-    return bool(tail > 0.45 * body)
+    n = int(0.04 * sr)
+    if x.numel() < 8 * n:
+        return 0.0
+    fr = x[: x.numel() // n * n].reshape(-1, n).pow(2).mean(1).sqrt().clamp_min(1e-6)
+    db = 20 * torch.log10(fr)
+    idx = (db > -36).nonzero().reshape(-1)
+    if idx.numel() < 4:
+        return 0.0
+    e = int(idx[-1])
+    prev = db[max(e - 3, 0): e]
+    if prev.numel() == 0 or float(prev.max()) < -20:
+        return 0.0
+    return float(prev.max() - db[e])
+
+
+def _abrupt_end(w, sr):
+    return _end_drop(w, sr) >= 26
 
 
 def _chunks(text, limit=230):
@@ -659,6 +701,7 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                 except Exception:
                     if dev == "cpu":
                         raise
+            _patch_chatterbox()
             text = _tts_text(text, language)
             chunks = _chunks(text)
             parts = []
@@ -666,11 +709,11 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                 if c[-1] not in ".!?…":
                     c += "."  # sin puntuacion final el modelo se come la ultima silaba
                 best = None
-                for attempt in range(4):  # si el modelo corta la ultima palabra, repite el trozo
+                for attempt in range(6):  # si el modelo corta la ultima palabra, repite el trozo con otra semilla
                     torch.manual_seed(1234 + attempt * 17)
                     w = model.generate(c, language_id=language, audio_prompt_path=reference_voice).reshape(1, -1).cpu()
                     ok = not _abrupt_end(w, model.sr)
-                    if best is None or (ok and not best[1]) or (ok == best[1] and w.shape[1] > best[0].shape[1]):
+                    if best is None or _end_drop(w, model.sr) < _end_drop(best[0], model.sr):
                         best = (w, ok)
                     if ok:
                         break

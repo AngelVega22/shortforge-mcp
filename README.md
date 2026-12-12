@@ -96,7 +96,7 @@ Dibujadas por codigo (Pillow + numpy), con musica y efectos de sonido generados.
 
 | Herramienta | Que hace |
 |---|---|
-| `make_animation(kind, spec)` (acepta `voice_pitch` en semitonos y `voice_speed` para cambiar el tono/velocidad de la voz; también `make_short` y `compose_video`) | `money-split` (reparto de dinero), `chain-reaction` (dominos/bolas/palancas), `pixel-game` (8-bit con HUD), `papercut` (paisaje de papel recortado), `cross-section` (corte transversal de un objeto por capas), `zack-d-films` (personaje 3D estilizado con escenas) |
+| `make_animation(kind, spec)` (acepta `voice_pitch` en semitonos y `voice_speed` para cambiar el tono/velocidad de la voz; también `make_short` y `compose_video`) | `money-split` (reparto de dinero), `chain-reaction` (dominos/bolas/palancas), `pixel-game` (8-bit con HUD), `papercut` (paisaje de papel recortado), `cross-section` (corte transversal de un objeto por capas), `zack-d-films` (una persona animada con escenas; se personaliza con `personaje`: piel, pelo, bata) |
 | `compose_video(segments)` | Combina TUS videos con animaciones y escenas generadas, en el orden que quieras, con voz y subtitulos opcionales |
 | `make_short(mode=...)` | `clips`, `generado` (sin videos), `mixto`, `auto` |
 | `list_templates` | Catalogo con ejemplos de `spec` |
@@ -122,3 +122,7 @@ Para dirigirlo tu mismo: `beats=[{"text": "...", "emoji": "💰", "number": "$1,
 3. `make_short` alternara automaticamente **videos verticales reales** (por el `query` de cada beat) con las escenas animadas.
 
 Emojis: Twemoji (CC-BY 4.0), se descargan una vez a `~/.shortforge/emoji`.
+
+
+## Guionista y ficha de marca
+El subagente `short-guionista` escribe guion, titulo y plan de escenas (una frase = una escena, usable como segmentos `say` en `compose_video`, que ajusta la duracion de cada escena a la voz real). Copia `examples/marca_kuramente.md` como `marca.md` en tu carpeta y edita los datos de tu marca: el guionista solo usa hechos de esa ficha.

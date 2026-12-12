@@ -755,7 +755,7 @@ def _pose(action, t):
     if action in ("walk", "run"):
         k = 1.0 if action == "walk" else 1.8
         p.update(dy=abs(math.sin(w * k)) * 16 * k, legL=math.sin(w * k) * 34 * k, legR=-math.sin(w * k) * 34 * k,
-                 armL=-math.sin(w * k) * 30 * k, armR=math.sin(w * k) * 30 * k, rot=(7 * k) if action == "run" else 0,
+                 armL=-math.sin(w * k) * 30 * k, armR=-math.sin(w * k) * 30 * k, rot=(7 * k) if action == "run" else 0,
                  dx=lerp(-230, 200, clamp(t / 2.6)) if action == "run" else lerp(-120, 80, clamp(t / 2.6)), look=(1, 0))
         p["mouth"] = "open" if action == "run" else "smile"
     elif action == "jump":
@@ -771,10 +771,12 @@ def _pose(action, t):
     elif action == "dance":
         p.update(rot=math.sin(w * 0.9) * 9, dy=abs(math.sin(w * 0.9)) * 24, armL=-80 * math.sin(w * 0.9), armR=80 * math.sin(w * 0.9 + 1.6),
                  legL=22 * math.sin(w * 0.9), legR=-22 * math.sin(w * 0.9), mouth="open", sx=1 + 0.04 * math.sin(w * 1.8), sy=1 - 0.04 * math.sin(w * 1.8))
-    elif action == "fall":
-        u = clamp(t / 0.7)
-        bounce = abs(math.sin(clamp((t - 0.7) / 0.9) * math.pi * 2)) * 60 * (1 - clamp((t - 0.7) / 0.9))
-        p.update(rot=-86 * ease_in(u), dy=bounce + (1 - ease_in(u)) * 120, mouth="o", eye=1.4, armL=-60, armR=60, fx="x" if t > 0.8 else None, dx=-60 * u)
+    elif action == "fall":  # tropiezo: se inclina hacia atras, rebota y se endereza (sin salirse de cuadro)
+        u = clamp(t / 0.55)
+        back = clamp((t - 0.55) / 1.0)
+        rot = -24 * ease_in(u) * (1 - ease_out(back)) + 5 * math.sin(back * math.pi * 3) * (1 - back)
+        p.update(rot=rot, dy=abs(math.sin(back * math.pi * 2)) * 36 * (1 - back), mouth="o", eye=1.4, armL=-70 * (1 - back * 0.7), armR=70 * (1 - back * 0.7),
+                 fx="x" if 0.5 < t < 1.6 else None, legL=18 * math.sin(t * 14) * (1 - u * 0.5), legR=-18 * math.sin(t * 14) * (1 - u * 0.5), shake=6 * max(0, 1 - t / 1.2))
     elif action == "sad":
         p.update(sy=0.94, rot=3 * math.sin(t * 1.5), mouth="sad", look=(0, 0.7), armL=14, armR=-14, fx="tear")
     else:  # idle / think
@@ -782,47 +784,110 @@ def _pose(action, t):
     return p
 
 
-def _char_layer(p, col):
-    """Dibuja al personaje (pies en el origen inferior-centro) en una capa RGBA supermuestreada."""
+SKIN = {"clara": (244, 205, 176), "media": (226, 170, 128), "morena": (176, 120, 84), "oscura": (120, 78, 54)}
+HAIR = {"negro": (36, 30, 34), "castano": (92, 58, 38), "rubio": (214, 170, 88), "rojo": (176, 70, 40), "gris": (170, 170, 176)}
+
+
+def _seg(d, p0, p1, w, col, s):
+    """Segmento redondeado con borde oscuro (brazo/pierna)."""
+    for ww, cc in ((w, _shade(col, 0.66)), (w * 0.8, col)):
+        d.line([p0[0] * s, p0[1] * s, p1[0] * s, p1[1] * s], fill=cc + (255,), width=int(ww * s))
+        for q in (p0, p1):
+            r = ww / 2
+            d.ellipse([(q[0] - r) * s, (q[1] - r) * s, (q[0] + r) * s, (q[1] + r) * s], fill=cc + (255,))
+
+
+def _char_layer(p, col, st=None):
+    """Persona estilizada (cabeza grande, pelo, cara, torso, brazos con manos, piernas, zapatos) en capa RGBA
+    supermuestreada. col = color de la camisa. st: piel, pelo, pantalon, bata (True = bata de doctor)."""
+    st = st or {}
+    skin = SKIN.get(st.get("piel", "media"), st.get("piel") if isinstance(st.get("piel"), tuple) else SKIN["media"])
+    hair = HAIR.get(st.get("pelo", "castano"), st.get("pelo") if isinstance(st.get("pelo"), tuple) else HAIR["castano"])
+    pants = tuple(st.get("pantalon", (44, 52, 84)))
+    coat = bool(st.get("bata", False))
+    top = (246, 246, 250) if coat else col
     s = SS
     Wl, Hl = 560, 640
     im = Image.new("RGBA", (Wl * s, Hl * s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    gx, gy = Wl / 2, Hl - 20  # suelo
-    bx, by = gx, gy - 215
-    _limb(d, (gx - 48, gy - 80), (gx - 56 + p["legL"], gy - 22), 40, _shade(col, 0.85), s)
-    _limb(d, (gx + 48, gy - 80), (gx + 56 + p["legR"], gy - 22), 40, _shade(col, 0.85), s)
-    for sx_, lg in ((-1, p["legL"]), (1, p["legR"])):  # zapatos
-        _shaded_ellipse(d, gx + sx_ * 56 + lg + sx_ * 6, gy - 12, 38, 22, (40, 44, 70), s, 6)
-    _limb(d, (bx - 108, by - 10), (bx - 150, by + 60 + p["armL"] * 0.5), 34, col, s)
-    _limb(d, (bx + 108, by - 10), (bx + 150, by + 60 + p["armR"] * 0.5), 34, col, s)
-    _shaded_ellipse(d, bx, by, 118, 150, col, s, 16)
-    hl = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(hl).ellipse([(bx - 84) * s, (by - 126) * s, (bx - 34) * s, (by - 96) * s], fill=(255, 255, 255, 105))
-    im.alpha_composite(hl.filter(ImageFilter.GaussianBlur(5 * s)))  # brillo especular suave
+    gx, gy = Wl / 2, Hl - 16
+    hipy, shy = gy - 215, gy - 352
+    # piernas + zapatos
+    for sx_, lg in ((-1, p["legL"]), (1, p["legR"])):
+        foot = (gx + sx_ * 36 + lg * 0.6, gy - 26 - max(0, lg) * 0.6)
+        _seg(d, (gx + sx_ * 30, hipy), foot, 44, pants, s)
+        _shaded_ellipse(d, foot[0] + sx_ * 6, foot[1] + 14, 40, 22, (250, 250, 252), s, 6)
+        d.arc([(foot[0] + sx_ * 6 - 40) * s, (foot[1] + 20) * s, (foot[0] + sx_ * 6 + 40) * s, (foot[1] + 34) * s], 0, 180, fill=(110, 110, 130, 255), width=4 * s)
+    # brazos (detras del torso si bajan, delante al levantar): hombro -> codo -> mano
+    def arm(sx_, lift):
+        ang = math.radians(12 + lift * 1.7)
+        sh = (gx + sx_ * 74, shy + 14)
+        el = (sh[0] + sx_ * math.sin(ang) * 82, sh[1] + math.cos(ang) * 82)
+        ang2 = ang + math.radians(8 + max(0, lift) * 0.25)
+        wr = (el[0] + sx_ * math.sin(ang2) * 76, el[1] + math.cos(ang2) * 76)
+        _seg(d, sh, el, 36, top, s)
+        _seg(d, el, wr, 28, skin, s)
+        _shaded_ellipse(d, wr[0], wr[1], 19, 21, skin, s, 6)
+    arm(-1, -p["armL"])
+    arm(1, p["armR"])
+    # torso y cuello
+    mask = Image.new("L", im.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.polygon([((gx - 78) * s, (shy + 8) * s), ((gx + 78) * s, (shy + 8) * s), ((gx + 62) * s, (hipy + 10) * s), ((gx - 62) * s, (hipy + 10) * s)], fill=255)
+    for sx_ in (-1, 1):
+        md.ellipse([(gx + sx_ * 78 - 26) * s, (shy - 18) * s, (gx + sx_ * 78 + 26) * s, (shy + 34) * s], fill=255)
+    md.rounded_rectangle([(gx - 62) * s, (hipy - 30) * s, (gx + 62) * s, (hipy + 14) * s], 14 * s, fill=255)
+    grad = Image.new("RGBA", im.size)
+    gd = ImageDraw.Draw(grad)
+    x0, x1 = int((gx - 104) * s), int((gx + 104) * s)
+    for xx in range(x0, x1, max(1, s)):
+        u = (xx - x0) / (x1 - x0)
+        cc = tuple(int(lerp(_shade(top, 1.12)[j], _shade(top, 0.66)[j], u ** 1.3)) for j in range(3))
+        gd.rectangle([xx, 0, xx + s, Hl * s], fill=cc + (255,))
+    im.paste(grad, (0, 0), mask)
     d = ImageDraw.Draw(im)
-    ex = 46
-    ey = by - 40
+    if coat:  # bata: solapas y camisa de color debajo
+        d.polygon([((gx - 22) * s, (shy - 4) * s), ((gx + 22) * s, (shy - 4) * s), ((gx + 10) * s, (hipy - 40) * s), ((gx - 10) * s, (hipy - 40) * s)], fill=col + (255,))
+        d.line([gx * s, (shy + 30) * s, gx * s, (hipy + 20) * s], fill=(200, 200, 210, 255), width=3 * s)
+        d.rounded_rectangle([(gx + 34) * s, (shy + 70) * s, (gx + 70) * s, (shy + 104) * s], 6 * s, outline=(200, 200, 210, 255), width=3 * s)
+    d.rounded_rectangle([(gx - 74) * s, (hipy - 14) * s, (gx + 74) * s, (hipy + 22) * s], 12 * s, fill=_shade(pants, 0.9) + (255,))
+    d.rectangle([(gx - 18) * s, (shy - 26) * s, (gx + 18) * s, (shy + 8) * s], fill=_shade(skin, 0.85) + (255,))
+    # cabeza
+    hx, hy = gx, gy - 452
+    for sx_ in (-1, 1):  # orejas
+        _shaded_ellipse(d, hx + sx_ * 62, hy + 6, 14, 20, skin, s, 5)
+    _shaded_ellipse(d, hx, hy - 12, 70, 68, hair, s, 10)  # pelo (atras)
+    _shaded_ellipse(d, hx, hy + 8, 60, 68, skin, s, 14)  # cara
+    d.pieslice([(hx - 66) * s, (hy - 84) * s, (hx + 66) * s, (hy + 30) * s], 190, 350, fill=_shade(hair, 1.05) + (255,))  # flequillo
+    d.pieslice([(hx - 66) * s, (hy - 84) * s, (hx + 66) * s, (hy + 6) * s], 190, 350, fill=hair + (255,))
+    hl = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(hl).ellipse([(hx - 52) * s, (hy - 70) * s, (hx - 14) * s, (hy - 52) * s], fill=(255, 255, 255, 70))
+    im.alpha_composite(hl.filter(ImageFilter.GaussianBlur(5 * s)))
+    d = ImageDraw.Draw(im)
+    ex, ey = 26, hy + 2
     for sx_ in (-1, 1):  # ojos
-        er = 30 * p["eye"]
-        d.ellipse([(bx + sx_ * ex - er) * s, (ey - er * 1.15) * s, (bx + sx_ * ex + er) * s, (ey + er * 1.15) * s], fill=(255, 255, 255, 255), outline=(30, 30, 50, 255), width=3 * s)
-        px, py = bx + sx_ * ex + p["look"][0] * 10, ey + p["look"][1] * 10
-        pr_ = 13 * (1.1 if p["eye"] > 1 else 1)
-        d.ellipse([(px - pr_) * s, (py - pr_) * s, (px + pr_) * s, (py + pr_) * s], fill=(20, 20, 36, 255))
-        d.ellipse([(px - 5) * s, (py - 9) * s, (px + 3) * s, (py - 1) * s], fill=(255, 255, 255, 255))
-    my = by + 38
+        er = 15 * p["eye"]
+        d.ellipse([(hx + sx_ * ex - er) * s, (ey - er * 1.2) * s, (hx + sx_ * ex + er) * s, (ey + er * 1.2) * s], fill=(255, 255, 255, 255), outline=(40, 30, 40, 255), width=2 * s)
+        px, py = hx + sx_ * ex + p["look"][0] * 5, ey + p["look"][1] * 5
+        pr_ = 8.5 * (1.1 if p["eye"] > 1 else 1)
+        d.ellipse([(px - pr_) * s, (py - pr_) * s, (px + pr_) * s, (py + pr_) * s], fill=(52, 34, 24, 255))
+        d.ellipse([(px - 2) * s, (py - 6) * s, (px + 3) * s, (py - 1) * s], fill=(255, 255, 255, 255))
+        yy = ey - 25 * p["eye"] + (5 if p["mouth"] == "sad" else 0)
+        sl = 5 if p["mouth"] == "sad" else -2
+        d.line([(hx + sx_ * ex - 15) * s, (yy + sx_ * sl) * s, (hx + sx_ * ex + 15) * s, (yy - sx_ * sl) * s], fill=_shade(hair, 0.8) + (255,), width=5 * s)
+        d.ellipse([(hx + sx_ * 40 - 11) * s, (ey + 22) * s, (hx + sx_ * 40 + 11) * s, (ey + 36) * s], fill=tuple(int(lerp(skin[j], (238, 130, 130)[j], 0.35)) for j in range(3)) + (255,))  # rubor
+    d.arc([(hx - 9) * s, (ey + 8) * s, (hx + 9) * s, (ey + 30) * s], 20, 160, fill=_shade(skin, 0.7) + (255,), width=3 * s)  # nariz
+    my = ey + 38
     if p["mouth"] == "smile":
-        d.arc([(bx - 36) * s, (my - 22) * s, (bx + 36) * s, (my + 22) * s], 15, 165, fill=(40, 20, 30, 255), width=7 * s)
+        d.arc([(hx - 22) * s, (my - 14) * s, (hx + 22) * s, (my + 14) * s], 15, 165, fill=(120, 40, 50, 255), width=4 * s)
     elif p["mouth"] == "open":
-        d.ellipse([(bx - 30) * s, (my - 14) * s, (bx + 30) * s, (my + 34) * s], fill=(50, 16, 28, 255))
-        d.ellipse([(bx - 18) * s, (my + 14) * s, (bx + 18) * s, (my + 32) * s], fill=(230, 90, 110, 255))
+        d.ellipse([(hx - 18) * s, (my - 8) * s, (hx + 18) * s, (my + 20) * s], fill=(90, 24, 36, 255))
+        d.pieslice([(hx - 18) * s, (my - 8) * s, (hx + 18) * s, (my + 6) * s], 0, 180, fill=(255, 255, 255, 255))
+        d.ellipse([(hx - 10) * s, (my + 8) * s, (hx + 10) * s, (my + 19) * s], fill=(224, 100, 110, 255))
     elif p["mouth"] == "o":
-        d.ellipse([(bx - 17) * s, (my - 8) * s, (bx + 17) * s, (my + 34) * s], fill=(50, 16, 28, 255))
+        d.ellipse([(hx - 10) * s, (my - 4) * s, (hx + 10) * s, (my + 22) * s], fill=(90, 24, 36, 255))
     else:
-        d.arc([(bx - 30) * s, (my + 6) * s, (bx + 30) * s, (my + 44) * s], 195, 345, fill=(40, 20, 30, 255), width=7 * s)
-    for sx_ in (-1, 1):  # cejas
-        yy = ey - 46 * p["eye"] + (8 if p["mouth"] == "sad" else 0)
-        d.line([(bx + sx_ * ex - 22) * s, (yy + sx_ * (6 if p["mouth"] == "sad" else -2)) * s, (bx + sx_ * ex + 22) * s, (yy - sx_ * (6 if p["mouth"] == "sad" else -2)) * s], fill=(30, 20, 40, 255), width=6 * s)
+        d.arc([(hx - 18) * s, (my + 2) * s, (hx + 18) * s, (my + 24) * s], 195, 345, fill=(120, 40, 50, 255), width=4 * s)
     return im
 
 
@@ -900,7 +965,7 @@ def zack_d_films(spec):
             dd.line([0, yy, W, yy], fill=(255, 255, 255, 18), width=2)
         # personaje
         p = _pose(action, tl)
-        lay = _char_layer(p, col)
+        lay = _char_layer(p, col, spec.get("personaje"))
         k = 1.55 * p["sc"]
         if p["rot"]:
             lay = lay.rotate(p["rot"], Image.BICUBIC, expand=True, center=(lay.width // 2, lay.height - 20 * SS))

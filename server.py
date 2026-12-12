@@ -348,7 +348,7 @@ ANIM_EXAMPLES = {
                                  {"name": "Crema", "note": "la capa dorada", "color": "#C98B4A", "share": 1},
                                  {"name": "Espresso", "note": "el cuerpo", "color": "#5A3319", "share": 2.2},
                                  {"name": "Leche", "note": "suaviza todo", "color": "#EFE6DA", "share": 1.6}]},
-    "zack-d-films": {"title": "Las aventuras de Pepe", "color": "rojo", "dur": 24, "cta": "Sigueme para la parte 2",
+    "zack-d-films": {"title": "Las aventuras de Pepe", "color": "azul", "personaje": {"piel": "media", "pelo": "castano", "bata": False}, "dur": 24, "cta": "Sigueme para la parte 2",
                      "scenes": [{"caption": "Pepe sale a pasear", "action": "walk"}, {"caption": "Y ve algo increible", "action": "surprised"},
                                 {"caption": "Corre sin pensar", "action": "run"}, {"caption": "Salta el obstaculo", "action": "jump"},
                                 {"caption": "Y lo celebra", "action": "dance"}]},
@@ -387,7 +387,7 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
                    voice_pitch: float = 0.0, voice_speed: float = 1.0) -> dict:
     """Crea una ANIMACION ilustrada vertical SIN necesitar videos: dibujada por codigo, con musica y efectos de sonido.
 
-    kind: money-split | chain-reaction | pixel-game | papercut | cross-section (corte transversal) | zack-d-films (personaje 3D estilizado)  (ver ANIM_EXAMPLES en list_templates).
+    kind: money-split | chain-reaction | pixel-game | papercut | cross-section (corte transversal) | zack-d-films (persona animada; spec.personaje: piel clara|media|morena|oscura, pelo negro|castano|rubio|rojo|gris, bata True para doctor)  (ver ANIM_EXAMPLES en list_templates).
     spec: datos de la animacion (si se omite se usa el ejemplo). Todos aceptan "dur" (segundos).
     script + narrate=True: ademas la locutas con tu voz clonada y subtitulos. voice_pitch = semitonos para cambiar el tono de la voz (+2 mas aguda, -3 mas grave), voice_speed = velocidad (0.9-1.15);
     voice_sample = TU muestra de voz (se clona);
@@ -417,10 +417,41 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
       {"clip": "a.mp4", "start": 0, "end": 4}            tu video (recortado)
       {"anim": "money-split", "spec": {...}}              animacion ilustrada (spec.dur = segundos, ej. 8)
       {"gen": "FRASE OPCIONAL", "dur": 3}                 fondo animado del estilo con texto grande
+      cualquier segmento acepta "say": "frase que se dice ahi" -> la duracion se ajusta sola a la voz real (sincronia exacta)
+      {"scene": {"layout": "phone", "image": "captura.png", "extras": ["2728"]}, "dur": 3}   escena viral (phone/stat/bigword/photo/logo)
     script: si lo das, se locuta (voz clonada) con subtitulos sobre todo el video; si no, solo musica/animaciones."""
     folder = _folder(folder)
     preset = PRESETS.get(style, PRESETS["viral"])
     theme, tdur = preset["theme"], 0.25
+    segments = [dict(sg) for sg in segments]
+    if any(sg.get("say") for sg in segments):  # SINCRONIA: cada segmento dura lo que tarda su frase en la voz real
+        if not script:
+            script = " ".join(sg["say"] for sg in segments if sg.get("say"))
+        if not voice_file:
+            sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
+            if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
+                sample = os.path.join(folder, sample)
+            vp = os.path.join(folder, "voz.wav")
+            r = generate_voice(script, vp, sample, language)
+            if "error" in r:
+                return r
+            _retune(vp, voice_pitch, voice_speed)
+            voice_file = vp
+        vpath = voice_file if os.path.isabs(voice_file) else os.path.join(folder, voice_file)
+        vd0 = engine.probe(vpath)["duration"]
+        tw0 = transcribe_words(vpath, language)
+        w0 = engine.align_words(tw0, script) if tw0 and "w" in tw0[0] else engine.estimate_words(script, vd0)
+        engine.fit_last_word(w0, vpath)
+        cum, starts = 0, []
+        for sg in segments:
+            starts.append(0.0 if not starts else max(0.0, w0[min(cum, len(w0) - 1)]["s"] - 0.12))
+            cum += len((sg.get("say") or "").split())
+        starts.append(max(vd0 + 0.5, starts[-1] + 1.0))
+        for k, sg in enumerate(segments):
+            sg["dur"] = round(max(1.2, starts[k + 1] - starts[k]), 3)
+            if "anim" in sg:
+                sg["spec"] = {**(sg.get("spec") or {}), "dur": sg["dur"]}
+        narrate = True
     n = len(segments)
     tl, texts, durs = [], [], []
     for i, sg in enumerate(segments):
@@ -445,6 +476,12 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
             ap = os.path.join(folder, f"_anim_{i}.mp4")
             animations.render_animation(sg["anim"], sp, ap, with_music=False)
             tl.append({"path": ap, "start": 0, "end": round(d + pad, 3), "grade": "none"})
+        elif "scene" in sg:  # escena con layout (phone/stat/bigword/logo...) igual que los beats de make_short
+            d = float(sg.get("dur", 3))
+            bt = dict(sg["scene"])
+            if bt.get("image") and not os.path.isabs(bt["image"]):
+                bt["image"] = os.path.join(folder, bt["image"])
+            tl.append({"scene": bt, "theme": theme, "dur": round(d + pad, 3), "idx": i})
         else:
             d = float(sg.get("dur", 3))
             tl.append({"gen": theme, "dur": round(d + pad, 3), "idx": i})
@@ -624,8 +661,6 @@ def _patch_chatterbox():
         if old not in src:
             return False
         src = src.replace(old, "self.complete and len(self.generated_tokens) >= 6 and len(set(self.generated_tokens[-6:])) == 1")
-        # la cola larga (ultima palabra aun sonando) cortaba a los 200 ms: se da hasta 1 s para terminar la silaba
-        src = src.replace("sum(dim=0).max() >= 5)", "sum(dim=0).max() >= 25)")
         ns = {}
         exec(src, m.__dict__, ns)
         cls.step = ns["step"]
@@ -665,7 +700,17 @@ def _abrupt_end(w, sr):
     return _end_drop(w, sr) >= 26
 
 
-def _chunks(text, limit=230):
+def _voice_badness(w, sr, text):
+    """0 = bien. Penaliza el final cortado en seco y el balbuceo (mucho mas audio del que pide el texto)."""
+    bad = max(0.0, _end_drop(w, sr) - 25) / 26 + (1.0 if _end_drop(w, sr) >= 26 else 0.0)
+    dur = w.shape[-1] / sr
+    expect = max(2.0, len(text) / 10.5)  # una voz normal dice 12-16 letras por segundo
+    if dur > expect:
+        bad += 1.0 + (dur - expect) / expect
+    return bad
+
+
+def _chunks(text, limit=180):
     """Agrupa frases en trozos de <= limit caracteres para el TTS."""
     out, cur = [], ""
     for s in _sentences(text) or [text]:
@@ -709,13 +754,13 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                 if c[-1] not in ".!?…":
                     c += "."  # sin puntuacion final el modelo se come la ultima silaba
                 best = None
-                for attempt in range(6):  # si el modelo corta la ultima palabra, repite el trozo con otra semilla
+                for attempt in range(6):  # reintenta con otra semilla si el final se corta o si el modelo balbucea de mas
                     torch.manual_seed(1234 + attempt * 17)
                     w = model.generate(c, language_id=language, audio_prompt_path=reference_voice).reshape(1, -1).cpu()
-                    ok = not _abrupt_end(w, model.sr)
-                    if best is None or _end_drop(w, model.sr) < _end_drop(best[0], model.sr):
-                        best = (w, ok)
-                    if ok:
+                    score = _voice_badness(w, model.sr, c)
+                    if best is None or score < best[1]:
+                        best = (w, score)
+                    if score < 1:
                         break
                 w = best[0]
                 nf = int(0.05 * model.sr)  # fundido de salida: nunca queda un corte seco

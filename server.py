@@ -164,6 +164,8 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
         voice = voice_file if os.path.isabs(voice_file) else os.path.join(folder, voice_file)
     elif narrate:
         sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
+        if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
+            sample = os.path.join(folder, sample)
         if not sample:
             for c in [*voices, os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")]:
                 if os.path.exists(c) and "voz" not in os.path.basename(c).lower():
@@ -360,12 +362,13 @@ def _scene_sheet(out, folder, bounds, total):
 
 @mcp.tool()
 def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "animacion_01.mp4",
-                   script: str = "", narrate: bool = False, voice_file: str = "", music: bool = True) -> dict:
+                   script: str = "", narrate: bool = False, voice_file: str = "", voice_sample: str = "", music: bool = True) -> dict:
     """Crea una ANIMACION ilustrada vertical SIN necesitar videos: dibujada por codigo, con musica y efectos de sonido.
 
     kind: money-split | chain-reaction | pixel-game | papercut | cross-section (corte transversal) | zack-d-films (personaje 3D estilizado)  (ver ANIM_EXAMPLES en list_templates).
     spec: datos de la animacion (si se omite se usa el ejemplo). Todos aceptan "dur" (segundos).
-    script + narrate=True: ademas la locutas con tu voz clonada y subtitulos."""
+    script + narrate=True: ademas la locutas con tu voz clonada y subtitulos. voice_sample = TU muestra de voz (se clona);
+    voice_file = una narracion YA grabada (se usa tal cual, NO se clona)."""
     if kind not in animations.KINDS:
         return {"error": f"kind debe ser uno de {list(animations.KINDS)}"}
     spec = {**ANIM_EXAMPLES[kind], **(spec or {})}  # lo que falte se completa con el ejemplo
@@ -373,7 +376,7 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
     os.makedirs(folder, exist_ok=True)
     if script and (narrate or voice_file):
         return compose_video([{"anim": kind, "spec": spec}], folder=folder, script=script, narrate=narrate,
-                             voice_file=voice_file, name=name)
+                             voice_file=voice_file, voice_sample=voice_sample, name=name)
     out = os.path.join(folder, name)
     res = animations.render_animation(kind, spec, out, music)
     _mark(out)
@@ -434,6 +437,8 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
             voice = voice_file if os.path.isabs(voice_file) else os.path.join(folder, voice_file)
         else:
             sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
+            if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
+                sample = os.path.join(folder, sample)
             if not sample:
                 for c in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")):
                     if os.path.exists(c):

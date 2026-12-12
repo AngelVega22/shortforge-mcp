@@ -17,6 +17,8 @@ TIPOS = {
     "Animación: reparto de dinero": ("money-split", "Usa make_animation kind='money-split'. Arma tú el spec (total, moneda y partes con porcentajes que sumen 100) a partir de mi idea."),
     "Animación: reacción en cadena": ("chain-reaction", "Usa make_animation kind='chain-reaction'. Arma tú el spec (4-6 pasos con kind domino/ball/lever/gear/button, y result) a partir de mi idea."),
     "Animación: juego pixel-art": ("pixel-game", "Usa make_animation kind='pixel-game'. Arma tú el spec (title, 2-3 levels con name y enemy en MAYÚSCULAS cortas, cta) a partir de mi idea."),
+    "Animación: corte transversal": ("cross-section", "Usa make_animation kind='cross-section'. Arma tú el spec (title, layers con name/note/color/share) a partir de mi idea."),
+    "Animación: personaje 3D (Zack D. Films)": ("zack-d-films", "Usa make_animation kind='zack-d-films'. Arma tú el spec (title, color, scenes con caption y action walk/run/jump/surprised/dance/fall/sad) a partir de mi idea."),
     "Animación: papel recortado": ("papercut", "Usa make_animation kind='papercut'. Arma tú el spec (title, 3-4 captions cortas y cta) a partir de mi idea."),
     "Combinar mis videos + animación": ("compose", "Usa compose_video: decide tú los segmentos (mis clips, una animación de las disponibles y escenas gen) y el orden."),
 }

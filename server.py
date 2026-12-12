@@ -24,7 +24,7 @@ VOICE_NAMES = ("voz", "voice", "muestra", "sample", "short_")
 mcp = FastMCP("shortforge", instructions=(
     "Crea videos cortos verticales 9:16 con o SIN clips (modo generado: fondos animados + texto) y estilos "
     "viral/cinematic/limpio/pixel/neon (list_templates). ANIMACIONES ilustradas sin clips: make_animation "
-    "(money-split, chain-reaction, pixel-game, papercut); MEZCLAS de tus videos con animaciones: compose_video. Flujo: "
+    "(money-split, chain-reaction, pixel-game, papercut, cross-section, zack-d-films); MEZCLAS de tus videos con animaciones: compose_video. Flujo: "
     "Para videos tipo redes (sin clips) llama make_short con 'beats': una escena por idea corta con emoji, numero y query de stock en ingles. "
     "0) si algo falla, llama check_setup (dice exactamente que falta); 1) list_workspace(folder) para ver clips/audios; 2) escribe el guion (si el usuario no lo dio) "
     "ajustado a ~150 palabras/minuto; 3) make_short(folder, script, title, style) hace TODO: voz clonada, "
@@ -320,6 +320,15 @@ ANIM_EXAMPLES = {
                    "levels": [{"name": "MONDAY 1-1", "enemy": "9AM MEETING"}, {"name": "TUESDAY 1-2", "enemy": "INBOX 99+"}]},
     "papercut": {"title": "Todo crece con paciencia", "dur": 22, "captions": ["Una semilla", "Un poco de agua", "Mucho tiempo"],
                  "cta": "Sigue creciendo"},
+    "cross-section": {"title": "Por dentro de tu cafe", "subtitle": "corte transversal", "dur": 20, "cta": "Guardalo",
+                      "layers": [{"name": "Espuma", "note": "aire y aceites", "color": "#F3E3C3", "share": 1},
+                                 {"name": "Crema", "note": "la capa dorada", "color": "#C98B4A", "share": 1},
+                                 {"name": "Espresso", "note": "el cuerpo", "color": "#5A3319", "share": 2.2},
+                                 {"name": "Leche", "note": "suaviza todo", "color": "#EFE6DA", "share": 1.6}]},
+    "zack-d-films": {"title": "Las aventuras de Pepe", "color": "rojo", "dur": 24, "cta": "Sigueme para la parte 2",
+                     "scenes": [{"caption": "Pepe sale a pasear", "action": "walk"}, {"caption": "Y ve algo increible", "action": "surprised"},
+                                {"caption": "Corre sin pensar", "action": "run"}, {"caption": "Salta el obstaculo", "action": "jump"},
+                                {"caption": "Y lo celebra", "action": "dance"}]},
 }
 
 
@@ -354,7 +363,7 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
                    script: str = "", narrate: bool = False, voice_file: str = "", music: bool = True) -> dict:
     """Crea una ANIMACION ilustrada vertical SIN necesitar videos: dibujada por codigo, con musica y efectos de sonido.
 
-    kind: money-split | chain-reaction | pixel-game | papercut  (ver ANIM_EXAMPLES en list_templates).
+    kind: money-split | chain-reaction | pixel-game | papercut | cross-section (corte transversal) | zack-d-films (personaje 3D estilizado)  (ver ANIM_EXAMPLES en list_templates).
     spec: datos de la animacion (si se omite se usa el ejemplo). Todos aceptan "dur" (segundos).
     script + narrate=True: ademas la locutas con tu voz clonada y subtitulos."""
     if kind not in animations.KINDS:

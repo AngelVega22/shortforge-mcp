@@ -8,7 +8,7 @@ import subprocess
 import wave
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H, FPS, SS, SR = 1080, 1920, 30, 2, 44100
 
@@ -626,7 +626,346 @@ def bg_clip(theme, dur, idx, out):
     return dur
 
 
-KINDS = {"money-split": money_split, "chain-reaction": chain_reaction, "pixel-game": pixel_game, "papercut": papercut}
+# ------------------------------------------------------------------ plantilla: cross-section (corte transversal)
+def _shade(c, k):
+    return tuple(int(clamp(v * k, 0, 255)) for v in c[:3])
+
+
+def cross_section(spec):
+    """Un objeto 3D (bloque isometrico) se corta con una cuchilla y revela sus capas, cada una con su etiqueta."""
+    layers = spec["layers"]
+    n = len(layers)
+    dur = float(spec.get("dur", 22))
+    shares = [float(l.get("share", 1)) for l in layers]
+    tot = sum(shares)
+    bx0, bx1, by0, by1 = 70, 500, 560, 1440
+    dx, dy = 100, -75  # profundidad 3D
+    ys, acc = [], by0
+    for s in shares:
+        ys.append((acc, acc + (by1 - by0) * s / tot))
+        acc += (by1 - by0) * s / tot
+    def _col(v):
+        if isinstance(v, str):
+            v = v.lstrip("#")
+            return tuple(int(v[j:j + 2], 16) for j in (0, 2, 4))
+        return tuple(v)
+    cols = [_col(l.get("color", PALETTE[i % len(PALETTE)])) for i, l in enumerate(layers)]
+    shell = tuple(spec.get("shell", (120, 132, 160)))
+    t0, t1 = 0.13 * dur, 0.30 * dur
+    ts0, per = 0.34 * dur, (0.86 * dur - 0.34 * dur) / n
+    ev = [(t0, "hit")] + [(ts0 + i * per, "tick") for i in range(n)] + [(0.88 * dur, "chime")]
+    rs = np.random.RandomState(11)
+    dots = [[(rs.uniform(bx0 + 10, bx1 - 10), rs.uniform(y0 + 8, y1 - 8), rs.uniform(3, 9)) for _ in range(34)] for y0, y1 in ys]
+
+    def frame(t):
+        c = Cv((8, 16, 34), (14, 30, 60))
+        for gx in range(0, 1081, 60):  # plano tecnico
+            c.line((gx, 0), (gx, 1920), 1, (120, 170, 255, 14))
+        for gy in range(0, 1921, 60):
+            c.line((0, gy), (1080, gy), 1, (120, 170, 255, 14))
+        c.fit(540, 230, spec.get("title", "Por dentro de..."), 62, 940, fill=(255, 255, 255, 255))
+        c.fit(540, 330, spec.get("subtitle", "Corte transversal"), 36, 900, fill=(120, 190, 255, 255))
+        pop = ease_out((t - 0.2) / 0.7)
+        if pop <= 0:
+            return c.out()
+        oy = (1 - pop) * 200
+        pr = clamp((t - t0) / (t1 - t0))
+        ycut = lerp(by0, by1, ease_io(pr)) if t >= t0 else by0 - 1
+        # cara superior y lateral (carcasa)
+        c.poly([(bx0, by0 + oy), (bx1, by0 + oy), (bx1 + dx, by0 + dy + oy), (bx0 + dx, by0 + dy + oy)], _shade(shell, 1.25) + (255,))
+        c.poly([(bx1, by0 + oy), (bx1 + dx, by0 + dy + oy), (bx1 + dx, by1 + dy + oy), (bx1, by1 + oy)], _shade(shell, 0.62) + (255,))
+        c.rr(bx0, by0 + oy, bx1, by1 + oy, 6, shell + (255,))
+        act = -1
+        for i in range(n):
+            if t >= ts0 + i * per:
+                act = i
+        for i, (y0, y1) in enumerate(ys):
+            yb = min(y1, ycut)
+            if yb > y0 + 0.5:
+                col = cols[i]
+                lit = 1.0 + (0.22 if i == act and t < 0.9 * dur else 0)
+                c.rr(bx0, y0 + oy, bx1, yb + oy, 0, _shade(col, lit) + (255,))
+                c.poly([(bx1, y0 + oy), (bx1 + dx, y0 + dy + oy), (bx1 + dx, yb + dy + oy), (bx1, yb + oy)], _shade(col, 0.6 * lit) + (255,))
+                for (px, py, pr_) in dots[i]:
+                    if py < yb - 4:
+                        c.circle(px, py + oy, pr_, (255, 255, 255, 34))
+                c.line((bx0, y0 + oy), (bx1, y0 + oy), 3, (255, 255, 255, 70))
+        if 0 < pr < 1:  # cuchilla de luz
+            c.rr(bx0 - 70, ycut - 5 + oy, bx1 + dx + 70, ycut + 5 + oy, 5, (255, 255, 255, 255))
+            c.rr(bx0 - 70, ycut - 22 + oy, bx1 + dx + 70, ycut + 22 + oy, 20, (120, 200, 255, 60))
+            for k in range(6):
+                sx = bx0 - 40 + ((t * 700 + k * 190) % (bx1 - bx0 + 80))
+                c.circle(sx, ycut + oy + math.sin(t * 20 + k) * 14, 5, (255, 240, 180, 200))
+        for i, (y0, y1) in enumerate(ys):  # etiquetas con linea guia
+            ts = ts0 + i * per
+            q = ease_out((t - ts) / 0.45)
+            if q <= 0 or ycut < y1 - 2:
+                continue
+            a = int(q * 255)
+            cy = (y0 + y1) / 2 + oy
+            xs = bx1 + dx + 6
+            c.line((xs, cy + dy / 2), (lerp(xs, 660, q), cy), 3, rgba(cols[i], a))
+            c.circle(xs, cy + dy / 2, 9, rgba(cols[i], a))
+            slide = (1 - q) * 160
+            c.rr(660 + slide, cy - 62, 1040 + slide, cy + 62, 26, (255, 255, 255, int(34 * q)))
+            c.rr(660 + slide, cy - 62, 674 + slide, cy + 62, 6, rgba(cols[i], a))
+            c.fit(694 + slide, cy - (16 if layers[i].get("note") else 0), layers[i]["name"], 38, 330, fill=rgba((255, 255, 255), a), anchor="lm")
+            if layers[i].get("note"):
+                c.fit(694 + slide, cy + 24, layers[i]["note"], 26, 330, fill=rgba((170, 190, 225), a), anchor="lm")
+        e = ease_out((t - 0.88 * dur) / 0.6)
+        if e > 0:
+            c.fit(540, 1650, spec.get("cta", "Guardalo para recordarlo"), 46, 940, fill=rgba((255, 214, 71), e * 255))
+        return c.out()
+
+    return frame, dur, ev, "soft"
+
+
+# ------------------------------------------------------------------ plantilla: zack-d-films (personaje 3D estilizado)
+CHAR_COL = {"rojo": (232, 76, 76), "azul": (70, 140, 240), "verde": (70, 200, 120), "amarillo": (250, 200, 60),
+            "morado": (160, 110, 240), "naranja": (250, 140, 60), "rosa": (245, 120, 180)}
+ZBG = [((20, 24, 60), (70, 40, 110), (255, 150, 90)), ((10, 30, 50), (20, 90, 120), (120, 220, 200)),
+       ((40, 16, 40), (120, 40, 80), (255, 110, 120)), ((12, 14, 30), (40, 40, 100), (110, 140, 255))]
+
+
+def _shaded_ellipse(d, cx, cy, rx, ry, col, s, steps=12):
+    """Elipse con degradado radial (luz arriba-izquierda): da volumen tipo 3D."""
+    dark, light = _shade(col, 0.55), _shade(col, 1.28)
+    for k in range(steps):
+        u = k / (steps - 1)
+        r = 1 - 0.62 * u
+        ox, oy = -0.30 * rx * u, -0.34 * ry * u
+        cc = tuple(int(lerp(dark[j], light[j], u ** 0.8)) for j in range(3))
+        d.ellipse([(cx + ox - rx * r) * s, (cy + oy - ry * r) * s, (cx + ox + rx * r) * s, (cy + oy + ry * r) * s], fill=cc + (255,))
+
+
+def _limb(d, p0, p1, w, col, s):
+    d.line([p0[0] * s, p0[1] * s, p1[0] * s, p1[1] * s], fill=_shade(col, 0.72) + (255,), width=int(w * s))
+    d.line([p0[0] * s, p0[1] * s, p1[0] * s, p1[1] * s], fill=col + (255,), width=int(w * 0.72 * s))
+    for p in (p0, p1):
+        r = w / 2
+        d.ellipse([(p[0] - r) * s, (p[1] - r) * s, (p[0] + r) * s, (p[1] + r) * s], fill=_shade(col, 0.72) + (255,))
+        r = w * 0.36
+        d.ellipse([(p[0] - r) * s, (p[1] - r) * s, (p[0] + r) * s, (p[1] + r) * s], fill=col + (255,))
+
+
+def _pose(action, t):
+    """Pose del personaje (t = segundos dentro de la escena)."""
+    p = dict(dx=0, dy=0, sx=1, sy=1, rot=0, legL=0, legR=0, armL=0, armR=0, look=(0.0, 0.0), eye=1.0, mouth="smile", shake=0, sc=1.0, fx=None)
+    w = t * 9
+    if action in ("walk", "run"):
+        k = 1.0 if action == "walk" else 1.8
+        p.update(dy=abs(math.sin(w * k)) * 16 * k, legL=math.sin(w * k) * 34 * k, legR=-math.sin(w * k) * 34 * k,
+                 armL=-math.sin(w * k) * 30 * k, armR=math.sin(w * k) * 30 * k, rot=(7 * k) if action == "run" else 0,
+                 dx=lerp(-230, 200, clamp(t / 2.6)) if action == "run" else lerp(-120, 80, clamp(t / 2.6)), look=(1, 0))
+        p["mouth"] = "open" if action == "run" else "smile"
+    elif action == "jump":
+        T = 1.05
+        ph = (t % T) / T
+        h = 4 * ph * (1 - ph)
+        sq = 1 + 0.22 * max(0, 1 - ph * 9) + 0.2 * max(0, 1 - (1 - ph) * 9)
+        p.update(dy=h * 330, sy=sq * (1 + 0.1 * h), sx=1 / sq, armL=-70 * h, armR=70 * h, legL=14 * h, legR=-14 * h, mouth="open", look=(0, -0.6))
+    elif action == "surprised":
+        u = clamp(t / 0.35)
+        p.update(sc=1 + 0.3 * math.sin(u * math.pi) * (1 - clamp((t - 0.35) / 0.6)) + 0.04, eye=1.5, mouth="o", fx="!",
+                 shake=(10 * max(0, 1 - t / 0.8)), armL=-40, armR=40, dy=40 * math.sin(u * math.pi) * (1 - u))
+    elif action == "dance":
+        p.update(rot=math.sin(w * 0.9) * 9, dy=abs(math.sin(w * 0.9)) * 24, armL=-80 * math.sin(w * 0.9), armR=80 * math.sin(w * 0.9 + 1.6),
+                 legL=22 * math.sin(w * 0.9), legR=-22 * math.sin(w * 0.9), mouth="open", sx=1 + 0.04 * math.sin(w * 1.8), sy=1 - 0.04 * math.sin(w * 1.8))
+    elif action == "fall":
+        u = clamp(t / 0.7)
+        bounce = abs(math.sin(clamp((t - 0.7) / 0.9) * math.pi * 2)) * 60 * (1 - clamp((t - 0.7) / 0.9))
+        p.update(rot=-86 * ease_in(u), dy=bounce + (1 - ease_in(u)) * 120, mouth="o", eye=1.4, armL=-60, armR=60, fx="x" if t > 0.8 else None, dx=-60 * u)
+    elif action == "sad":
+        p.update(sy=0.94, rot=3 * math.sin(t * 1.5), mouth="sad", look=(0, 0.7), armL=14, armR=-14, fx="tear")
+    else:  # idle / think
+        p.update(dy=4 * math.sin(t * 3), armL=6 * math.sin(t * 2), armR=-6 * math.sin(t * 2), look=(math.sin(t), 0))
+    return p
+
+
+def _char_layer(p, col):
+    """Dibuja al personaje (pies en el origen inferior-centro) en una capa RGBA supermuestreada."""
+    s = SS
+    Wl, Hl = 560, 640
+    im = Image.new("RGBA", (Wl * s, Hl * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    gx, gy = Wl / 2, Hl - 20  # suelo
+    bx, by = gx, gy - 215
+    _limb(d, (gx - 48, gy - 80), (gx - 56 + p["legL"], gy - 22), 40, _shade(col, 0.85), s)
+    _limb(d, (gx + 48, gy - 80), (gx + 56 + p["legR"], gy - 22), 40, _shade(col, 0.85), s)
+    for sx_, lg in ((-1, p["legL"]), (1, p["legR"])):  # zapatos
+        _shaded_ellipse(d, gx + sx_ * 56 + lg + sx_ * 6, gy - 12, 38, 22, (40, 44, 70), s, 6)
+    _limb(d, (bx - 108, by - 10), (bx - 150, by + 60 + p["armL"] * 0.5), 34, col, s)
+    _limb(d, (bx + 108, by - 10), (bx + 150, by + 60 + p["armR"] * 0.5), 34, col, s)
+    _shaded_ellipse(d, bx, by, 118, 150, col, s, 16)
+    hl = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(hl).ellipse([(bx - 84) * s, (by - 126) * s, (bx - 34) * s, (by - 96) * s], fill=(255, 255, 255, 105))
+    im.alpha_composite(hl.filter(ImageFilter.GaussianBlur(5 * s)))  # brillo especular suave
+    d = ImageDraw.Draw(im)
+    ex = 46
+    ey = by - 40
+    for sx_ in (-1, 1):  # ojos
+        er = 30 * p["eye"]
+        d.ellipse([(bx + sx_ * ex - er) * s, (ey - er * 1.15) * s, (bx + sx_ * ex + er) * s, (ey + er * 1.15) * s], fill=(255, 255, 255, 255), outline=(30, 30, 50, 255), width=3 * s)
+        px, py = bx + sx_ * ex + p["look"][0] * 10, ey + p["look"][1] * 10
+        pr_ = 13 * (1.1 if p["eye"] > 1 else 1)
+        d.ellipse([(px - pr_) * s, (py - pr_) * s, (px + pr_) * s, (py + pr_) * s], fill=(20, 20, 36, 255))
+        d.ellipse([(px - 5) * s, (py - 9) * s, (px + 3) * s, (py - 1) * s], fill=(255, 255, 255, 255))
+    my = by + 38
+    if p["mouth"] == "smile":
+        d.arc([(bx - 36) * s, (my - 22) * s, (bx + 36) * s, (my + 22) * s], 15, 165, fill=(40, 20, 30, 255), width=7 * s)
+    elif p["mouth"] == "open":
+        d.ellipse([(bx - 30) * s, (my - 14) * s, (bx + 30) * s, (my + 34) * s], fill=(50, 16, 28, 255))
+        d.ellipse([(bx - 18) * s, (my + 14) * s, (bx + 18) * s, (my + 32) * s], fill=(230, 90, 110, 255))
+    elif p["mouth"] == "o":
+        d.ellipse([(bx - 17) * s, (my - 8) * s, (bx + 17) * s, (my + 34) * s], fill=(50, 16, 28, 255))
+    else:
+        d.arc([(bx - 30) * s, (my + 6) * s, (bx + 30) * s, (my + 44) * s], 195, 345, fill=(40, 20, 30, 255), width=7 * s)
+    for sx_ in (-1, 1):  # cejas
+        yy = ey - 46 * p["eye"] + (8 if p["mouth"] == "sad" else 0)
+        d.line([(bx + sx_ * ex - 22) * s, (yy + sx_ * (6 if p["mouth"] == "sad" else -2)) * s, (bx + sx_ * ex + 22) * s, (yy - sx_ * (6 if p["mouth"] == "sad" else -2)) * s], fill=(30, 20, 40, 255), width=6 * s)
+    return im
+
+
+def zack_d_films(spec):
+    """Corto de personaje 3D estilizado (estilo 'Zack D. Films'): camara de cine, barras, subtitulos dramaticos."""
+    scenes = spec["scenes"]
+    n = len(scenes)
+    dur = float(spec.get("dur", 24))
+    per = dur / n
+    col = CHAR_COL.get(str(spec.get("color", "rojo")).lower(), spec.get("color") if isinstance(spec.get("color"), (tuple, list)) else CHAR_COL["rojo"])
+    col = tuple(col)
+    ev = []
+    for i, sc in enumerate(scenes):
+        t0 = i * per
+        ev.append((t0, "hit"))
+        a = sc.get("action", "walk")
+        if a == "surprised":
+            ev.append((t0 + 0.05, "bonk"))
+        if a == "jump":
+            ev += [(t0 + 1.05 * k, "jump") for k in range(int(per / 1.05))]
+        if a == "fall":
+            ev.append((t0 + 0.7, "bonk"))
+    ev.append((dur - 1.2, "fanfare"))
+    rs = np.random.RandomState(5)
+    bld = [(rs.randint(0, 1500), rs.randint(260, 760), rs.randint(110, 230)) for _ in range(16)]
+    bld2 = [(rs.randint(0, 1500), rs.randint(160, 470), rs.randint(160, 300)) for _ in range(12)]
+    horizon = 1180
+    cache = {}
+
+    def build(i):
+        top, mid, glow = ZBG[i % len(ZBG)]
+        sky = gradient(top, mid, 1).convert("RGBA")
+        dd = ImageDraw.Draw(sky, "RGBA")
+        dd.ellipse([780 - 260, 640 - 260, 780 + 260, 640 + 260], fill=(*glow, 60))
+        dd.ellipse([780 - 150, 640 - 150, 780 + 150, 640 + 150], fill=(*glow, 110))
+        dd.rectangle([0, horizon, W, H], fill=(*_shade(top, 0.45), 255))
+        for k in range(-6, 7):
+            dd.line([540 + k * 60, horizon, 540 + k * 360, H], fill=(255, 255, 255, 18), width=2)
+        far = Image.new("RGBA", (1500, H), (0, 0, 0, 0))
+        fd = ImageDraw.Draw(far)
+        for (x, h, w) in bld2:
+            fd.rectangle([x, horizon - h, x + w, horizon], fill=(*_shade(mid, 0.55), 255))
+            fd.rectangle([x - 1500, horizon - h, x + w - 1500, horizon], fill=(*_shade(mid, 0.55), 255))
+        near = Image.new("RGBA", (1500, H), (0, 0, 0, 0))
+        nd = ImageDraw.Draw(near)
+        for (x, h, w) in bld:
+            for off in (0, -1500):
+                xx = x + off
+                nd.rectangle([xx, horizon - h, xx + w, horizon], fill=(*_shade(top, 0.62), 255))
+                for wy in range(int(horizon - h + 30), int(horizon - 20), 56):
+                    for wx in range(int(xx + 18), int(xx + w - 20), 44):
+                        if (wx * 7 + wy * 3) % 5 < 2:
+                            nd.rectangle([wx, wy, wx + 20, wy + 28], fill=(255, 225, 140, 150))
+        return sky, far, near
+
+    def frame(t):
+        i = min(int(t // per), n - 1)
+        tl = t - i * per
+        sc = scenes[i]
+        action = sc.get("action", "walk")
+        if i not in cache:
+            cache[i] = build(i)
+        sky, far, near = cache[i]
+        run = action == "run"
+        scroll = (t * (420 if run else 60))
+        im = sky.copy()
+        for layer, sp in ((far, 0.35), (near, 0.7)):
+            off = int(scroll * sp) % 1500
+            for x0 in (-off, 1500 - off):
+                if x0 < W:
+                    im.alpha_composite(layer.crop((0, 0, min(1500, W - x0), H)) if x0 >= 0 else layer.crop((-x0, 0, 1500, H)), (max(x0, 0), 0))
+        dd = ImageDraw.Draw(im, "RGBA")
+        for k in range(8):
+            yy = horizon + ((k + (scroll * 0.004) % 1) / 8) ** 2 * (H - horizon)
+            dd.line([0, yy, W, yy], fill=(255, 255, 255, 18), width=2)
+        # personaje
+        p = _pose(action, tl)
+        lay = _char_layer(p, col)
+        k = 1.55 * p["sc"]
+        if p["rot"]:
+            lay = lay.rotate(p["rot"], Image.BICUBIC, expand=True, center=(lay.width // 2, lay.height - 20 * SS))
+        lay = lay.resize((int(lay.width / SS * k * p["sx"]), int(lay.height / SS * k * p["sy"])), Image.LANCZOS)
+        gxp, gyp = 540 + p["dx"] + math.sin(t * 90) * p["shake"], 1440
+        sh = 1 - clamp(p["dy"] / 360) * 0.5
+        dd.ellipse([gxp - 190 * sh, gyp - 20, gxp + 190 * sh, gyp + 30], fill=(0, 0, 0, int(120 * sh)))
+        im.alpha_composite(lay, (max(int(gxp - lay.width / 2), 0), max(int(gyp - p["dy"] - lay.height + 14), 0)))
+        dd = ImageDraw.Draw(im, "RGBA")
+        fxf = font(210)
+        if p["fx"] == "!":
+            u = ease_out(tl / 0.25)
+            dd.text((gxp + 210, gyp - 760 - (1 - u) * 60), "!", font=font(int(210 * u) + 10), fill=(255, 80, 70, 255), anchor="mm", stroke_width=10, stroke_fill=(255, 255, 255, 255))
+        elif p["fx"] == "x":
+            for j in range(3):
+                a_ = t * 6 + j * 2.1
+                dd.text((gxp + math.cos(a_) * 150, gyp - 640 + math.sin(a_) * 28), "*", font=font(90), fill=(255, 230, 90, 255), anchor="mm")
+        elif p["fx"] == "tear":
+            dd.ellipse([gxp - 130, gyp - 560 + (tl * 120) % 120, gxp - 106, gyp - 536 + (tl * 120) % 120], fill=(120, 190, 255, 220))
+        im = im.convert("RGB")
+        # camara: zoom lento + golpe al cortar
+        z = 1.0 + 0.10 * (tl / per) * (1 if i % 2 == 0 else -1) + (0.10 if i % 2 else 0) + 0.09 * max(0, 1 - tl / 0.25)
+        zw, zh = int(W * z), int(H * z)
+        im = im.resize((zw, zh), Image.BILINEAR).crop(((zw - W) // 2, (zh - H) // 2, (zw - W) // 2 + W, (zh - H) // 2 + H))
+        if tl < 0.1:  # frame de impacto
+            im = Image.blend(im, Image.new("RGB", (W, H), (255, 255, 255)), 0.5 * (1 - tl / 0.1))
+        arr = np.array(im, dtype="int16") + _grain()[int(t * 12) % 4]
+        im = Image.fromarray((arr * _vignette()).clip(0, 255).astype("uint8"))
+        d = ImageDraw.Draw(im, "RGBA")
+        d.rectangle([0, 0, W, 170], fill=(0, 0, 0, 255))  # barras de cine
+        d.rectangle([0, H - 190, W, H], fill=(0, 0, 0, 255))
+        title = spec.get("title", "")
+        if title:
+            f = font(34)
+            while f.getlength(title.upper()) > 900 and f.size > 18:
+                f = font(f.size - 2)
+            d.text((W // 2, 92), title.upper(), font=f, fill=(255, 255, 255, 235), anchor="mm")
+        cap = sc.get("caption", "")
+        if cap:
+            q = ease_out(tl / 0.25)
+            size = int(80 * (0.8 + 0.2 * q))
+            f = font(size)
+            lines, cur = [], ""
+            for wd in cap.split():
+                tt = (cur + " " + wd).strip()
+                if cur and f.getlength(tt) > 900:
+                    lines.append(cur)
+                    cur = wd
+                else:
+                    cur = tt
+            lines.append(cur)
+            y0 = 1580 - (len(lines) - 1) * 48
+            for j, ln in enumerate(lines):
+                d.text((W // 2, y0 + j * 98), ln, font=f, fill=(255, 255, 255, int(255 * q)), anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0, int(255 * q)))
+        if t > dur - 2.2 and spec.get("cta"):
+            e = ease_out((t - (dur - 2.2)) / 0.5)
+            d.rectangle([0, 1690, W, 1730], fill=(0, 0, 0, 0))
+            d.text((W // 2, 1670), spec["cta"], font=font(48), fill=(255, 214, 71, int(255 * e)), anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0, int(255 * e)))
+        return im
+
+    return frame, dur, ev, "chip" if spec.get("music") == "chip" else "soft"
+
+
+KINDS = {"money-split": money_split, "chain-reaction": chain_reaction, "pixel-game": pixel_game, "papercut": papercut,
+         "cross-section": cross_section, "zack-d-films": zack_d_films}
 
 
 def render_animation(kind, spec, out, with_music=True):
@@ -634,7 +973,7 @@ def render_animation(kind, spec, out, with_music=True):
     audio = os.path.splitext(out)[0] + "_audio.wav"
     make_audio(audio, dur, ev, style, with_music)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-i", audio, "-af", "loudnorm=I=-14:TP=-2:LRA=9", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+           "-i", "-", "-i", audio, "-af", "loudnorm=I=-14:TP=-2:LRA=9", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "10M", "-bufsize", "20M", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:

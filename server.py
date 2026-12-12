@@ -117,6 +117,23 @@ def _sentences(text):
     return out
 
 
+def _retune(path, semitones=0.0, speed=1.0):
+    """Cambia el tono (semitonos, + mas agudo / - mas grave) y la velocidad de la voz, conservando el timbre (rubberband)."""
+    if not semitones and abs(speed - 1.0) < 1e-3:
+        return path
+    tmp = path + ".tmp.wav"
+    f = f"rubberband=pitch={2 ** (semitones / 12):.5f}:tempo={speed:.4f}:formant=preserved"
+    try:
+        engine.run(["ffmpeg", "-y", "-i", path, "-af", f, "-ar", "44100", "-ac", "1", tmp])
+        os.replace(tmp, path)
+    except Exception:
+        # sin rubberband: asetrate+atempo (cambia tono y compensa duracion)
+        k = 2 ** (semitones / 12)
+        engine.run(["ffmpeg", "-y", "-i", path, "-af", f"asetrate=44100*{k:.5f},aresample=44100,atempo={speed / k:.5f}", "-ac", "1", tmp])
+        os.replace(tmp, path)
+    return path
+
+
 def _silence(path, seconds):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono",
                     "-t", f"{seconds:.2f}", path], check=True)
@@ -128,7 +145,8 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                mode: str = "auto", narrate: bool = True, cta: str = "", progress_bar: bool = True,
                clips: list = None, music: str = "", voice_file: str = "", voice_sample: str = "",
                language: str = "es", music_volume: float = 0.0, name: str = "short_01.mp4",
-               beats: list = None, cta_beat: dict = None, sfx_volume: float = 0.32, voice_lufs: float = -14.0, use_stock: bool = True, auto_music: bool = True, sfx: bool = True) -> dict:
+               beats: list = None, cta_beat: dict = None, sfx_volume: float = 0.32, voice_lufs: float = -14.0, use_stock: bool = True, auto_music: bool = True, sfx: bool = True,
+               voice_pitch: float = 0.0, voice_speed: float = 1.0) -> dict:
     """TODO EN UNO: crea el short completo. Funciona CON o SIN videos.
 
     - mode: auto (usa tus clips si hay; si no, genera todo) | clips | generado (sin videos: fondos animados +
@@ -175,6 +193,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
         r = generate_voice(script, voice, sample, language)
         if "error" in r:
             return r
+        _retune(voice, voice_pitch, voice_speed)
     else:
         voice = _silence(os.path.join(folder, "voz_silencio.wav"), max(8.0, len(script.split()) / 2.4 + 0.6))
         music_volume = music_volume or 0.5
@@ -362,12 +381,14 @@ def _scene_sheet(out, folder, bounds, total):
 
 @mcp.tool()
 def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "animacion_01.mp4",
-                   script: str = "", narrate: bool = False, voice_file: str = "", voice_sample: str = "", music: bool = True) -> dict:
+                   script: str = "", narrate: bool = False, voice_file: str = "", voice_sample: str = "", music: bool = True,
+                   voice_pitch: float = 0.0, voice_speed: float = 1.0) -> dict:
     """Crea una ANIMACION ilustrada vertical SIN necesitar videos: dibujada por codigo, con musica y efectos de sonido.
 
     kind: money-split | chain-reaction | pixel-game | papercut | cross-section (corte transversal) | zack-d-films (personaje 3D estilizado)  (ver ANIM_EXAMPLES en list_templates).
     spec: datos de la animacion (si se omite se usa el ejemplo). Todos aceptan "dur" (segundos).
-    script + narrate=True: ademas la locutas con tu voz clonada y subtitulos. voice_sample = TU muestra de voz (se clona);
+    script + narrate=True: ademas la locutas con tu voz clonada y subtitulos. voice_pitch = semitonos para cambiar el tono de la voz (+2 mas aguda, -3 mas grave), voice_speed = velocidad (0.9-1.15);
+    voice_sample = TU muestra de voz (se clona);
     voice_file = una narracion YA grabada (se usa tal cual, NO se clona)."""
     if kind not in animations.KINDS:
         return {"error": f"kind debe ser uno de {list(animations.KINDS)}"}
@@ -376,7 +397,7 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
     os.makedirs(folder, exist_ok=True)
     if script and (narrate or voice_file):
         return compose_video([{"anim": kind, "spec": spec}], folder=folder, script=script, narrate=narrate,
-                             voice_file=voice_file, voice_sample=voice_sample, name=name)
+                             voice_file=voice_file, voice_sample=voice_sample, voice_pitch=voice_pitch, voice_speed=voice_speed, name=name)
     out = os.path.join(folder, name)
     res = animations.render_animation(kind, spec, out, music)
     _mark(out)
@@ -387,7 +408,7 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
 def compose_video(segments: list, folder: str = "", script: str = "", title: str = "", style: str = "viral",
                   narrate: bool = True, voice_file: str = "", voice_sample: str = "", music: str = "",
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
-                  language: str = "es") -> dict:
+                  language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -448,6 +469,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
             r = generate_voice(script, voice, sample, language)
             if "error" in r:
                 return r
+            _retune(voice, voice_pitch, voice_speed)
         has_voice = True
         vd = engine.probe(voice)["duration"]
         tw = transcribe_words(voice, language)

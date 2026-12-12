@@ -96,7 +96,7 @@ Dibujadas por codigo (Pillow + numpy), con musica y efectos de sonido generados.
 
 | Herramienta | Que hace |
 |---|---|
-| `make_animation(kind, spec)` | `money-split` (reparto de dinero), `chain-reaction` (dominos/bolas/palancas), `pixel-game` (8-bit con HUD), `papercut` (paisaje de papel recortado), `cross-section` (corte transversal de un objeto por capas), `zack-d-films` (personaje 3D estilizado con escenas) |
+| `make_animation(kind, spec)` (acepta `voice_pitch` en semitonos y `voice_speed` para cambiar el tono/velocidad de la voz; también `make_short` y `compose_video`) | `money-split` (reparto de dinero), `chain-reaction` (dominos/bolas/palancas), `pixel-game` (8-bit con HUD), `papercut` (paisaje de papel recortado), `cross-section` (corte transversal de un objeto por capas), `zack-d-films` (personaje 3D estilizado con escenas) |
 | `compose_video(segments)` | Combina TUS videos con animaciones y escenas generadas, en el orden que quieras, con voz y subtitulos opcionales |
 | `make_short(mode=...)` | `clips`, `generado` (sin videos), `mixto`, `auto` |
 | `list_templates` | Catalogo con ejemplos de `spec` |

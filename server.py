@@ -605,6 +605,24 @@ def check_setup() -> dict:
     return {**r, "listo": not fix, "pendiente": fix}
 
 
+def _tts_text(text, language="es"):
+    """Escribe como se pronuncia: dominios y simbolos que el TTS lee mal o se come."""
+    t = re.sub(r"\.(com|net|org|io|app|es|mx|co)\b", lambda m: (" punto " if language == "es" else " dot ") + m.group(1), text)
+    return t.replace("&", " y " if language == "es" else " and ").replace("%", " por ciento" if language == "es" else " percent")
+
+
+def _abrupt_end(w, sr):
+    """True si el audio termina con voz todavia sonando (el modelo corto la ultima palabra)."""
+    import torch
+    x = w.reshape(-1).float()
+    n = int(0.08 * sr)
+    if x.numel() < 4 * n:
+        return False
+    body = x[: -n].pow(2).mean().sqrt() + 1e-9
+    tail = x[-n:].pow(2).mean().sqrt()
+    return bool(tail > 0.45 * body)
+
+
 def _chunks(text, limit=230):
     """Agrupa frases en trozos de <= limit caracteres para el TTS."""
     out, cur = [], ""
@@ -641,11 +659,27 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                 except Exception:
                     if dev == "cpu":
                         raise
+            text = _tts_text(text, language)
+            chunks = _chunks(text)
             parts = []
-            for c in _chunks(text):  # por trozos: los textos largos no se cortan ni pierden la voz
-                parts += [model.generate(c, language_id=language, audio_prompt_path=reference_voice),
-                          torch.zeros(1, int(0.22 * model.sr))]
-            ta.save(out, torch.cat([p.reshape(1, -1).cpu() for p in parts[:-1]], dim=1), model.sr)
+            for k, c in enumerate(chunks):  # por trozos: los textos largos no se cortan ni pierden la voz
+                if c[-1] not in ".!?…":
+                    c += "."  # sin puntuacion final el modelo se come la ultima silaba
+                best = None
+                for attempt in range(4):  # si el modelo corta la ultima palabra, repite el trozo
+                    torch.manual_seed(1234 + attempt * 17)
+                    w = model.generate(c, language_id=language, audio_prompt_path=reference_voice).reshape(1, -1).cpu()
+                    ok = not _abrupt_end(w, model.sr)
+                    if best is None or (ok and not best[1]) or (ok == best[1] and w.shape[1] > best[0].shape[1]):
+                        best = (w, ok)
+                    if ok:
+                        break
+                w = best[0]
+                nf = int(0.05 * model.sr)  # fundido de salida: nunca queda un corte seco
+                w[:, -nf:] = w[:, -nf:] * torch.linspace(1, 0, nf)
+                gap = 0.7 if k == len(chunks) - 1 else 0.22  # cola de silencio al final
+                parts += [w, torch.zeros(1, int(gap * model.sr))]
+            ta.save(out, torch.cat(parts, dim=1), model.sr)
         elif reference_voice and engine_name == "xtts":
             from TTS.api import TTS
             TTS("tts_models/multilingual/multi-dataset/xtts_v2").tts_to_file(

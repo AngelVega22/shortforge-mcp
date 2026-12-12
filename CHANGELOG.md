@@ -1,0 +1,22 @@
+# Cambios
+
+## Voz y audio
+- La muestra de voz se limpia sola antes de clonar (ruido, clics, siseo, silencios) y hay una herramienta `limpiar_voz`.
+- La voz de la mezcla pasa por un filtro suave anti-ruido y anti-siseo.
+- `voice_pitch` / `voice_speed` cambian el tono y la velocidad de la voz conservando el timbre.
+- La voz generada se revisa por trozos: si el final se corta en seco o el modelo balbucea de mas, se reintenta con otra semilla.
+- Los trozos de texto para el TTS se parten sin cortar palabras (antes muchas frases cortas seguidas se fusionaban en un trozo gigante).
+- Dominios y simbolos se escriben como se pronuncian ("kuramente punto com").
+- La ultima palabra del subtitulo dura hasta que termina la voz.
+- Ya no se usa como musica de fondo un audio de la carpeta que contenga voz hablada (causaba oir dos voces a la vez).
+
+## Video
+- Nuevas animaciones: `cross-section` (corte transversal) y `zack-d-films` (persona animada, personalizable con `personaje`).
+- `compose_video` acepta segmentos `scene` y `say`: cada escena dura lo que tarda su frase en la voz real.
+- Videos mas livianos (maximo 6 Mbps).
+
+## Guion
+- `short-guionista` reescrito: estructuras, reglas de gancho, plan de escenas y ficha de marca (`examples/marca_kuramente.md`).
+
+## Calidad
+- `tests/unit.py` y GitHub Actions (`.github/workflows/test.yml`).

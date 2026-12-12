@@ -285,8 +285,9 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                       "position": "bottom", "anim": "pop"})
         sfx_ev.append((round(visible_end + 0.05, 2), "pop"))
 
+    skipped_music = []
     if not music and musics:
-        music = musics[0]
+        music, skipped_music = _pick_music(musics, language)
     if not music and auto_music:
         music = scenes.groove(visible_end + (1.9 if cta else 0) + 1, os.path.join(folder, "_musica_auto.wav"),
                               bpm={"cinematic": 88, "limpio": 100, "pixel": 124, "neon": 118}.get(style, 112),
@@ -311,6 +312,8 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
             sheet = _scene_sheet(out, folder, bounds, d)
         except Exception:
             sheet = None
+    if skipped_music:
+        res["audios_descartados_como_musica"] = skipped_music  # tenian voz hablada
     return {**res, "previews": prev, "qa_escenas": sheet, "style": style, "mode": mode, "escenas": len(tl),
             "words_exactos": exact, "qa": report}
 
@@ -524,9 +527,9 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     if cta:
         tl.append({"gen": theme, "dur": 1.9, "idx": len(tl)})
         texts.append({"text": cta, "start": round(visible + 0.1, 2), "end": round(visible + 1.7, 2), "position": "center", "anim": "pop"})
+    skipped_music = []
     if not music:
-        ms = [a for a in _scan(folder)[2]]
-        music = ms[0] if ms else ""
+        music, skipped_music = _pick_music([a for a in _scan(folder)[2]], language)
     cap = dict(preset["caption"])
     cap.update({"theme": theme, "progress": True, "y": 1480})
     out = os.path.join(folder, name)
@@ -537,7 +540,10 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     _mark(out)
     d = res["duration"]
     report = qa.check(out, voice if has_voice else None, res.pop("warnings", []))
-    return {**res, "previews": _previews(out, folder, d), "segmentos": n, "qa": report}
+    extra = {"musica_usada": os.path.basename(music) if music else None}
+    if skipped_music:
+        extra["audios_descartados_como_musica"] = skipped_music  # tenian voz hablada
+    return {**res, "previews": _previews(out, folder, d), "segmentos": n, "qa": report, **extra}
 
 
 @mcp.tool()
@@ -613,6 +619,32 @@ def _ensure(module, package=None):
 
 
 @mcp.tool()
+def _has_speech(path, language="es"):
+    """True si el audio contiene voz hablada (una narracion, una grabacion): NO sirve como musica de fondo."""
+    import tempfile
+    try:
+        fw = _ensure("faster_whisper", "faster-whisper")
+        tmp = os.path.join(tempfile.gettempdir(), f"_sf_speech_{os.getpid()}.wav")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-t", "30", "-ac", "1", "-ar", "16000", tmp], check=True)
+        segs, _ = fw.WhisperModel("tiny", compute_type="int8").transcribe(tmp, language=language, word_timestamps=True, vad_filter=True)
+        ws = [w for s_ in segs for w in s_.words if len(w.word.strip()) > 1 and w.probability > 0.45]
+        os.remove(tmp)
+        return len(ws) >= 6
+    except Exception:
+        return False
+
+
+def _pick_music(cands, language="es"):
+    """Primer audio de la carpeta que de verdad sea musica (descarta voces/narraciones). Devuelve (ruta, descartados)."""
+    skipped = []
+    for a in cands:
+        if _has_speech(a, language):
+            skipped.append(os.path.basename(a))
+            continue
+        return a, skipped
+    return "", skipped
+
+
 def transcribe_words(media: str, language: str = "es", model: str = "small") -> list:
     """Tiempos por palabra con faster-whisper (local, gratis). Si falta, se instala automaticamente."""
     try:
@@ -621,6 +653,20 @@ def transcribe_words(media: str, language: str = "es", model: str = "small") -> 
         return [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for s in segs for w in s.words]
     except Exception as e:  # sin whisper se estiman los tiempos
         return [{"error": str(e)[:300]}]
+
+
+@mcp.tool()
+def limpiar_voz(file: str, nivel: str = "normal", folder: str = "", name: str = "") -> dict:
+    """Limpia una grabacion de voz (tu muestra, una narracion): quita ruido de fondo, zumbido, clics y siseo y
+    recorta silencios de los extremos. nivel: suave | normal | fuerte. Guarda <nombre>_limpia.wav y devuelve su ruta.
+    Util antes de clonar la voz: una muestra limpia da un clon mas limpio (generate_voice ya lo hace solo)."""
+    folder = _folder(folder)
+    src = file if os.path.isabs(file) else os.path.join(folder, file)
+    if not os.path.exists(src):
+        return {"error": f"No existe {src}"}
+    dst = os.path.join(folder, name or (os.path.splitext(os.path.basename(src))[0] + "_limpia.wav"))
+    engine.clean_voice(src, dst, nivel)
+    return {"out": dst, "duracion": engine.probe(dst)["duration"], "nivel": nivel}
 
 
 @mcp.tool()
@@ -635,6 +681,9 @@ def check_setup() -> dict:
          "faster_whisper": has("faster_whisper") or "se instala solo al usarlo",
          "stock_pexels": bool(stock.get_key()) or "opcional: set_pexels_key(clave gratis) para usar videos reales de stock",
          "voz_chatterbox": has("chatterbox"), "muestra_de_voz": sample or False}
+    flt = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout
+    r["limpieza_de_voz"] = all(f" {x} " in flt for x in ("afftdn", "deesser", "adeclick", "silenceremove"))
+    r["cambio_de_tono"] = " rubberband " in flt or "asetrate (plan B, sin rubberband)"
     fix = []
     if not r["ffmpeg"]:
         fix.append("Instala ffmpeg (Windows: winget install Gyan.FFmpeg | Mac: brew install ffmpeg) y reabre la terminal.")
@@ -691,9 +740,13 @@ def _end_drop(w, sr):
         return 0.0
     e = int(idx[-1])
     prev = db[max(e - 3, 0): e]
-    if prev.numel() == 0 or float(prev.max()) < -20:
-        return 0.0
-    return float(prev.max() - db[e])
+    drop = 0.0
+    if prev.numel() and float(prev.max()) >= -20:
+        drop = float(prev.max() - db[e])  # cae por escalones en los ultimos 100 ms
+    if float(db[e]) > -20:  # el ultimo tramo audible sigue fuerte y despues hay silencio o fin de archivo: corte seco
+        nxt = float(db[e + 1]) if e + 1 < db.numel() else -120.0
+        drop = max(drop, float(db[e]) - nxt)
+    return drop
 
 
 def _abrupt_end(w, sr):
@@ -710,15 +763,32 @@ def _voice_badness(w, sr, text):
     return bad
 
 
+def _split_long(piece, limit):
+    """Parte un texto largo en trozos <= limit, preferentemente en comas/puntos y si no en espacios."""
+    out = []
+    while len(piece) > limit:
+        cut = max(piece.rfind(", ", 0, limit), piece.rfind(". ", 0, limit), piece.rfind("; ", 0, limit))
+        if cut < limit * 0.4:
+            cut = piece.rfind(" ", 0, limit)
+        if cut <= 0:
+            cut = limit
+        out.append(piece[:cut + 1].strip())
+        piece = piece[cut + 1:].strip()
+    if piece:
+        out.append(piece)
+    return out
+
+
 def _chunks(text, limit=180):
-    """Agrupa frases en trozos de <= limit caracteres para el TTS."""
+    """Agrupa frases en trozos de <= limit caracteres para el TTS (los textos largos se parten sin cortar palabras)."""
     out, cur = [], ""
     for s in _sentences(text) or [text]:
-        if cur and len(cur) + len(s) + 1 > limit:
-            out.append(cur)
-            cur = s
-        else:
-            cur = (cur + " " + s).strip()
+        for p in _split_long(s, limit):
+            if cur and len(cur) + len(p) + 1 > limit:
+                out.append(cur)
+                cur = p
+            else:
+                cur = (cur + " " + p).strip()
     if cur:
         out.append(cur)
     return out
@@ -726,11 +796,20 @@ def _chunks(text, limit=180):
 
 @mcp.tool()
 def generate_voice(text: str, out: str = "", reference_voice: str = "", language: str = "es",
-                   engine_name: str = "chatterbox") -> dict:
+                   engine_name: str = "chatterbox", clean_reference: bool = True, clean_level: str = "normal") -> dict:
     """Genera voz clonando reference_voice (5-30 s de TU voz o con permiso).
+    clean_reference=True limpia antes la muestra (ruido de fondo, clics, siseo, silencios): el clon sale mas limpio.
     chatterbox: MIT, uso comercial OK. xtts: licencia no comercial. Sin muestra usa espeak-ng si existe."""
     out = out or os.path.join(os.getcwd(), "voz.wav")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    if reference_voice and clean_reference and os.path.exists(reference_voice):
+        try:
+            cp = os.path.join(os.path.dirname(os.path.abspath(out)), "_muestra_limpia.wav")
+            engine.clean_voice(reference_voice, cp, clean_level)
+            if engine.probe(cp)["duration"] >= 3.0:  # si la limpieza dejo muy poco audio, se usa la original
+                reference_voice = cp
+        except Exception:
+            pass
     try:
         if reference_voice and engine_name == "chatterbox":
             import torch

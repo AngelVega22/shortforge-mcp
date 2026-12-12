@@ -126,3 +126,9 @@ Emojis: Twemoji (CC-BY 4.0), se descargan una vez a `~/.shortforge/emoji`.
 
 ## Guionista y ficha de marca
 El subagente `short-guionista` escribe guion, titulo y plan de escenas (una frase = una escena, usable como segmentos `say` en `compose_video`, que ajusta la duracion de cada escena a la voz real). Copia `examples/marca_kuramente.md` como `marca.md` en tu carpeta y edita los datos de tu marca: el guionista solo usa hechos de esa ficha.
+
+## Voz
+- `generate_voice` limpia tu muestra antes de clonar (`clean_reference`, `clean_level`). `limpiar_voz(file, nivel)` limpia cualquier grabacion.
+- `voice_pitch` (semitonos) y `voice_speed` cambian tono y velocidad sin perder tu timbre.
+- La musica de fondo nunca se toma de un audio que tenga voz hablada.
+- Pruebas: `python tests/smoke.py` y `python tests/unit.py`.

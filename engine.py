@@ -262,6 +262,22 @@ def build_ass(words, texts, style, warnings=None):
     return "\n".join(lines) + "\n"
 
 
+VOICE_CLEAN = ("highpass=f=75,adeclick,afftdn=nr=12:nf=-42:tn=1,"
+               "deesser=i=0.35:m=0.5:f=0.5,equalizer=f=250:t=q:w=1:g=-1.5")
+
+
+def clean_voice(src, dst, level="normal"):
+    """Limpia una voz: quita ruido de fondo y zumbido, clics y siseo, y recorta silencios de los extremos.
+    level: suave | normal | fuerte (mas ruido eliminado, algo mas 'procesada')."""
+    nr = {"suave": 8, "normal": 12, "fuerte": 20}.get(level, 12)
+    chain = (f"highpass=f=75,lowpass=f=12000,adeclick,afftdn=nr={nr}:nf=-42:tn=1,"
+             "deesser=i=0.35:m=0.5:f=0.5,"
+             "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.15,"
+             "areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.2,areverse")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", chain, "-ar", "24000", "-ac", "1", dst])
+    return dst
+
+
 def speech_end(path):
     """Segundo en que termina la ultima voz audible (ignora el silencio final)."""
     import re as _re
@@ -405,7 +421,7 @@ def render(spec):
     bed = min(bed, voice_lufs - 6 if voice else -11)
     sfx_v = float(spec.get("sfx_volume", 0.32))
     if voice:  # limpia graves, comprime y da presencia: voz mas clara y fuerte
-        ch.append(f"[{vi}:a]apad=pad_dur=2.5,highpass=f=70,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
+        ch.append(f"[{vi}:a]apad=pad_dur=2.5,highpass=f=70,afftdn=nr=6:nf=-45:tn=1,deesser=i=0.3:m=0.5:f=0.5,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
                   f"equalizer=f=3200:t=q:w=1:g=2,loudnorm=I={voice_lufs}:TP=-2:LRA=7,atrim=0:{vdur + 0.6:.2f},apad[vo]")
         mix.append("[vo]")
     if music:

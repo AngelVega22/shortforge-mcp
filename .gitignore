@@ -10,3 +10,5 @@ out_bun/_*.wav
 out_bun/_*.mp4
 out_hus/*.wav
 out_hus/_*
+out_pueblo/*.wav
+out_pueblo/_*

@@ -192,7 +192,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                     sample = c
                     break
         voice = os.path.join(folder, "voz.wav")
-        r = generate_voice(script, voice, sample, language)
+        r = generate_voice(script, voice, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg)
         if "error" in r:
             return r
         _retune(voice, voice_pitch, voice_speed)
@@ -445,7 +445,8 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                   narrate: bool = True, voice_file: str = "", voice_sample: str = "", music: str = "",
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
                   language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
-                  director_check: bool = True, sfx_volume: float = 0.15) -> dict:
+                  director_check: bool = True, sfx_volume: float = 0.15,
+                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -476,7 +477,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
             if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
                 sample = os.path.join(folder, sample)
             vp = os.path.join(folder, "voz.wav")
-            r = generate_voice(script, vp, sample, language)
+            r = generate_voice(script, vp, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg)
             if "error" in r:
                 return r
             _retune(vp, voice_pitch, voice_speed)
@@ -695,7 +696,11 @@ def transcribe_words(media: str, language: str = "es", model: str = "small") -> 
     """Tiempos por palabra con faster-whisper (local, gratis). Si falta, se instala automaticamente."""
     try:
         fw = _ensure("faster_whisper", "faster-whisper")
-        segs, _ = fw.WhisperModel(model, compute_type="int8").transcribe(media, language=language, word_timestamps=True)
+        import numpy as np  # se decodifica con ffmpeg: evita el fallo de PyAV ("metadata_errors") de algunas instalaciones
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", media, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                             capture_output=True, check=True).stdout
+        audio = np.frombuffer(raw, dtype=np.float32)
+        segs, _ = fw.WhisperModel(model, compute_type="int8").transcribe(audio, language=language, word_timestamps=True)
         return [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for s in segs for w in s.words]
     except Exception as e:  # sin whisper se estiman los tiempos
         return [{"error": str(e)[:300]}]
@@ -844,10 +849,12 @@ def _chunks(text, limit=180):
 @mcp.tool()
 def generate_voice(text: str, out: str = "", reference_voice: str = "", language: str = "es",
                    engine_name: str = "chatterbox", clean_reference: bool = True, clean_level: str = "normal",
-                   polish: bool = True) -> dict:
+                   polish: bool = True, exaggeration: float = 0.5, cfg_weight: float = 0.5) -> dict:
     """Genera voz clonando reference_voice (5-30 s de TU voz o con permiso).
     clean_reference=True limpia antes la muestra (ruido de fondo, clics, siseo, silencios): el clon sale mas limpio.
     polish=True pule la voz generada (quita ruido de fondo y colas tipo eco entre palabras).
+    exaggeration (0.25 seco/deadpan ... 0.9 exagerado) y cfg_weight (0.2 pausado ... 0.6 rapido): actuacion de la voz. Los trozos
+    que empiezan con "hus" (jadeo del meme) salen siempre exagerados.
     chatterbox: MIT, uso comercial OK. xtts: licencia no comercial. Sin muestra usa espeak-ng si existe."""
     out = out or os.path.join(os.getcwd(), "voz.wav")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -884,7 +891,9 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                 best = None
                 for attempt in range(6):  # reintenta con otra semilla si el final se corta o si el modelo balbucea de mas
                     torch.manual_seed(1234 + attempt * 17)
-                    w = model.generate(c, language_id=language, audio_prompt_path=reference_voice).reshape(1, -1).cpu()
+                    ex = 0.9 if re.match(r"\W*(?i:hus+)\b", c) else exaggeration
+                    w = model.generate(c, language_id=language, audio_prompt_path=reference_voice,
+                                       exaggeration=ex, cfg_weight=cfg_weight).reshape(1, -1).cpu()
                     score = _voice_badness(w, model.sr, c)
                     if best is None or score < best[1]:
                         best = (w, score)

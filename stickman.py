@@ -22,10 +22,11 @@ INK = (26, 26, 34)
 BG = {"cream": ((252, 245, 228), (240, 228, 200)), "yellow": ((255, 216, 72), (255, 190, 44)),
       "blue": ((96, 172, 255), (58, 122, 232)), "navy": ((34, 40, 84), (20, 24, 56)),
       "pink": ((255, 150, 178), (240, 104, 146)), "mint": ((126, 226, 184), (74, 192, 152)),
-      "red": ((255, 108, 98), (226, 70, 72))}
+      "red": ((255, 108, 98), (226, 70, 72)), "black": ((16, 16, 22), (8, 8, 12))}
 GROUND = 1240  # linea del suelo (los subtitulos viven debajo, ~y 1480)
 SKIN = (255, 255, 255)
 _BGC = {}
+_IMG = {}
 
 
 # ----------------------------------------------------------------- utilidades
@@ -92,6 +93,9 @@ def act_pose(name, t, ph=0.0):
         w = s(t * 13)
         return _pose(lean=16, lL=(52 * w, 44 + 36 * max(-w, 0)), lR=(-52 * w, 44 + 36 * max(w, 0)),
                      aL=(-62 * w, 78), aR=(62 * w, 78), dy=-16 * abs(s(t * 13)))
+    if name == "pant":  # jadeando, manos en las rodillas (el meme 'hus')
+        w = s(t * 11)
+        return _pose(lean=30 + 4 * w, tilt=16, aL=(28, -10), aR=(34, -10), lL=(14, 22), lR=(-6, 18), dy=6 * w, dx=10)
     if name == "fly":  # volando, brazos al frente, ondulando
         return _pose(lean=62, tilt=-10, aL=(150, 5), aR=(160, 5), lL=(-14, 30), lR=(-28, 50), dy=-20 + 12 * s(t * 5), dx=0)
     if name == "wave":
@@ -137,6 +141,16 @@ def _face(d, c, r, kind, t, dirx, col=INK):
     blink = (t % 3.2) > 3.08
     eyes = [(cx + ex - 0.34 * r, cy - 0.12 * r), (cx + ex + 0.34 * r, cy - 0.12 * r)]
     k = kind
+    if k == "tired":  # ojos entrecerrados, boca abierta jadeando
+        for (x, y) in eyes:
+            d.line([x - 0.16 * r, y, x + 0.16 * r, y + 0.03 * r], fill=col, width=SS * 4)
+        o = 0.1 + 0.07 * math.sin(t * 22)
+        d.ellipse([cx + ex - 0.2 * r, cy + 0.34 * r, cx + ex + 0.2 * r, cy + (0.5 + o * 4) * r], fill=col)
+        for j in range(3):  # gotas de sudor
+            u = (t * 1.6 + j / 3) % 1
+            sx = cx + (0.95 + 0.2 * j) * r * dirx
+            d.ellipse([sx - 0.07 * r, cy - 0.6 * r + u * 1.6 * r, sx + 0.07 * r, cy - 0.4 * r + u * 1.6 * r], fill=(90, 175, 255))
+        return
     if k == "shock":
         for (x, y) in eyes:
             d.ellipse([x - 0.22 * r, y - 0.26 * r, x + 0.22 * r, y + 0.26 * r], fill=(255, 255, 255), outline=col, width=SS * 3)
@@ -486,6 +500,14 @@ def draw_prop(layer, p, t):
             f = A.font(int(p.get("font", 150) * z * SS))
             ang_x = x + 10 * SS * math.sin(lt * 50)
             d.text((ang_x, y), p["text"], font=f, fill=(255, 255, 255), anchor="mm", stroke_width=12 * SS, stroke_fill=INK)
+    elif k == "image":  # tu logo / imagen (png con transparencia)
+        im = _IMG.get(p["path"])
+        if im is None:
+            im = Image.open(p["path"]).convert("RGBA")
+            _IMG[p["path"]] = im
+        wpx = int(p.get("w", 760) * z * SS)
+        im2 = im.resize((max(wpx, 4), max(int(wpx * im.height / im.width), 4)), Image.LANCZOS)
+        layer.alpha_composite(im2, (int(x - im2.width / 2), int(y - im2.height / 2)))
     elif k == "money":
         for i in range(5):
             u = (lt * 0.8 + i * 0.2) % 1

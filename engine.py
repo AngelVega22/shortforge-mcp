@@ -453,7 +453,7 @@ def render(spec):
     # el fondo se fija en LUFS reales: con voz ~14 dB por debajo de ella; sin voz mas presente
     bed = (-28 + 20 * math.log10(mv / 0.15)) if voice else (-15 + 20 * math.log10(mv / 0.5))
     bed = min(bed, voice_lufs - 6 if voice else -11)
-    sfx_v = float(spec.get("sfx_volume", 0.32))
+    sfx_v = float(spec.get("sfx_volume", 0.15))
     if voice:  # limpia graves, comprime y da presencia: voz mas clara y fuerte
         ch.append(f"[{vi}:a]apad=pad_dur=2.5,highpass=f=70,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
                   f"equalizer=f=3200:t=q:w=1:g=2,loudnorm=I={voice_lufs}:TP=-2:LRA=7,atrim=0:{vdur + 0.6:.2f},apad[vo]")

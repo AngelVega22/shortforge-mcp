@@ -147,7 +147,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                mode: str = "auto", narrate: bool = True, cta: str = "", progress_bar: bool = True,
                clips: list = None, music: str = "", voice_file: str = "", voice_sample: str = "",
                language: str = "es", music_volume: float = 0.0, name: str = "short_01.mp4",
-               beats: list = None, cta_beat: dict = None, sfx_volume: float = 0.32, voice_lufs: float = -14.0, use_stock: bool = True, auto_music: bool = True, sfx: bool = True,
+               beats: list = None, cta_beat: dict = None, sfx_volume: float = 0.15, voice_lufs: float = -14.0, use_stock: bool = True, auto_music: bool = True, sfx: bool = True,
                voice_pitch: float = 0.0, voice_speed: float = 1.0) -> dict:
     """TODO EN UNO: crea el short completo. Funciona CON o SIN videos.
 
@@ -445,7 +445,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                   narrate: bool = True, voice_file: str = "", voice_sample: str = "", music: str = "",
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
                   language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
-                  director_check: bool = True) -> dict:
+                  director_check: bool = True, sfx_volume: float = 0.15) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -575,7 +575,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     out = os.path.join(folder, name)
     res = engine.render({"clips": tl, "transition": preset["transition"], "transition_dur": tdur,
                          "voice": voice if has_voice else None, "script": script, "words": words,
-                         "music": music or None, "music_volume": music_volume, "texts": texts,
+                         "music": music or None, "music_volume": music_volume, "sfx_volume": sfx_volume, "texts": texts,
                          "caption_style": cap, "out": out})
     _mark(out)
     d = res["duration"]
@@ -606,7 +606,7 @@ def buscar_stock(query: str, folder: str = "", n: int = 3) -> dict:
 @mcp.tool()
 def audio_check(video: str) -> dict:
     """Analiza el AUDIO de un video (LUFS, pico, silencios, recortes) y dice si cumple el objetivo para redes (-14 LUFS).
-    Si falla: sube la voz con voice_lufs/baja music_volume (0.08-0.15) o sfx_volume (0.15-0.4) en make_short."""
+    Si falla: sube la voz con voice_lufs/baja music_volume (0.08-0.15) o sfx_volume (0.08-0.25; por defecto 0.15, suave) en make_short."""
     return qa.audio_check(video)
 
 

@@ -363,9 +363,14 @@ ANIM_EXAMPLES = {
 def _pack(out, folder, title, script, cta=""):
     """Portada propia + borrador de descripcion/hashtags junto al video (nunca rompe el render)."""
     try:
-        return publicar.build(out, folder, title=title, narration=script, cta=cta)
+        r = publicar.build(out, folder, title=title, narration=script, cta=cta)
     except Exception as e:
         return {"error": f"no se pudo crear la portada/descripcion: {e}"}
+    if isinstance(r, dict):  # REGLA: el usuario recibe los archivos en el chat, no un camino que quiza no pueda abrir
+        r["ENTREGAR"] = {"archivos": [out, r.get("portada"), r.get("archivo")],
+                         "regla": "Envia SIEMPRE el video, la portada y el _publicar.md al usuario en el chat "
+                                  "(SendUserFile o el medio de entrega del cliente). Nunca respondas solo con una ruta."}
+    return r
 
 
 @mcp.tool()

@@ -210,3 +210,7 @@ El subagente `short-guionista` escribe guion, titulo y plan de escenas (una fras
 
 ## Publicar (portada, descripcion, hashtags)
 Cada video trae `*_portada.png` (9:16), `*_portada_grid.png` (3:4) y `*_publicar.md` con descripcion y hashtags. El subagente `agents/short-publicador.md` los mejora y `publicar_video` los regraba. Pon tus hashtags en la linea `Hashtags:` de `marca.md`. En Meta Business Suite sube como **Reel**, no como Publicacion (9:16 en feed da *Wrong aspect ratio*).
+
+
+## Entrega
+Cada herramienta que genera un video devuelve `publicar.ENTREGAR`: la IA debe enviarte el video, la portada y la descripcion en el chat, no solo una ruta.

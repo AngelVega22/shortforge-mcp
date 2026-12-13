@@ -30,3 +30,7 @@ Tu lo mejoras y lo regrabas con `publicar_video(video, titulo, descripcion, hash
 
 ## Formato de respuesta
 PORTADA / DESCRIPCION / HASHTAGS / TIKTOK / SHORTS / ALT / SUBIDA, listo para copiar.
+
+
+## Entrega (regla)
+Al terminar, ENVIA al usuario el video, la portada y el `_publicar.md` en el chat (no solo la ruta). El resultado de `compose_video`/`make_short` trae `publicar.ENTREGAR` con los archivos.

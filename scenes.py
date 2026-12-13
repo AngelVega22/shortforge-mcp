@@ -302,7 +302,7 @@ def _text(im, txt, cx, cy, size, fill, stroke=14, ang=0, maxw=940):
 
 
 def kinetic_fn(beat, theme, idx, dur=3.0):
-    if beat.get("layout") in ("photo", "phone", "logo"):
+    if beat.get("layout") in ("photo", "phone", "logo", "art"):
         return media_fn(beat, theme, idx, dur)
     bg = A.bg_frame_fn(theme, idx, overlay=False)
     main = beat.get("emoji") or "2728"
@@ -437,6 +437,24 @@ def media_fn(beat, theme, idx, dur):
         return fn
 
     bgf = A.bg_frame_fn(theme, idx, overlay=False)
+    if beat.get("art") or lay == "art":  # arte ilustrado como fondo (ver arte.py)
+        import arte
+        _af = arte.bg_fn(beat.get("art", "paisaje"))
+        bgf = lambda t, _f=_af: _f(t)
+    if lay == "art":
+        shade = _grad(int(H * 0.62), H, 0, 150)
+
+        def fn(t):
+            im = bgf(t).convert("RGBA")
+            im.alpha_composite(shade)
+            for k, e in enumerate(beat.get("extras", [])[:2]):
+                sc = max(_back((t - 0.5 - k * 0.15) / 0.4), 0.001)
+                _paste(im, sticker(e, 220 * sc), 160 + k * 760, 300 + 16 * math.sin(t * 2 + k), -12 + 24 * k)
+            rgb = im.convert("RGB")
+            if t < 0.14:
+                rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.4 * (1 - t / 0.14))
+            return rgb
+        return fn
     if beat.get("bg"):
         bgi = _cover(Image.open(beat["bg"]).convert("RGB"), W, H).filter(ImageFilter.GaussianBlur(26))
         bgi = Image.blend(bgi, Image.new("RGB", (W, H), (18, 30, 62)), 0.45)

@@ -20,3 +20,7 @@
 
 ## Calidad
 - `tests/unit.py` y GitHub Actions (`.github/workflows/test.yml`).
+
+## Sin publicar
+- Limpieza de voz con RNNoise (`clean_voice`, `polish_voice`): menos ruido de fondo y eco en la voz clonada.
+- `arte.py`: fondos ilustrados (`noche`, `papeles`, `paisaje`) usables con `layout: "art"` o `art` en escenas phone/logo.

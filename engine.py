@@ -262,20 +262,54 @@ def build_ass(words, texts, style, warnings=None):
     return "\n".join(lines) + "\n"
 
 
-VOICE_CLEAN = ("highpass=f=75,adeclick,afftdn=nr=12:nf=-42:tn=1,"
-               "deesser=i=0.35:m=0.5:f=0.5,equalizer=f=250:t=q:w=1:g=-1.5")
+RNN_URL = "https://raw.githubusercontent.com/GregorR/rnnoise-models/master/somnolent-hogwash-2018-09-01/sh.rnnn"
+
+
+def rnnoise_model():
+    """Modelo RNNoise (reduccion de ruido para voz, ~300 KB). Se baja una vez a ~/.shortforge/models. None si no hay red."""
+    p = os.path.join(os.path.expanduser("~"), ".shortforge", "models", "rnnoise_sh.rnnn")
+    if os.path.exists(p) and os.path.getsize(p) > 1000:
+        return p
+    try:
+        import urllib.request
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        urllib.request.urlretrieve(RNN_URL, p)
+        return p if os.path.getsize(p) > 1000 else None
+    except Exception:
+        return None
+
+
+def _ffpath(p):
+    """Ruta valida dentro de un filtro de ffmpeg (Windows: barras normales y ':' escapado)."""
+    return p.replace("\\", "/").replace(":", "\\:")
+
+
+def _denoise(mix=0.9, nr=12):
+    m = rnnoise_model()
+    return f"arnndn=m='{_ffpath(m)}':mix={mix}" if m else f"afftdn=nr={nr}:nf=-42"
+
+
+GATE = "agate=threshold=0.012:ratio=3:attack=5:release=140:range=0.1"  # corta el ruido y las colas de eco entre palabras
 
 
 def clean_voice(src, dst, level="normal"):
-    """Limpia una voz: quita ruido de fondo y zumbido, clics y siseo, y recorta silencios de los extremos.
-    level: suave | normal | fuerte (mas ruido eliminado, algo mas 'procesada')."""
-    nr = {"suave": 8, "normal": 12, "fuerte": 20}.get(level, 12)
-    chain = (f"highpass=f=75,lowpass=f=12000,adeclick,afftdn=nr={nr}:nf=-42:tn=1,"
-             "deesser=i=0.35:m=0.5:f=0.5,"
+    """Limpia una grabacion de voz (tu muestra): quita ruido de fondo, zumbido, clics y siseo y recorta silencios de los extremos.
+    level: suave | normal | fuerte."""
+    mix, nr = {"suave": (0.6, 8), "normal": (0.9, 12), "fuerte": (1.0, 20)}.get(level, (0.9, 12))
+    chain = (f"highpass=f=80,lowpass=f=12000,adeclick,{_denoise(mix, nr)},deesser=i=0.3:m=0.5:f=0.5,"
              "silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.15,"
              "areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.2,areverse")
     run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", chain, "-ar", "24000", "-ac", "1", dst])
     return dst
+
+
+def polish_voice(path):
+    """Pulido de la voz GENERADA: quita el siseo/ruido de fondo y las colas tipo eco entre palabras (compuerta) y el siseo de las 's'."""
+    tmp = path + ".pol.wav"
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-af",
+         f"highpass=f=85,{_denoise(0.6, 8)},{GATE},deesser=i=0.3:m=0.5:f=0.5", "-ar", "24000", "-ac", "1", tmp])
+    os.replace(tmp, path)
+    return path
 
 
 def speech_end(path):
@@ -421,7 +455,7 @@ def render(spec):
     bed = min(bed, voice_lufs - 6 if voice else -11)
     sfx_v = float(spec.get("sfx_volume", 0.32))
     if voice:  # limpia graves, comprime y da presencia: voz mas clara y fuerte
-        ch.append(f"[{vi}:a]apad=pad_dur=2.5,highpass=f=70,afftdn=nr=6:nf=-45:tn=1,deesser=i=0.3:m=0.5:f=0.5,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
+        ch.append(f"[{vi}:a]apad=pad_dur=2.5,highpass=f=70,acompressor=threshold=-21dB:ratio=3:attack=5:release=90:makeup=4,"
                   f"equalizer=f=3200:t=q:w=1:g=2,loudnorm=I={voice_lufs}:TP=-2:LRA=7,atrim=0:{vdur + 0.6:.2f},apad[vo]")
         mix.append("[vo]")
     if music:

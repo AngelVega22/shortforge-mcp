@@ -796,9 +796,11 @@ def _chunks(text, limit=180):
 
 @mcp.tool()
 def generate_voice(text: str, out: str = "", reference_voice: str = "", language: str = "es",
-                   engine_name: str = "chatterbox", clean_reference: bool = True, clean_level: str = "normal") -> dict:
+                   engine_name: str = "chatterbox", clean_reference: bool = True, clean_level: str = "normal",
+                   polish: bool = True) -> dict:
     """Genera voz clonando reference_voice (5-30 s de TU voz o con permiso).
     clean_reference=True limpia antes la muestra (ruido de fondo, clics, siseo, silencios): el clon sale mas limpio.
+    polish=True pule la voz generada (quita ruido de fondo y colas tipo eco entre palabras).
     chatterbox: MIT, uso comercial OK. xtts: licencia no comercial. Sin muestra usa espeak-ng si existe."""
     out = out or os.path.join(os.getcwd(), "voz.wav")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -857,6 +859,11 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
             return {"error": "No hay muestra de voz. Pon voice/muestra.wav o pasa voice_sample."}
     except ImportError as e:
         return {"error": f"Falta una dependencia para '{engine_name}': {e}"}
+    if polish:
+        try:
+            engine.polish_voice(out)
+        except Exception:
+            pass
     return {"out": out, "duration": engine.probe(out)["duration"]}
 
 

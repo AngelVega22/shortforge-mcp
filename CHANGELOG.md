@@ -31,3 +31,4 @@
 - README: tutorial paso a paso con imagenes, uso con otras IAs/clientes MCP y sin MCP; `cli.py check` y `cli.py compose`.
 - Ventana (launcher): pestanas Crear / Conectar IA / Ayuda, miniatura del resultado, boton de descripcion, opcion 'Otra IA'.
 - Regla viral del director: problema primero, la marca solo en las ultimas 2 escenas (director.py la aplica).
+- Artes del problema con paleta propia: chat, fuga, reloj, recepcion, espera (para que cada escena se vea distinta).

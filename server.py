@@ -451,7 +451,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
       {"scene": {"layout": "phone", "image": "captura.png", "extras": ["2728"]}, "dur": 3}   escena viral (phone/stat/bigword/photo/logo)
       cualquier segmento acepta "muestra": "importar" (lo que enseña de verdad). REGLA DEL DIRECTOR: si la frase habla de algo que
       la pantalla no muestra (ej. dice "migracion" y se ve una captura cualquiera) se rechaza antes de generar la voz
-      (director_check=False para saltarla). Artes de UI: importar | vista_previa | deshacer; ambiente: noche | papeles | paisaje.
+      (director_check=False para saltarla). Artes de UI: importar | vista_previa | deshacer; ambiente: noche | papeles | paisaje; problema: chat | fuga | reloj | recepcion | espera (usa uno distinto en cada escena).
     script: si lo das, se locuta (voz clonada) con subtitulos sobre todo el video; si no, solo musica/animaciones."""
     folder = _folder(folder)
     preset = PRESETS.get(style, PRESETS["viral"])

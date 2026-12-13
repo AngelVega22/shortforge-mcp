@@ -12,7 +12,7 @@ import animations as A
 W, H = 1080, 1920
 NAVY, NAVY2, CORAL, CREAM = (47, 74, 124), (14, 22, 46), (224, 96, 68), (246, 240, 228)
 SAGE, SKY, SUN, WOOD = (140, 170, 150), (120, 150, 200), (245, 196, 90), (96, 62, 56)
-ARTS = ("noche", "papeles", "paisaje", "importar", "vista_previa", "deshacer")
+ARTS = ("noche", "papeles", "paisaje", "importar", "vista_previa", "deshacer", "chat", "fuga", "reloj", "recepcion", "espera")
 
 
 def _gradient(top, bottom, h=H, w=W):
@@ -403,8 +403,175 @@ def _deshacer():
     return fn
 
 
+# ------------------------------------------------------------------ ARTES DEL PROBLEMA (cada uno con su propia paleta)
+SKINS = ((241, 194, 160), (205, 150, 112), (158, 108, 78), (224, 172, 135))
+CLOTH = ((224, 96, 68), (47, 74, 124), (90, 150, 130), (245, 196, 90), (150, 110, 190), (60, 60, 80))
+
+
+def _persona(h, cloth, skin, hair=(50, 38, 34), pose="stand", s=2):
+    """Figura plana de cuerpo entero (alto h px). pose: stand | sit"""
+    w = int(h * 0.55)
+    im = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx = w * s // 2
+    hr = int(h * 0.09 * s)
+    top = int(h * 0.02 * s)
+    d.rounded_rectangle([cx - int(h * .17 * s), int(h * .22 * s), cx + int(h * .17 * s), int(h * .60 * s)], int(h * .08 * s), fill=cloth + (255,))
+    leg = (45, 52, 75, 255)
+    if pose == "sit":
+        d.rounded_rectangle([cx - int(h * .17 * s), int(h * .55 * s), cx + int(h * .30 * s), int(h * .66 * s)], int(h * .04 * s), fill=leg)
+        d.rounded_rectangle([cx + int(h * .22 * s), int(h * .55 * s), cx + int(h * .30 * s), int(h * .98 * s)], int(h * .03 * s), fill=leg)
+    else:
+        d.rounded_rectangle([cx - int(h * .15 * s), int(h * .56 * s), cx - int(h * .02 * s), int(h * .98 * s)], int(h * .03 * s), fill=leg)
+        d.rounded_rectangle([cx + int(h * .02 * s), int(h * .56 * s), cx + int(h * .15 * s), int(h * .98 * s)], int(h * .03 * s), fill=leg)
+    d.rounded_rectangle([cx - int(h * .26 * s), int(h * .24 * s), cx - int(h * .17 * s), int(h * .52 * s)], int(h * .04 * s), fill=cloth + (255,))
+    d.rounded_rectangle([cx + int(h * .17 * s), int(h * .24 * s), cx + int(h * .26 * s), int(h * .52 * s)], int(h * .04 * s), fill=cloth + (255,))
+    d.rectangle([cx - int(h * .03 * s), int(h * .17 * s), cx + int(h * .03 * s), int(h * .24 * s)], fill=skin + (255,))
+    d.ellipse([cx - hr, top + int(h * .06 * s), cx + hr, top + int(h * .06 * s) + 2 * hr], fill=skin + (255,))
+    d.pieslice([cx - hr - 3, top + int(h * .06 * s) - 6, cx + hr + 3, top + int(h * .06 * s) + 2 * hr], 180, 360, fill=hair + (255,))
+    return im.resize((w, h), Image.LANCZOS)
+
+
+def _chat():
+    """Chat oscuro tipo mensajeria: llegan mensajes, queda un 'visto' sin respuesta."""
+    bg = _gradient((11, 31, 29), (6, 18, 20))
+    msgs = ((0.6, "Hola, ¿atiendes esta semana?", False), (2.0, "¿Tienes horarios hoy?", False), (3.4, "¿Cuánto cuesta la primera sesión?", False), (4.8, "Hola…?", False))
+
+    def fn(t):
+        im = bg.copy()
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([60, 240, 1020, 330], 30, fill=(20, 52, 48, 255))
+        dr.ellipse([88, 256, 148, 316], fill=(90, 150, 130, 255))
+        dr.text((172, 285), "Paciente nuevo", font=A.font(40), fill=(235, 245, 240), anchor="lm")
+        dr.text((172, 316), "en línea", font=A.font(26), fill=(120, 200, 160), anchor="lm")
+        y = 400
+        for t0, txt, me in msgs:
+            u = _ease((t - t0) / 0.35)
+            if u <= 0:
+                continue
+            f = A.font(40)
+            w = int(dr.textlength(txt, font=f)) + 70
+            h = 96
+            x0 = 80
+            yy = y + (1 - u) * 40
+            dr.rounded_rectangle([x0, yy, x0 + w, yy + h], 34, fill=(31, 70, 64, int(255 * u)))
+            dr.text((x0 + 35, yy + h / 2), txt, font=f, fill=(235, 245, 240), anchor="lm")
+            dr.text((x0 + w - 8, yy + h + 8), "11:42 p. m.", font=A.font(24), fill=(120, 150, 140), anchor="rm")
+            y += 160
+        if t > 5.4:  # nadie responde: puntos "esperando"
+            for k in range(3):
+                on = int(t * 3) % 3 == k
+                r = 12 if on else 8
+                dr.ellipse([100 + k * 36 - r, y + 40 - r, 100 + k * 36 + r, y + 40 + r], fill=(120, 150, 140, 255))
+        dr.rounded_rectangle([60, 1180, 1020, 1270], 45, fill=(20, 52, 48, 255))
+        dr.text((110, 1225), "Escribe un mensaje…", font=A.font(36), fill=(100, 130, 120), anchor="lm")
+        return im.convert("RGB")
+    return fn
+
+
+def _fuga():
+    """Pacientes (siluetas) que se van caminando; los colores delatan la fuga."""
+    bg = _gradient((255, 208, 150), (240, 150, 110))
+    ppl = [(_persona(520, CLOTH[i % 6], SKINS[i % 4]), 120 + i * 170, 0.55 + 0.1 * (i % 3)) for i in range(5)]
+    door = _ss(lambda dr, s: (dr.rounded_rectangle([0, 0, 300 * s, 760 * s], 30 * s, fill=(120, 70, 60, 255)),
+                              dr.rounded_rectangle([30 * s, 30 * s, 270 * s, 730 * s], 20 * s, fill=(255, 238, 200, 255))), (300, 760))
+
+    def fn(t):
+        im = bg.copy()
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([0, 1180, W, H], fill=(190, 100, 80, 255))
+        dr.rectangle([0, 1180, W, 1196], fill=(160, 80, 66, 255))
+        _put(im, door, 900, 800)
+        for i, (p, x0, sp) in enumerate(ppl):
+            x = x0 + (t * 90 * sp) + i * 14
+            bob = 8 * math.sin(t * 7 + i)
+            if x < 900:
+                _put(im, p, x, 940 + bob)
+        txt = f"{min(5, int(t / 1.4) + 0)} se fueron" if False else ""
+        return im.convert("RGB")
+    return fn
+
+
+def _reloj():
+    bg = _gradient((70, 40, 110), (30, 20, 60))
+    face = _ss(lambda dr, s: (dr.ellipse([0, 0, 640 * s, 640 * s], fill=(255, 255, 255, 255), outline=(224, 96, 68, 255), width=22 * s),
+                              [dr.line([(320 * s + 250 * s * math.sin(math.radians(a)), 320 * s - 250 * s * math.cos(math.radians(a))),
+                                        (320 * s + 290 * s * math.sin(math.radians(a)), 320 * s - 290 * s * math.cos(math.radians(a)))], fill=(47, 74, 124, 255), width=10 * s) for a in range(0, 360, 30)]), (640, 640))
+
+    def fn(t):
+        im = bg.copy()
+        _put(im, face, 540, 760)
+        dr = ImageDraw.Draw(im)
+        a_m, a_h = t * 260, t * 22
+        for a, ln, w_, col in ((a_h, 150, 22, (47, 74, 124)), (a_m, 220, 14, (224, 96, 68))):
+            dr.line([(540, 760), (540 + ln * math.sin(math.radians(a)), 760 - ln * math.cos(math.radians(a)))], fill=col + (255,), width=w_)
+        dr.ellipse([524, 744, 556, 776], fill=(47, 74, 124, 255))
+        for k in range(5):  # notificaciones que se acumulan sin respuesta
+            u = ((t * 0.5 + k * 0.2) % 1.0)
+            x = 150 + k * 190
+            y = 1120 - u * 250
+            dr.rounded_rectangle([x - 64, y - 34, x + 64, y + 34], 30, fill=(224, 96, 68, int(255 * min(1, u * 6, (1 - u) * 3))))
+            dr.text((x, y), "1", font=A.font(38), fill=(255, 255, 255), anchor="mm")
+        return im.convert("RGB")
+    return fn
+
+
+def _recepcion():
+    bg = _gradient((255, 226, 130), (250, 190, 90))
+    p = _persona(800, CLOTH[1], SKINS[0], pose="stand")
+    desk = _ss(lambda dr, s: dr.rounded_rectangle([0, 0, 860 * s, 300 * s], 30 * s, fill=(120, 70, 56, 255)), (860, 300))
+
+    def fn(t):
+        im = bg.copy()
+        dr = ImageDraw.Draw(im)
+        _put(im, p, 540, 800 + 6 * math.sin(t * 3))
+        _put(im, desk, 540, 1190)
+        for k in range(6):  # papeles y mensajes que caen
+            u = ((t * 0.35 + k / 6) % 1.0)
+            x = 140 + k * 160 + 30 * math.sin(t * 2 + k)
+            y = 260 + u * 700
+            dr.rounded_rectangle([x - 50, y - 36, x + 50, y + 36], 8, fill=(255, 255, 255, 255), outline=(200, 190, 170, 255), width=3)
+            dr.line([x - 30, y - 8, x + 30, y - 8], fill=(200, 190, 170, 255), width=5)
+            dr.line([x - 30, y + 12, x + 12, y + 12], fill=(200, 190, 170, 255), width=5)
+        ring = int(t * 6) % 2  # telefono que suena
+        dr.rounded_rectangle([760 + ring * 4, 1010, 880 + ring * 4, 1140], 18, fill=(40, 44, 70, 255))
+        dr.ellipse([930 - 40, 1010 - 40, 930 + 40, 1010 + 40], fill=(224, 96, 68, 255))
+        dr.text((930, 1010), "!", font=A.font(56), fill=(255, 255, 255), anchor="mm")
+        return im.convert("RGB")
+    return fn
+
+
+def _espera():
+    bg = _gradient((190, 215, 232), (150, 180, 205))
+    p = _persona(700, CLOTH[2], SKINS[2], pose="sit")
+    bench = _ss(lambda dr, s: (dr.rounded_rectangle([0, 0, 760 * s, 56 * s], 20 * s, fill=(110, 78, 60, 255)),
+                               dr.rectangle([60 * s, 56 * s, 90 * s, 170 * s], fill=(80, 58, 46, 255)),
+                               dr.rectangle([670 * s, 56 * s, 700 * s, 170 * s], fill=(80, 58, 46, 255))), (760, 170))
+
+    def fn(t):
+        im = bg.copy()
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([0, 1250, W, H], fill=(120, 140, 160, 255))
+        _put(im, p, 520, 900)
+        _put(im, bench, 540, 1195)
+        # reloj de pared y burbuja de pensamiento con puntos
+        dr.ellipse([760, 330, 960, 530], fill=(255, 255, 255, 255), outline=(47, 74, 124, 255), width=10)
+        a = t * 120
+        dr.line([(860, 430), (860 + 70 * math.sin(math.radians(a)), 430 - 70 * math.cos(math.radians(a)))], fill=(224, 96, 68, 255), width=9)
+        dr.line([(860, 430), (860 + 45 * math.sin(math.radians(a / 12)), 430 - 45 * math.cos(math.radians(a / 12)))], fill=(47, 74, 124, 255), width=12)
+        dr.ellipse([180, 300, 620, 500], fill=(255, 255, 255, 255))
+        dr.ellipse([420, 505, 450, 535], fill=(255, 255, 255, 255))
+        for k in range(3):
+            on = int(t * 2.5) % 4 > k
+            r = 20 if on else 12
+            dr.ellipse([290 + k * 90 - r, 400 - r, 290 + k * 90 + r, 400 + r], fill=(47, 74, 124, 255))
+        return im.convert("RGB")
+    return fn
+
+
 _BUILD = {"noche": _noche, "papeles": _papeles, "paisaje": _paisaje,
-          "importar": _importar, "vista_previa": _vista_previa, "deshacer": _deshacer}
+          "importar": _importar, "vista_previa": _vista_previa, "deshacer": _deshacer,
+          "chat": _chat, "fuga": _fuga, "reloj": _reloj, "recepcion": _recepcion, "espera": _espera}
 _CACHE = {}
 
 

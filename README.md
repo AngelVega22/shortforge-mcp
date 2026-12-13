@@ -58,7 +58,7 @@ y `nombre_publicar.md` (descripción + hashtags + cómo subirlo). En Instagram s
 
 ![Arte ilustrado](docs/img/arte.png)
 
-`noche`, `papeles`, `paisaje` (ambiente) e `importar`, `vista_previa`, `deshacer` (explican una migración de datos). Se usan
+`noche`, `papeles`, `paisaje` (ambiente), `chat`, `fuga`, `reloj`, `recepcion`, `espera` (el problema) e `importar`, `vista_previa`, `deshacer` (explican una migración de datos). Se usan
 con `{"scene": {"layout": "art", "art": "importar"}}` o como fondo de una escena de teléfono/logo.
 
 ## Ventana con botones (sin escribir comandos)

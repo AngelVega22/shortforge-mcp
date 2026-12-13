@@ -141,6 +141,12 @@ def _face(d, c, r, kind, t, dirx, col=INK):
     blink = (t % 3.2) > 3.08
     eyes = [(cx + ex - 0.34 * r, cy - 0.12 * r), (cx + ex + 0.34 * r, cy - 0.12 * r)]
     k = kind
+    if k == "dizzy":  # ojos en espiral, resaca
+        for (x, y) in eyes:
+            pts = [(x + 0.05 * r * u * math.cos(u * 3 + t * 8), y + 0.05 * r * u * math.sin(u * 3 + t * 8)) for u in range(1, 6)]
+            d.line(pts, fill=col, width=SS * 3)
+        d.arc([cx + ex - 0.25 * r, cy + 0.38 * r, cx + ex + 0.25 * r, cy + 0.72 * r], 200, 340, fill=col, width=SS * 4)
+        return
     if k == "tired":  # ojos entrecerrados, boca abierta jadeando
         for (x, y) in eyes:
             d.line([x - 0.16 * r, y, x + 0.16 * r, y + 0.03 * r], fill=col, width=SS * 4)
@@ -241,6 +247,11 @@ def draw_actor(layer, a, t, sc_in=1.0):
         d.pieslice([hc[0] - r, hc[1] - r * 1.05, hc[0] + r, hc[1] + r * 0.95], 180, 360, fill=tuple(a.get("hat_color", (230, 60, 60))), outline=col, width=lw // 2)
         d.rectangle([hc[0] + (0 if flip > 0 else -1.7 * r), hc[1] - 0.1 * r, hc[0] + (1.7 * r if flip > 0 else 0), hc[1] + 0.12 * r],
                     fill=tuple(a.get("hat_color", (230, 60, 60))), outline=col, width=lw // 2)
+    elif hat == "tophat":  # alcalde: sombrero de copa
+        hc2 = tuple(a.get("hat_color", (40, 40, 52)))
+        d.rectangle([hc[0] - 1.25 * r, hc[1] - 0.95 * r, hc[0] + 1.25 * r, hc[1] - 0.75 * r], fill=hc2, outline=col, width=lw // 2)
+        d.rectangle([hc[0] - 0.8 * r, hc[1] - 2.2 * r, hc[0] + 0.8 * r, hc[1] - 0.8 * r], fill=hc2, outline=col, width=lw // 2)
+        d.rectangle([hc[0] - 0.8 * r, hc[1] - 1.2 * r, hc[0] + 0.8 * r, hc[1] - 1.0 * r], fill=(230, 60, 60))
     elif hat == "hair":
         for k in range(5):
             ang = math.radians(-70 + k * 35)
@@ -508,6 +519,31 @@ def draw_prop(layer, p, t):
         wpx = int(p.get("w", 760) * z * SS)
         im2 = im.resize((max(wpx, 4), max(int(wpx * im.height / im.width), 4)), Image.LANCZOS)
         layer.alpha_composite(im2, (int(x - im2.width / 2), int(y - im2.height / 2)))
+    elif k == "disco":  # bola de disco con destellos y haces de luz
+        z2 = z * SS
+        d.line([x, y - 400 * z2, x, y - 150 * z2], fill=INK, width=SS * 4)
+        for i in range(5):
+            an = math.radians(-40 + i * 20 + 12 * math.sin(lt * 3 + i))
+            d.polygon([(x, y), (x + 900 * z2 * math.sin(an) - 80 * z2, y + 900 * z2 * math.cos(an)),
+                       (x + 900 * z2 * math.sin(an) + 80 * z2, y + 900 * z2 * math.cos(an))], fill=[(255, 90, 200, 60), (90, 220, 255, 60), (255, 230, 90, 60)][i % 3])
+        r0 = 150 * z2
+        d.ellipse([x - r0, y - r0, x + r0, y + r0], fill=(200, 205, 225), outline=INK, width=SS * 6)
+        for gy in range(-3, 4):
+            for gx in range(-3, 4):
+                if gx * gx + gy * gy < 11 and (gx + gy + int(lt * 6)) % 3 == 0:
+                    d.rectangle([x + gx * 38 * z2 - 14 * z2, y + gy * 38 * z2 - 14 * z2, x + gx * 38 * z2 + 14 * z2, y + gy * 38 * z2 + 14 * z2], fill=(255, 255, 255))
+    elif k == "laptop":
+        z2 = z * SS
+        _rr(d, [x - 230 * z2, y - 150 * z2, x + 230 * z2, y + 70 * z2], 20 * z2, (36, 40, 56))
+        d.rectangle([x - 205 * z2, y - 128 * z2, x + 205 * z2, y + 48 * z2], fill=(88, 120, 255))
+        prog = _clamp(lt / float(p.get("build", 2.0)))
+        for i in range(3):
+            if prog > i / 3:
+                x0 = x - 190 * z2 + i * 130 * z2
+                d.rounded_rectangle([x0, y - 60 * z2, x0 + 110 * z2, y + 36 * z2], 10 * z2, fill=[(255, 214, 70), (120, 220, 170), (255, 130, 160)][i])
+        if prog > 0.1:
+            d.rectangle([x - 190 * z2, y - 116 * z2, x - 190 * z2 + 360 * z2 * min(prog * 1.5, 1), y - 90 * z2], fill=(255, 255, 255))
+        d.polygon([(x - 280 * z2, y + 70 * z2), (x + 280 * z2, y + 70 * z2), (x + 250 * z2, y + 104 * z2), (x - 250 * z2, y + 104 * z2)], fill=(190, 196, 214), outline=INK)
     elif k == "money":
         for i in range(5):
             u = (lt * 0.8 + i * 0.2) % 1

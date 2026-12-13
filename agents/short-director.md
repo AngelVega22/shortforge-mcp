@@ -48,3 +48,7 @@ pasa el video a `short-publicador` (portada, descripcion, hashtags).
 
 ## Formato de respuesta
 BRIEF / STORYBOARD / VEREDICTO (APROBADO o RECHAZADO + cambios exactos, uno por linea).
+
+
+## Trends y memes
+Si el video usa un trend, exige primero el VEREDICTO de `short-tendencias` (formula respetada, trend vigente). Sin su aprobacion no pasa a generacion. Para trends, la 'regla viral' de problema-primero cambia por la formula del trend (setup, desprecio, practica, escalada, remate); la marca sigue solo en las ultimas 2 escenas.

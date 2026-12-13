@@ -379,7 +379,7 @@ def kinetic_fn(beat, theme, idx, dur=3.0):
         rgb = rgb.resize((zw, zh), Image.BILINEAR)
         x0, y0 = int((zw - W) / 2 + dx), int((zh - H) / 2 + dy)
         rgb = rgb.crop((x0, y0, x0 + W, y0 + H))
-        if t < 0.14:
+        if idx > 0 and t < 0.14:
             rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.42 * (1 - t / 0.14))
         return rgb
 
@@ -431,7 +431,7 @@ def media_fn(beat, theme, idx, dur):
                 sc = max(_back((t - 0.45) / 0.45), 0.001)
                 _paste(im, sticker(emo, 300 * sc), 860, 470 + 14 * math.sin(t * 2.4), 12 + 4 * math.sin(t * 1.7))
             rgb = im.convert("RGB")
-            if t < 0.16:
+            if idx > 0 and t < 0.16:
                 rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.5 * (1 - t / 0.16))
             return rgb
         return fn
@@ -451,7 +451,7 @@ def media_fn(beat, theme, idx, dur):
                 sc = max(_back((t - 0.5 - k * 0.15) / 0.4), 0.001)
                 _paste(im, sticker(e, 220 * sc), 160 + k * 760, 300 + 16 * math.sin(t * 2 + k), -12 + 24 * k)
             rgb = im.convert("RGB")
-            if t < 0.14:
+            if idx > 0 and t < 0.14:
                 rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.4 * (1 - t / 0.14))
             return rgb
         return fn
@@ -494,7 +494,7 @@ def media_fn(beat, theme, idx, dur):
                 sc = max(_back((t - 0.55 - k * 0.15) / 0.4), 0.001)
                 _paste(im, sticker(e, 190 * sc), 120 + k * 840, 400 + k * 640 + 18 * math.sin(t * 2 + k), -14 + 28 * k)
             rgb = im.convert("RGB")
-            if t < 0.12:
+            if idx > 0 and t < 0.12:
                 rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.35 * (1 - t / 0.12))
             return rgb
         return fn

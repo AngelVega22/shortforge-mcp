@@ -39,3 +39,7 @@ short-guionista lo lee antes de escribir y SOLO usa hechos que aparezcan aqui.
 
 ## Llamada a la accion preferida
 "Prueba catorce dias gratis, sin tarjeta, en kuramente punto com."
+
+## Redes
+- Hashtags: #kuramente #psicologia #saludmental #psicologosperu #terapiaonline #agendadigital #consultoriopsicologico #peru
+- Cuenta: Kuramente (Instagram y Facebook). Enlace en bio: kuramente.com

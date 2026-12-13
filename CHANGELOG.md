@@ -24,3 +24,5 @@
 ## Sin publicar
 - Limpieza de voz con RNNoise (`clean_voice`, `polish_voice`): menos ruido de fondo y eco en la voz clonada.
 - `arte.py`: fondos ilustrados (`noche`, `papeles`, `paisaje`) usables con `layout: "art"` o `art` en escenas phone/logo.
+- `publicar.py` + herramienta `publicar_video`: portada propia (9:16 y 3:4), descripcion, hashtags e instrucciones de subida; se genera sola tras cada video (`publicar` en la respuesta, archivo `*_publicar.md`). Subagente `short-publicador`.
+- Sin destello blanco en el primer fotograma (salia como miniatura lavada).

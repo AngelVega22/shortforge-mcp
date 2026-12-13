@@ -12,6 +12,7 @@ from mcp.server.fastmcp import FastMCP
 
 import animations
 import engine
+import publicar
 import qa
 import scenes
 import stock
@@ -315,7 +316,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
     if skipped_music:
         res["audios_descartados_como_musica"] = skipped_music  # tenian voz hablada
     return {**res, "previews": prev, "qa_escenas": sheet, "style": style, "mode": mode, "escenas": len(tl),
-            "words_exactos": exact, "qa": report}
+            "words_exactos": exact, "qa": report, "publicar": _pack(out, folder, title, script, cta)}
 
 
 @mcp.tool()
@@ -356,6 +357,30 @@ ANIM_EXAMPLES = {
                                 {"caption": "Corre sin pensar", "action": "run"}, {"caption": "Salta el obstaculo", "action": "jump"},
                                 {"caption": "Y lo celebra", "action": "dance"}]},
 }
+
+
+def _pack(out, folder, title, script, cta=""):
+    """Portada propia + borrador de descripcion/hashtags junto al video (nunca rompe el render)."""
+    try:
+        return publicar.build(out, folder, title=title, narration=script, cta=cta)
+    except Exception as e:
+        return {"error": f"no se pudo crear la portada/descripcion: {e}"}
+
+
+@mcp.tool()
+def publicar_video(video: str, titulo: str = "", descripcion: str = "", hashtags: list = None,
+                   folder: str = "", segundo_portada: float = -1) -> dict:
+    """Prepara un video para subirlo a Instagram/TikTok/Facebook: PORTADA propia (PNG 9:16 y 3:4 para la cuadricula),
+    descripcion con ganchos y HASHTAGS, y las instrucciones para subirlo como Reel. Se llama sola tras cada video;
+    usala de nuevo con la descripcion/hashtags que escriba el subagente short-publicador, o con segundo_portada para
+    elegir el fotograma. Escribe <video>_publicar.md junto al video."""
+    folder = folder or os.path.dirname(os.path.abspath(video))
+    if not os.path.isabs(video):
+        video = os.path.join(folder, video)
+    if not os.path.isfile(video):
+        return {"error": f"No existe {video}"}
+    return publicar.build(video, folder, title=titulo, caption=descripcion, hashtags=hashtags or None,
+                          cover_t=None if segundo_portada < 0 else segundo_portada)
 
 
 def _previews(out, folder, d, prefix="short_preview"):
@@ -543,6 +568,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     extra = {"musica_usada": os.path.basename(music) if music else None}
     if skipped_music:
         extra["audios_descartados_como_musica"] = skipped_music  # tenian voz hablada
+    extra["publicar"] = _pack(out, folder, title or cta, script, cta)
     return {**res, "previews": _previews(out, folder, d), "segmentos": n, "qa": report, **extra}
 
 

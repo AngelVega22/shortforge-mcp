@@ -132,3 +132,6 @@ El subagente `short-guionista` escribe guion, titulo y plan de escenas (una fras
 - `voice_pitch` (semitonos) y `voice_speed` cambian tono y velocidad sin perder tu timbre.
 - La musica de fondo nunca se toma de un audio que tenga voz hablada.
 - Pruebas: `python tests/smoke.py` y `python tests/unit.py`.
+
+## Publicar (portada, descripcion, hashtags)
+Cada video trae `*_portada.png` (9:16), `*_portada_grid.png` (3:4) y `*_publicar.md` con descripcion y hashtags. El subagente `agents/short-publicador.md` los mejora y `publicar_video` los regraba. Pon tus hashtags en la linea `Hashtags:` de `marca.md`. En Meta Business Suite sube como **Reel**, no como Publicacion (9:16 en feed da *Wrong aspect ratio*).

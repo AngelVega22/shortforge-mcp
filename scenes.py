@@ -565,6 +565,13 @@ def sfx_wave(name):
         n = int(SR * 0.38)
         env = np.sin(np.linspace(0, math.pi, n)) ** 1.6
         w = _lp(rs.uniform(-1, 1, n), np.linspace(0.015, 0.45, n)) * env * 2.6
+    elif name == "hus":  # swish corto y aereo: el clasico 'hus'
+        n = int(SR * 0.2)
+        env = np.sin(np.linspace(0, math.pi, n)) ** 1.1
+        w = _lp(rs.uniform(-1, 1, n), np.linspace(0.12, 0.6, n)) * env * 2.2
+    elif name == "boing":
+        t = np.arange(int(SR * 0.35)) / SR
+        w = np.sin(2 * math.pi * (260 + 220 * np.sin(t * 38)) * t) * np.exp(-t * 7) * 0.9
     elif name == "pop":
         t = np.arange(int(SR * 0.16)) / SR
         w = np.sin(2 * math.pi * (180 + 900 * np.exp(-t * 40)) * t) * np.exp(-t * 22) * 0.9

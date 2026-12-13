@@ -92,6 +92,8 @@ def act_pose(name, t, ph=0.0):
         w = s(t * 13)
         return _pose(lean=16, lL=(52 * w, 44 + 36 * max(-w, 0)), lR=(-52 * w, 44 + 36 * max(w, 0)),
                      aL=(-62 * w, 78), aR=(62 * w, 78), dy=-16 * abs(s(t * 13)))
+    if name == "fly":  # volando, brazos al frente, ondulando
+        return _pose(lean=62, tilt=-10, aL=(150, 5), aR=(160, 5), lL=(-14, 30), lR=(-28, 50), dy=-20 + 12 * s(t * 5), dx=0)
     if name == "wave":
         return _pose(aR=(160 + 8 * s(t * 3), 18 + 40 * s(t * 11)), aL=(8, 6), dy=2 * s(t * 3))
     if name == "shock":
@@ -267,9 +269,11 @@ def _bubble(d, cx, cy, text, size, tail=(0, 1), col=(255, 255, 255)):
 def draw_prop(layer, p, t):
     d = ImageDraw.Draw(layer)
     k = p["kind"]
-    x, y = p.get("x", 0.5) * W * SS, p.get("y", 700) * SS
-    z = p.get("size", 1.0)
     lt = t - p.get("t0", 0)
+    u_mv = _ease(lt / max(p.get("move", 1.5), 0.2))
+    x = (p.get("x", 0.5) + (p.get("x_to", p.get("x", 0.5)) - p.get("x", 0.5)) * u_mv) * W * SS
+    y = (p.get("y", 700) + (p.get("y_to", p.get("y", 700)) - p.get("y", 700)) * u_mv) * SS
+    z = p.get("size", 1.0)
     if lt < 0:
         return
     pop = _back(lt / 0.4)
@@ -403,6 +407,85 @@ def draw_prop(layer, p, t):
         w, h = 150 * z * SS, 250 * z * SS
         _rr(d, [x - w / 2, y - h / 2, x + w / 2, y + h / 2], 26 * SS, (40, 44, 60), w=SS * 4)
         d.rounded_rectangle([x - w / 2 + 10 * SS, y - h / 2 + 18 * SS, x + w / 2 - 10 * SS, y + h / 2 - 18 * SS], 14 * SS, fill=(120, 220, 130))
+    elif k == "banana":
+        z2 = 1.0 * z * SS
+        cx0, cy0, R = x, y - 40 * z2, 170 * z2  # banana: franja curva que se afina en las puntas
+        outer, inner = [], []
+        N = 36
+        for i in range(N + 1):
+            u = i / N
+            a = math.radians(30 + 120 * u)  # arco inferior (sonrisa)
+            th = (0.2 + 0.8 * math.sin(math.pi * u)) * 62 * z2
+            outer.append((cx0 + (R + th / 2) * math.cos(a), cy0 + (R + th / 2) * math.sin(a)))
+            inner.append((cx0 + (R - th / 2) * math.cos(a), cy0 + (R - th / 2) * math.sin(a)))
+        poly = outer + inner[::-1]
+        d.polygon(poly, fill=(255, 224, 60))
+        d.line(poly + [poly[0]], fill=INK, width=SS * 6, joint="curve")
+        d.ellipse([outer[0][0] - 9 * z2, outer[0][1] - 9 * z2, outer[0][0] + 9 * z2, outer[0][1] + 9 * z2], fill=(110, 70, 30))
+        d.ellipse([outer[-1][0] - 9 * z2, outer[-1][1] - 9 * z2, outer[-1][0] + 9 * z2, outer[-1][1] + 9 * z2], fill=(110, 70, 30))
+        y = y + 0 * z2
+        ex, ey = x, cy0 + R - 22 * z2
+        for ox in (-34, 34):
+            d.ellipse([ex + ox * z2 - 9 * z2, ey - 12 * z2, ex + ox * z2 + 9 * z2, ey + 12 * z2], fill=INK)
+        op = 4 + 12 * abs(math.sin(lt * 14)) if p.get("talk") else 6
+        d.ellipse([ex - 14 * z2, ey + 38 * z2, ex + 14 * z2, ey + 38 * z2 + op * z2], fill=INK)
+    elif k == "toaster":
+        z2 = z * SS
+        fl = 28 * math.sin(lt * 14)
+        for sgn in (-1, 1):
+            d.ellipse([x + sgn * 190 * z2 - 80 * z2, y - 120 * z2 - fl * sgn * z2 * 0 - 40 * z2 + fl * z2, x + sgn * 190 * z2 + 80 * z2, y - 120 * z2 + 40 * z2 + fl * z2],
+                      fill=(255, 255, 255), outline=INK, width=SS * 5)
+        _rr(d, [x - 130 * z2, y - 90 * z2, x + 130 * z2, y + 90 * z2], 36 * z2, (190, 198, 214))
+        d.rounded_rectangle([x - 90 * z2, y - 100 * z2, x + 90 * z2, y - 76 * z2], 10 * z2, fill=INK)
+        for ox in (-45, 45):
+            d.rounded_rectangle([x + ox * z2 - 36 * z2, y - 150 * z2 - 20 * z2 * abs(math.sin(lt * 6)), x + ox * z2 + 36 * z2, y - 84 * z2], 12 * z2, fill=(230, 180, 110), outline=INK, width=SS * 4)
+        for ox in (-45, 45):
+            d.ellipse([x + ox * z2 - 9 * z2, y - 20 * z2, x + ox * z2 + 9 * z2, y + 6 * z2], fill=INK)
+        d.arc([x - 30 * z2, y + 4 * z2, x + 30 * z2, y + 56 * z2], 20, 160, fill=INK, width=SS * 5)
+    elif k == "fish":
+        z2 = z * SS
+        d.polygon([(x + 120 * z2, y), (x + 210 * z2, y - 70 * z2), (x + 210 * z2, y + 70 * z2)], fill=(255, 150, 60), outline=INK)
+        d.ellipse([x - 150 * z2, y - 90 * z2, x + 150 * z2, y + 90 * z2], fill=(255, 150, 60), outline=INK, width=SS * 6)
+        d.ellipse([x - 100 * z2, y - 40 * z2, x - 56 * z2, y + 4 * z2], fill=(255, 255, 255), outline=INK, width=SS * 4)
+        d.ellipse([x - 90 * z2, y - 30 * z2, x - 70 * z2, y - 10 * z2], fill=INK)
+        d.arc([x - 140 * z2, y + 10 * z2, x - 60 * z2, y + 60 * z2], 20, 160, fill=INK, width=SS * 5)
+        sw = 22 * math.sin(lt * 9)
+        for ox, sg in ((-40, 1), (40, -1)):
+            _line(d, [(x + ox * z2, y + 88 * z2), (x + ox * z2 + sw * sg * z2, y + 160 * z2), (x + ox * z2 + sw * sg * z2 + 34 * z2, y + 200 * z2)], int(11 * SS * z))
+    elif k == "ufo":
+        z2 = z * SS
+        by = y + 14 * SS * math.sin(lt * 4)
+        d.polygon([(x - 40 * z2, by + 40 * z2), (x + 40 * z2, by + 40 * z2), (x + 170 * z2, by + 520 * z2), (x - 170 * z2, by + 520 * z2)], fill=(255, 245, 140, 90))
+        d.pieslice([x - 80 * z2, by - 110 * z2, x + 80 * z2, by + 50 * z2], 180, 360, fill=(150, 230, 255), outline=INK, width=SS * 5)
+        d.ellipse([x - 200 * z2, by - 20 * z2, x + 200 * z2, by + 60 * z2], fill=(190, 196, 214), outline=INK, width=SS * 6)
+        for i in range(5):
+            on = int(lt * 6 + i) % 2
+            d.ellipse([x + (i - 2) * 70 * z2 - 11 * z2, by + 8 * z2, x + (i - 2) * 70 * z2 + 11 * z2, by + 30 * z2], fill=(255, 80, 80) if on else (255, 230, 90))
+    elif k == "pizza":
+        z2 = z * SS
+        d.polygon([(x - 130 * z2, y - 110 * z2), (x + 130 * z2, y - 110 * z2), (x, y + 150 * z2)], fill=(255, 200, 80), outline=INK)
+        d.rounded_rectangle([x - 140 * z2, y - 130 * z2, x + 140 * z2, y - 94 * z2], 16 * z2, fill=(225, 150, 60), outline=INK, width=SS * 5)
+        d.line([(x - 130 * z2, y - 110 * z2), (x, y + 150 * z2), (x + 130 * z2, y - 110 * z2)], fill=INK, width=SS * 6)
+        for ox, oy in ((-50, -50), (40, -40), (-6, 30), (6, -90)):
+            d.ellipse([x + ox * z2 - 20 * z2, y + oy * z2 - 20 * z2, x + ox * z2 + 20 * z2, y + oy * z2 + 20 * z2], fill=(220, 60, 60), outline=INK, width=SS * 3)
+    elif k == "cloud":
+        z2 = z * SS
+        for ox, oy, r in ((-90, 20, 70), (0, -20, 95), (95, 20, 72), (30, 40, 70), (-40, 45, 60)):
+            d.ellipse([x + (ox - r) * z2, y + (oy - r) * z2, x + (ox + r) * z2, y + (oy + r) * z2], fill=(255, 255, 255))
+        for ox in (-35, 35):
+            d.ellipse([x + ox * z2 - 8 * z2, y - 2 * z2, x + ox * z2 + 8 * z2, y + 20 * z2], fill=INK)
+        d.arc([x - 30 * z2, y + 10 * z2, x + 30 * z2, y + 56 * z2], 20, 160, fill=INK, width=SS * 4)
+    elif k == "speedlines":  # lineas de velocidad + 'HUS' (el efecto whoosh)
+        rs = np.random.RandomState(int(lt * 24) + 5)
+        for i in range(26):
+            yy = rs.uniform(120, GROUND + 200) * SS
+            x0 = rs.uniform(-0.2, 1.0) * W * SS
+            ln = rs.uniform(0.25, 0.7) * W * SS
+            d.line([x0, yy, x0 + ln, yy], fill=(255, 255, 255, 190), width=int(rs.uniform(4, 11) * SS))
+        if p.get("text"):
+            f = A.font(int(p.get("font", 150) * z * SS))
+            ang_x = x + 10 * SS * math.sin(lt * 50)
+            d.text((ang_x, y), p["text"], font=f, fill=(255, 255, 255), anchor="mm", stroke_width=12 * SS, stroke_fill=INK)
     elif k == "money":
         for i in range(5):
             u = (lt * 0.8 + i * 0.2) % 1

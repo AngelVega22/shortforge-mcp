@@ -452,6 +452,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
       {"clip": "a.mp4", "start": 0, "end": 4}            tu video (recortado)
       {"anim": "money-split", "spec": {...}}              animacion ilustrada (spec.dur = segundos, ej. 8)
       {"gen": "FRASE OPCIONAL", "dur": 3}                 fondo animado del estilo con texto grande
+      cualquier segmento acepta "sfx": [[0.1,"hus"],[0.6,"boing"]] (efectos de sonido en ese segundo del segmento; hus|whoosh|pop|ding|boom|boing)
       cualquier segmento acepta "say": "frase que se dice ahi" -> la duracion se ajusta sola a la voz real (sincronia exacta)
       {"scene": {"layout": "phone", "image": "captura.png", "extras": ["2728"]}, "dur": 3}   escena viral (phone/stat/bigword/photo/logo)
       cualquier segmento acepta "muestra": "importar" (lo que enseña de verdad). REGLA DEL DIRECTOR: si la frase habla de algo que
@@ -533,6 +534,10 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                               "position": "center", "anim": "pop"})
         durs.append(d)
     visible = sum(durs)
+    sfx_ev = []  # efectos por segmento: {"sfx": [[segundos_desde_el_inicio, "hus"], ...]} (hus, whoosh, pop, ding, boom, boing)
+    for i, sg in enumerate(segments):
+        for off, nm in sg.get("sfx", []):
+            sfx_ev.append((round(sum(durs[:i]) + float(off), 2), nm))
     # voz opcional
     voice, words, has_voice = None, None, False
     if script and (narrate or voice_file):
@@ -575,7 +580,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     out = os.path.join(folder, name)
     res = engine.render({"clips": tl, "transition": preset["transition"], "transition_dur": tdur,
                          "voice": voice if has_voice else None, "script": script, "words": words,
-                         "music": music or None, "music_volume": music_volume, "sfx_volume": sfx_volume, "texts": texts,
+                         "music": music or None, "music_volume": music_volume, "sfx_volume": sfx_volume, "sfx_events": sfx_ev, "texts": texts,
                          "caption_style": cap, "out": out})
     _mark(out)
     d = res["duration"]

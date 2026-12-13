@@ -8,3 +8,5 @@ _muestra_limpia.wav
 out_bun/*.wav
 out_bun/_*.wav
 out_bun/_*.mp4
+out_hus/*.wav
+out_hus/_*

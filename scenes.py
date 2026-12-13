@@ -302,7 +302,7 @@ def _text(im, txt, cx, cy, size, fill, stroke=14, ang=0, maxw=940):
 
 
 def kinetic_fn(beat, theme, idx, dur=3.0):
-    if beat.get("layout") in ("photo", "phone", "logo", "art"):
+    if beat.get("layout") in ("photo", "phone", "logo", "art", "stick"):
         return media_fn(beat, theme, idx, dur)
     bg = A.bg_frame_fn(theme, idx, overlay=False)
     main = beat.get("emoji") or "2728"
@@ -344,7 +344,7 @@ def kinetic_fn(beat, theme, idx, dur=3.0):
             for k, e in enumerate(extras):  # mini stickers orbitando
                 ph = t * 0.9 + k * 2 * math.pi / max(len(extras), 1)
                 sc = max(_back((t - 0.25 - k * 0.12) / 0.4), 0.001)
-                _paste(im, sticker(e, 170 * sc), 540 + 400 * math.cos(ph), cy0 + 70 * math.sin(ph) * 1.0 + 330 * math.sin(ph) * 0.55, 10 * math.sin(t * 2 + k))
+                _paste(im, sticker(e, 250 * sc), 540 + 400 * math.cos(ph), cy0 + 70 * math.sin(ph) * 1.0 + 330 * math.sin(ph) * 0.55, 10 * math.sin(t * 2 + k))
             _paste(im, sticker(main, sz), 540, cy0 + bob, ang)
         elif layout == "stat":
             frac = A.ease_out((t - 0.25) / 1.1)
@@ -360,15 +360,15 @@ def kinetic_fn(beat, theme, idx, dur=3.0):
             _paste(im, sticker(main, 330 * pop), 830, 560 + bob, (1 - A.ease_out(t / 0.42)) * 40 + 12)
             for k, e in enumerate(extras[:2]):
                 sc = max(_back((t - 0.35 - k * 0.15) / 0.4), 0.001)
-                _paste(im, sticker(e, 150 * sc), 190 + k * 700, 1230 + 24 * math.sin(t * 2 + k * 2), -12 + 24 * k)
+                _paste(im, sticker(e, 220 * sc), 190 + k * 700, 1230 + 24 * math.sin(t * 2 + k * 2), -12 + 24 * k)
         else:  # bigword: palabra gigante
             w = beat.get("word") or beat["text"].split()[0].upper()
             ws = max(_back((t - 0.05) / 0.4), 0.05)
             _text(im, w, 540, 880 + bob * 0.5, int(240 * ws), acc, 18, ang=-4 * ws, maxw=960)
-            _paste(im, sticker(main, 380 * pop), 300, 560 + bob, (1 - A.ease_out(t / 0.42)) * -40 - 10)
+            _paste(im, sticker(main, 460 * pop), 300, 560 + bob, (1 - A.ease_out(t / 0.42)) * -40 - 10)
             for k, e in enumerate(extras[:2]):
                 sc = max(_back((t - 0.3 - k * 0.15) / 0.4), 0.001)
-                _paste(im, sticker(e, 170 * sc), 860 - k * 560, 1180 + 20 * math.sin(t * 2 + k), 14 - 28 * k)
+                _paste(im, sticker(e, 250 * sc), 860 - k * 560, 1180 + 20 * math.sin(t * 2 + k), 14 - 28 * k)
 
         # --- camara: zoom lento + temblor al impacto
         rgb = im.convert("RGB")
@@ -406,6 +406,9 @@ def _grad(h0, h1, a0, a1):
 
 def media_fn(beat, theme, idx, dur):
     lay = beat["layout"]
+    if lay == "stick":  # personitas de palitos 2D (ver stickman.py)
+        import stickman
+        return stickman.scene_fn(beat, idx, dur)
     acc = ACC.get(theme, (255, 138, 101))
     emo = beat.get("emoji")
     stick = beat.get("sticker", True)
@@ -449,7 +452,7 @@ def media_fn(beat, theme, idx, dur):
             im.alpha_composite(shade)
             for k, e in enumerate(beat.get("extras", [])[:2]):
                 sc = max(_back((t - 0.5 - k * 0.15) / 0.4), 0.001)
-                _paste(im, sticker(e, 220 * sc), 160 + k * 760, 300 + 16 * math.sin(t * 2 + k), -12 + 24 * k)
+                _paste(im, sticker(e, 300 * sc), 160 + k * 760, 300 + 16 * math.sin(t * 2 + k), -12 + 24 * k)
             rgb = im.convert("RGB")
             if idx > 0 and t < 0.14:
                 rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.4 * (1 - t / 0.14))

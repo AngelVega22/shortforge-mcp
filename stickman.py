@@ -1,0 +1,468 @@
+"""Escenas 2D de personitas de palitos (stickman), el estilo clasico de explicadores virales.
+
+Cada escena es un escenario de color plano con personajes articulados (cinematica directa: cuerpo, brazos y piernas con
+angulos), caras expresivas y objetos animados (ventana de navegador, cronometro, burbujas de chat, grafica...).
+Todo se dibuja por codigo (Pillow) a doble resolucion para que las lineas salgan lisas, con rebote al aparecer
+(squash & stretch), camara con golpe y temblor.
+
+Uso en compose_video:
+  {"scene": {"layout": "stick", "bg": "cream",
+             "actors": [{"x": 0.3, "act": "think", "face": "think"}],
+             "props":  [{"kind": "window", "x": 0.68, "y": 760, "content": "text", "t0": 0.4}]}, "say": "..."}
+"""
+import math
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+import animations as A
+
+W, H, SS = 1080, 1920, 2
+INK = (26, 26, 34)
+BG = {"cream": ((252, 245, 228), (240, 228, 200)), "yellow": ((255, 216, 72), (255, 190, 44)),
+      "blue": ((96, 172, 255), (58, 122, 232)), "navy": ((34, 40, 84), (20, 24, 56)),
+      "pink": ((255, 150, 178), (240, 104, 146)), "mint": ((126, 226, 184), (74, 192, 152)),
+      "red": ((255, 108, 98), (226, 70, 72))}
+GROUND = 1240  # linea del suelo (los subtitulos viven debajo, ~y 1480)
+SKIN = (255, 255, 255)
+_BGC = {}
+
+
+# ----------------------------------------------------------------- utilidades
+def _clamp(x, a=0.0, b=1.0):
+    return max(a, min(b, x))
+
+
+def _ease(u):
+    u = _clamp(u)
+    return 1 - (1 - u) ** 3
+
+
+def _back(u):
+    """Entrada con rebote (sobrepasa 1 y vuelve)."""
+    u = _clamp(u)
+    c = 2.2
+    return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2 if u < 1 else 1.0
+
+
+def _bg(name):
+    if name not in _BGC:
+        top, bot = BG.get(name, BG["cream"])
+        g = np.linspace(0, 1, H)[:, None, None]
+        arr = (np.array(top)[None, None, :] * (1 - g) + np.array(bot)[None, None, :] * g)
+        arr = np.repeat(arr, W, axis=1).astype("uint8")
+        im = Image.fromarray(arr).convert("RGBA")
+        d = ImageDraw.Draw(im, "RGBA")
+        dark = name in ("navy",)
+        shade = (255, 255, 255, 26) if dark else (0, 0, 0, 30)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        od.rectangle([0, GROUND, W, H], fill=shade)  # suelo (se mezcla, no tapa)
+        od.rectangle([0, GROUND, W, GROUND + 7], fill=(255, 255, 255, 70) if dark else (0, 0, 0, 55))
+        im.alpha_composite(ov)
+        im.alpha_composite(A._halftone(0))
+        _BGC[name] = im
+    return _BGC[name].copy()
+
+
+# ----------------------------------------------------------------- figura articulada
+TORSO, HEAD_R, UA, FA, TH, SH = 118, 44, 64, 62, 82, 80
+
+
+def _v(a, r):
+    """Vector de longitud r a angulo a (grados) medido desde 'abajo' hacia 'adelante'."""
+    a = math.radians(a)
+    return r * math.sin(a), r * math.cos(a)
+
+
+def _pose(**k):
+    base = dict(lean=0, tilt=0, aL=(10, 8), aR=(-10, 8), lL=(0, 0), lR=(0, 0), dy=0, dx=0)
+    base.update(k)
+    return base
+
+
+def act_pose(name, t, ph=0.0):
+    s = math.sin
+    t = t + ph
+    if name == "walk":
+        w = s(t * 8)
+        return _pose(lean=4, lL=(30 * w, 12 + 18 * max(-w, 0)), lR=(-30 * w, 12 + 18 * max(w, 0)),
+                     aL=(-28 * w, 12), aR=(28 * w, 12), dy=-5 * abs(s(t * 8)))
+    if name == "run":
+        w = s(t * 13)
+        return _pose(lean=16, lL=(52 * w, 44 + 36 * max(-w, 0)), lR=(-52 * w, 44 + 36 * max(w, 0)),
+                     aL=(-62 * w, 78), aR=(62 * w, 78), dy=-16 * abs(s(t * 13)))
+    if name == "wave":
+        return _pose(aR=(160 + 8 * s(t * 3), 18 + 40 * s(t * 11)), aL=(8, 6), dy=2 * s(t * 3))
+    if name == "shock":
+        sh = s(t * 40) * max(0, 1 - t * 2.2)
+        return _pose(lean=-10, aL=(150, 14), aR=(150, 14), lL=(8, 4), lR=(-14, 8), dx=6 * sh + -14 * _ease(t * 6),
+                     dy=-26 * max(0, 1 - t * 4) + 3 * s(t * 30))
+    if name == "think":
+        return _pose(tilt=-6 + 3 * s(t * 1.6), aR=(66, 150), aL=(10, 70), dy=3 * s(t * 1.6))
+    if name == "phone":
+        return _pose(lean=8, tilt=12, aL=(48, 70), aR=(52, 72), dy=2 * s(t * 2))
+    if name == "cry":
+        return _pose(lean=7, tilt=10, aL=(80, 140), aR=(80, 140), dy=4 * s(t * 16), dx=2 * s(t * 16))
+    if name == "jump":
+        u = (t * 1.6) % 1
+        up = 4 * u * (1 - u)
+        return _pose(aL=(165, 12), aR=(165, 12), lL=(18 * up, 40 * up), lR=(-18 * up, 40 * up), dy=-110 * up)
+    if name == "point":
+        return _pose(lean=5, aR=(92, 4), aL=(8, 8), dy=2 * s(t * 3))
+    if name == "facepalm":
+        return _pose(lean=10, tilt=14, aR=(34, 150), aL=(8, 8), dy=2 * s(t * 2))
+    if name == "type":
+        return _pose(lean=9, tilt=8, aL=(52 + 6 * s(t * 18), 52), aR=(52 + 6 * s(t * 18 + 2), 52))
+    if name == "wait":  # brazos cruzados, golpeando el pie
+        return _pose(aL=(50, 130), aR=(-50, 130), lR=(10 * max(s(t * 8), 0), 4), dy=1.5 * s(t * 2))
+    if name == "dance":
+        return _pose(aL=(120 + 40 * s(t * 8), 30), aR=(120 - 40 * s(t * 8), 30), lL=(18 * s(t * 8), 12), lR=(-18 * s(t * 8), 12),
+                     dy=-10 * abs(s(t * 8)), dx=12 * s(t * 4), tilt=8 * s(t * 8))
+    return _pose(aL=(8 + 3 * s(t * 2), 10), aR=(-8 - 3 * s(t * 2), 10), dy=2 * s(t * 2))  # idle
+
+
+def _line(d, pts, w, col=INK):
+    d.line(pts, fill=col, width=w, joint="curve")
+    r = w / 2
+    for x, y in (pts[0], pts[-1]):
+        d.ellipse([x - r, y - r, x + r, y + r], fill=col)
+
+
+def _face(d, c, r, kind, t, dirx, col=INK):
+    cx, cy = c
+    ex = 0.36 * r * dirx
+    blink = (t % 3.2) > 3.08
+    eyes = [(cx + ex - 0.34 * r, cy - 0.12 * r), (cx + ex + 0.34 * r, cy - 0.12 * r)]
+    k = kind
+    if k == "shock":
+        for (x, y) in eyes:
+            d.ellipse([x - 0.22 * r, y - 0.26 * r, x + 0.22 * r, y + 0.26 * r], fill=(255, 255, 255), outline=col, width=SS * 3)
+            d.ellipse([x - 0.07 * r, y - 0.07 * r, x + 0.07 * r, y + 0.07 * r], fill=col)
+        d.ellipse([cx + ex - 0.17 * r, cy + 0.28 * r, cx + ex + 0.17 * r, cy + 0.68 * r], fill=col)
+        return
+    for (x, y) in eyes:
+        if blink:
+            d.line([x - 0.12 * r, y, x + 0.12 * r, y], fill=col, width=SS * 3)
+        else:
+            d.ellipse([x - 0.1 * r, y - 0.13 * r, x + 0.1 * r, y + 0.13 * r], fill=col)
+    mx, my = cx + ex, cy + 0.42 * r
+    w3 = SS * 4
+    if k in ("smile", "happy"):
+        d.arc([mx - 0.4 * r, my - 0.32 * r, mx + 0.4 * r, my + 0.34 * r], 15, 165, fill=col, width=w3)
+    elif k == "sad":
+        d.arc([mx - 0.3 * r, my - 0.02 * r, mx + 0.3 * r, my + 0.5 * r], 195, 345, fill=col, width=w3)
+        for (x, y), s in zip(eyes, (1, -1)):
+            d.line([x - 0.2 * r * s, y - 0.3 * r + 0.1 * r * s, x + 0.2 * r * s, y - 0.3 * r - 0.1 * r * s], fill=col, width=SS * 3)
+    elif k == "angry":
+        for (x, y), s in zip(eyes, (1, -1)):
+            d.line([x - 0.22 * r, y - 0.28 * r - 0.14 * r * s, x + 0.22 * r, y - 0.28 * r + 0.14 * r * s], fill=col, width=SS * 4)
+        d.line([mx - 0.28 * r, my + 0.14 * r, mx + 0.28 * r, my + 0.14 * r], fill=col, width=w3)
+    elif k == "think":
+        d.line([eyes[1][0] - 0.2 * r, eyes[1][1] - 0.34 * r, eyes[1][0] + 0.2 * r, eyes[1][1] - 0.44 * r], fill=col, width=SS * 3)
+        d.line([mx - 0.18 * r, my + 0.1 * r, mx + 0.22 * r, my + 0.04 * r], fill=col, width=w3)
+    elif k == "cry":
+        d.arc([mx - 0.32 * r, my, mx + 0.32 * r, my + 0.5 * r], 190, 350, fill=col, width=w3)
+        for i, (x, y) in enumerate(eyes):
+            for j in range(3):
+                u = (t * 1.8 + j / 3 + i * 0.2) % 1
+                d.ellipse([x - 0.06 * r, y + 0.1 * r + u * 1.2 * r, x + 0.06 * r, y + 0.26 * r + u * 1.2 * r], fill=(80, 170, 255))
+    elif k == "smirk":
+        d.arc([mx - 0.2 * r, my - 0.1 * r, mx + 0.45 * r, my + 0.3 * r], 10, 150, fill=col, width=w3)
+    else:  # neutral
+        d.line([mx - 0.2 * r, my + 0.08 * r, mx + 0.2 * r, my + 0.08 * r], fill=col, width=w3)
+
+
+def draw_actor(layer, a, t, sc_in=1.0):
+    """Dibuja un personaje en la capa (coordenadas ya multiplicadas por SS). `a` = especificacion del actor."""
+    d = ImageDraw.Draw(layer)
+    flip = -1 if a.get("flip") else 1
+    s = float(a.get("scale", 1.8)) * SS * sc_in
+    hx = (a.get("x", 0.5) + (a.get("x_to", a.get("x", 0.5)) - a.get("x", 0.5)) * _ease(t / max(a.get("move", 1.6), 0.2))) * W * SS
+    hy = (a["y"] if "y" in a else GROUND - 162 * float(a.get("scale", 1.8))) * SS
+    p = act_pose(a.get("act", "idle"), max(t - a.get("t0", 0), 0), a.get("phase", 0.0))
+    hx += p["dx"] * s / SS * flip * SS / 1
+    hy += p["dy"] * s / SS * SS / 1
+    lw = int(14 * s / SS * SS / 1.3 * 1.0) + 2
+    col = tuple(a.get("color", INK))
+    shirt = a.get("shirt")
+
+    def P(x, y):
+        return (hx + flip * x * s, hy + y * s)
+
+    # piernas
+    for (hip, kn), side in ((p["lL"], -1), (p["lR"], 1)):
+        k = P(*_v(hip + side * 6, TH))
+        kx, ky = _v(hip + side * 6, TH)
+        fx, fy = _v(hip + side * 6 - kn, SH)
+        _line(d, [P(side * 8, 0), k, P(kx + fx, ky + fy)], lw, col)
+        # zapato
+        fxp, fyp = P(kx + fx + 12, ky + fy)
+        _line(d, [P(kx + fx, ky + fy), (fxp, fyp)], lw, col)
+    # torso
+    lean = p["lean"]
+    nx, ny = TORSO * math.sin(math.radians(lean)), -TORSO * math.cos(math.radians(lean))
+    neck = P(nx, ny)
+    if shirt:
+        _line(d, [P(0, 0), neck], lw + 10, INK)
+        _line(d, [P(0, 0), neck], lw + 2, tuple(shirt))
+    else:
+        _line(d, [P(0, 0), neck], lw, col)
+    # brazos
+    for sh, el in (p["aL"], p["aR"]):
+        e = (nx + _v(sh, UA)[0], ny + _v(sh, UA)[1])
+        hnd = (e[0] + _v(sh + el, FA)[0], e[1] + _v(sh + el, FA)[1])
+        _line(d, [neck, P(*e), P(*hnd)], lw, col)
+    # cabeza
+    hr = HEAD_R + 2
+    ca = math.radians(lean + p["tilt"])
+    hc = P(nx + (hr + 4) * math.sin(ca), ny - (hr + 4) * math.cos(ca))
+    r = hr * s
+    d.ellipse([hc[0] - r, hc[1] - r, hc[0] + r, hc[1] + r], fill=tuple(a.get("skin", SKIN)), outline=col, width=lw)
+    _face(d, hc, r, a.get("face", "neutral") if t >= a.get("t0", 0) else "neutral", t, flip, col)
+    hat = a.get("hat")
+    if hat == "cap":
+        d.pieslice([hc[0] - r, hc[1] - r * 1.05, hc[0] + r, hc[1] + r * 0.95], 180, 360, fill=tuple(a.get("hat_color", (230, 60, 60))), outline=col, width=lw // 2)
+        d.rectangle([hc[0] + (0 if flip > 0 else -1.7 * r), hc[1] - 0.1 * r, hc[0] + (1.7 * r if flip > 0 else 0), hc[1] + 0.12 * r],
+                    fill=tuple(a.get("hat_color", (230, 60, 60))), outline=col, width=lw // 2)
+    elif hat == "hair":
+        for k in range(5):
+            ang = math.radians(-70 + k * 35)
+            _line(d, [(hc[0] + r * 0.9 * math.sin(ang), hc[1] - r * 0.9 * math.cos(ang)),
+                      (hc[0] + r * 1.35 * math.sin(ang), hc[1] - r * 1.35 * math.cos(ang))], lw // 2 + 2, col)
+    elif hat == "glasses":
+        for ox in (-0.34, 0.34):
+            ex = hc[0] + (0.36 * flip + ox) * r
+            d.ellipse([ex - 0.26 * r, hc[1] - 0.4 * r, ex + 0.26 * r, hc[1] + 0.12 * r], outline=col, width=SS * 3)
+    return hc, P(*(nx, ny))
+
+
+# ----------------------------------------------------------------- objetos
+def _rr(d, box, r, fill, outline=INK, w=SS * 5):
+    d.rounded_rectangle(box, r, fill=fill, outline=outline, width=w)
+
+
+def _txt(d, xy, text, size, fill=INK, anchor="mm"):
+    d.text(xy, text, font=A.font(int(size * SS)), fill=fill, anchor=anchor)
+
+
+def _bubble(d, cx, cy, text, size, tail=(0, 1), col=(255, 255, 255)):
+    f = A.font(int(size * SS))
+    lines = text.split("\n")
+    tw = max(f.getbbox(l)[2] for l in lines)
+    th = int(size * SS * 1.25) * len(lines)
+    pad = size * SS * 0.7
+    box = [cx - tw / 2 - pad, cy - th / 2 - pad * 0.7, cx + tw / 2 + pad, cy + th / 2 + pad * 0.7]
+    tx = cx + tail[0] * tw * 0.3
+    pts = [(tx - 26 * SS, box[3] - 4), (tx + 26 * SS, box[3] - 4), (tx + tail[0] * 60 * SS, box[3] + 62 * SS)]
+    d.polygon(pts, fill=col)
+    _rr(d, box, size * SS * 0.8, col)
+    d.polygon(pts, fill=col)
+    d.line([pts[0], pts[2], pts[1]], fill=INK, width=SS * 5)
+    d.line([pts[0], pts[1]], fill=col, width=SS * 7)
+    for i, l in enumerate(lines):
+        d.text((cx, cy - th / 2 + (i + 0.5) * th / len(lines)), l, font=f, fill=INK, anchor="mm")
+
+
+def draw_prop(layer, p, t):
+    d = ImageDraw.Draw(layer)
+    k = p["kind"]
+    x, y = p.get("x", 0.5) * W * SS, p.get("y", 700) * SS
+    z = p.get("size", 1.0)
+    lt = t - p.get("t0", 0)
+    if lt < 0:
+        return
+    pop = _back(lt / 0.4)
+    z = z * max(pop, 0.001)
+    if pop < 0.08:
+        return
+    if k == "window":  # ventana de navegador
+        w, h = 560 * z * SS, 440 * z * SS
+        bx = [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
+        _rr(d, bx, 26 * SS * z, (255, 255, 255))
+        d.rounded_rectangle([bx[0], bx[1], bx[2], bx[1] + 64 * SS * z], 26 * SS * z, fill=(222, 226, 235), outline=INK, width=SS * 5)
+        for i, c in enumerate(((255, 96, 92), (255, 189, 68), (0, 202, 78))):
+            cx0 = bx[0] + (40 + i * 40) * SS * z
+            d.ellipse([cx0 - 11 * SS * z, bx[1] + 21 * SS * z, cx0 + 11 * SS * z, bx[1] + 43 * SS * z], fill=c)
+        if p.get("url"):
+            _rr(d, [bx[0] + 170 * SS * z, bx[1] + 14 * SS * z, bx[2] - 22 * SS * z, bx[1] + 50 * SS * z], 18 * SS * z, (255, 255, 255), w=SS * 3)
+            _txt(d, ((bx[0] + 170 * SS * z + bx[2] - 22 * SS * z) / 2, bx[1] + 32 * SS * z), p["url"], 24 * z, INK)
+        c = p.get("content", "text")
+        top = bx[1] + 92 * SS * z
+        if c == "text":  # pagina vieja: puras lineas de texto
+            for i in range(7):
+                ww = (0.86 - 0.16 * ((i * 7) % 4) / 3) * (w - 70 * SS * z)
+                if i == 0:
+                    ww = 0.5 * (w - 70 * SS * z)
+                    d.rectangle([bx[0] + 35 * SS * z, top, bx[0] + 35 * SS * z + ww, top + 22 * SS * z], fill=(40, 80, 220))
+                else:
+                    d.rectangle([bx[0] + 35 * SS * z, top + i * 40 * SS * z, bx[0] + 35 * SS * z + ww, top + i * 40 * SS * z + 14 * SS * z], fill=(130, 136, 150))
+            if p.get("tag"):
+                _rr(d, [bx[2] - 210 * SS * z, bx[3] - 120 * SS * z, bx[2] - 24 * SS * z, bx[3] - 36 * SS * z], 20 * SS * z, (255, 224, 80))
+                _txt(d, (bx[2] - 117 * SS * z, bx[3] - 78 * SS * z), p["tag"], 46 * z, INK)
+        elif c == "noimage":  # recuadro de imagen tachado
+            _rr(d, [bx[0] + 60 * SS * z, top, bx[2] - 60 * SS * z, top + 230 * SS * z], 18 * SS * z, (230, 236, 248), w=SS * 4)
+            d.ellipse([bx[0] + 110 * SS * z, top + 40 * SS * z, bx[0] + 170 * SS * z, top + 100 * SS * z], fill=(255, 205, 60))
+            d.polygon([(bx[0] + 90 * SS * z, top + 210 * SS * z), (bx[0] + 220 * SS * z, top + 110 * SS * z), (bx[0] + 300 * SS * z, top + 210 * SS * z)], fill=(110, 190, 120))
+            u = _ease((lt - 0.5) / 0.35)
+            cxm, cym = x, top + 115 * SS * z
+            d.line([cxm - 120 * SS * z * u, cym - 90 * SS * z * u, cxm + 120 * SS * z * u, cym + 90 * SS * z * u], fill=(236, 40, 60), width=int(22 * SS * z))
+            d.line([cxm + 120 * SS * z * u, cym - 90 * SS * z * u, cxm - 120 * SS * z * u, cym + 90 * SS * z * u], fill=(236, 40, 60), width=int(22 * SS * z))
+        elif c == "loading":  # barra que casi no avanza + circulo girando
+            _rr(d, [bx[0] + 60 * SS * z, top + 150 * SS * z, bx[2] - 60 * SS * z, top + 196 * SS * z], 22 * SS * z, (235, 238, 246), w=SS * 4)
+            fr = min(0.18 + 0.1 * lt, 0.5) * ((w - 120 * SS * z) / (w - 120 * SS * z))
+            d.rounded_rectangle([bx[0] + 64 * SS * z, top + 154 * SS * z, bx[0] + 64 * SS * z + fr * (w - 128 * SS * z), top + 192 * SS * z], 18 * SS * z, fill=(255, 160, 40))
+            cx0, cy0 = x, top + 70 * SS * z
+            for i in range(10):
+                an = i / 10 * 2 * math.pi + lt * 7
+                g = int(70 + 185 * ((i / 10 + 0.0) % 1))
+                d.ellipse([cx0 + 48 * SS * z * math.cos(an) - 9 * SS * z, cy0 + 48 * SS * z * math.sin(an) - 9 * SS * z,
+                           cx0 + 48 * SS * z * math.cos(an) + 9 * SS * z, cy0 + 48 * SS * z * math.sin(an) + 9 * SS * z], fill=(g, g, g))
+        elif c == "site":  # pagina moderna
+            d.rectangle([bx[0] + 4 * SS, top - 18 * SS * z, bx[2] - 4 * SS, top + 120 * SS * z], fill=(88, 120, 255))
+            _txt(d, (x, top + 38 * SS * z), p.get("title", "bundigital.com"), 44 * z, (255, 255, 255))
+            for i in range(3):
+                x0 = bx[0] + (40 + i * 170) * SS * z
+                _rr(d, [x0, top + 150 * SS * z, x0 + 150 * SS * z, top + 290 * SS * z], 18 * SS * z, [(255, 214, 70), (120, 220, 170), (255, 130, 160)][i], w=SS * 4)
+            _rr(d, [x - 110 * SS * z, top + 300 * SS * z, x + 110 * SS * z, top + 346 * SS * z], 23 * SS * z, (40, 200, 120), w=SS * 4)
+    elif k == "stopwatch":
+        r = 170 * z * SS
+        d.rectangle([x - 22 * SS * z, y - r - 38 * SS * z, x + 22 * SS * z, y - r + 8 * SS * z], fill=INK)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255), outline=INK, width=SS * 8)
+        for i in range(12):
+            an = i / 12 * 2 * math.pi
+            d.line([x + 0.82 * r * math.sin(an), y - 0.82 * r * math.cos(an), x + 0.94 * r * math.sin(an), y - 0.94 * r * math.cos(an)], fill=INK, width=SS * 5)
+        an = lt * 2.4 * math.pi / 1.0
+        d.line([x, y, x + 0.72 * r * math.sin(an), y - 0.72 * r * math.cos(an)], fill=(236, 40, 60), width=SS * 9)
+        d.ellipse([x - 14 * SS, y - 14 * SS, x + 14 * SS, y + 14 * SS], fill=INK)
+        secs = min(int(lt * 1.2) + 1, 3)
+        _txt(d, (x, y + 0.45 * r), f"{secs}s", 62 * z, INK)
+    elif k == "bubble":
+        _bubble(d, x, y, p.get("text", "..."), p.get("font", 56) * z, tail=(p.get("tail", 0), 1))
+    elif k == "chat":  # burbujas de WhatsApp que se apilan
+        for i, tx in enumerate(p.get("lines", ["Hola", "¿Tienen horarios?"])):
+            u = _back((lt - 0.2 - i * 0.45) / 0.35)
+            if u <= 0.01:
+                continue
+            f = A.font(int(46 * SS))
+            tw = f.getbbox(tx)[2]
+            right = i % 2 == 1
+            bw = tw + 70 * SS
+            x0 = x + (300 * SS - bw if right else -300 * SS)
+            yy = y + i * 130 * SS * z
+            cx0, cy0 = x0 + bw / 2, yy
+            hw, hh = bw / 2 * u, 52 * SS * u
+            _rr(d, [cx0 - hw, cy0 - hh, cx0 + hw, cy0 + hh], 34 * SS, (190, 245, 160) if right else (255, 255, 255))
+            if u > 0.9:
+                d.text((cx0, cy0), tx, font=f, fill=INK, anchor="mm")
+    elif k == "chart_down":
+        w, h = 520 * z * SS, 380 * z * SS
+        d.line([x - w / 2, y - h / 2, x - w / 2, y + h / 2, x + w / 2, y + h / 2], fill=INK, width=SS * 8)
+        n = 40
+        pts = []
+        for i in range(int(n * _clamp(lt / 1.1)) + 1):
+            u = i / n
+            pts.append((x - w / 2 + 30 * SS + u * (w - 40 * SS), y - h / 2 + 30 * SS + (u ** 1.3) * (h - 90 * SS) + 12 * SS * math.sin(u * 22)))
+        if len(pts) > 1:
+            d.line(pts, fill=(236, 40, 60), width=SS * 12, joint="curve")
+    elif k == "shop":  # letrero de negocio chiquito
+        w, h = 360 * z * SS, 280 * z * SS
+        _rr(d, [x - w / 2, y - h / 2 + 70 * SS * z, x + w / 2, y + h / 2], 16 * SS, (255, 255, 255))
+        d.polygon([(x - w / 2 - 20 * SS, y - h / 2 + 76 * SS * z), (x + w / 2 + 20 * SS, y - h / 2 + 76 * SS * z), (x + w / 2, y - h / 2), (x - w / 2, y - h / 2)], fill=(236, 80, 80), outline=INK)
+        for i in range(5):
+            x0 = x - w / 2 + i * w / 5
+            if i % 2 == 0:
+                d.polygon([(x0, y - h / 2 + 76 * SS * z), (x0 + w / 5, y - h / 2 + 76 * SS * z), (x0 + w / 5 - 8 * SS, y - h / 2), (x0 + 8 * SS, y - h / 2)], fill=(255, 255, 255))
+        _txt(d, (x, y + 30 * SS * z), p.get("text", "MI NEGOCIO"), 40 * z, INK)
+    elif k == "magnifier":
+        r = 110 * z * SS
+        cx0, cy0 = x + 14 * SS * math.sin(lt * 3), y
+        d.line([cx0 + r * 0.7, cy0 + r * 0.7, cx0 + r * 1.7, cy0 + r * 1.7], fill=INK, width=int(26 * SS * z))
+        d.ellipse([cx0 - r, cy0 - r, cx0 + r, cy0 + r], fill=(220, 240, 255), outline=INK, width=SS * 9)
+        _txt(d, (cx0, cy0), "?", 150 * z, (236, 40, 60))
+    elif k in ("qmark", "exclaim"):
+        ch = "?" if k == "qmark" else "!"
+        _txt(d, (x, y - 10 * SS * math.sin(lt * 5)), ch, p.get("font", 190) * z, p.get("color", (236, 40, 60)))
+    elif k == "label":  # texto grande tipo meme
+        f = A.font(int(p.get("font", 120) * z * SS))
+        tw = f.getbbox(p["text"], stroke_width=14 * SS)[2]
+        maxw = W * SS * 0.92
+        if tw > maxw:
+            f = A.font(int(p.get("font", 120) * z * SS * maxw / tw))
+        d.text((x, y), p["text"], font=f, fill=tuple(p.get("color", (255, 214, 0))), anchor="mm", stroke_width=14 * SS, stroke_fill=INK)
+    elif k == "rocket":
+        yy = y - 360 * _ease(lt / 1.4) * SS
+        for i in range(6):
+            r0 = (60 - i * 8) * SS * z
+            d.ellipse([x - r0, yy + 150 * SS * z + i * 34 * SS * z, x + r0, yy + 150 * SS * z + i * 34 * SS * z + 2 * r0], fill=(255, 190 - i * 20, 40 + i * 10))
+        d.polygon([(x, yy - 170 * SS * z), (x + 70 * SS * z, yy + 70 * SS * z), (x - 70 * SS * z, yy + 70 * SS * z)], fill=(240, 240, 250), outline=INK)
+        d.ellipse([x - 30 * SS * z, yy - 40 * SS * z, x + 30 * SS * z, yy + 20 * SS * z], fill=(90, 170, 255), outline=INK, width=SS * 5)
+        d.polygon([(x - 70 * SS * z, yy + 70 * SS * z), (x - 120 * SS * z, yy + 130 * SS * z), (x - 40 * SS * z, yy + 100 * SS * z)], fill=(236, 60, 60), outline=INK)
+        d.polygon([(x + 70 * SS * z, yy + 70 * SS * z), (x + 120 * SS * z, yy + 130 * SS * z), (x + 40 * SS * z, yy + 100 * SS * z)], fill=(236, 60, 60), outline=INK)
+    elif k == "phone":
+        w, h = 150 * z * SS, 250 * z * SS
+        _rr(d, [x - w / 2, y - h / 2, x + w / 2, y + h / 2], 26 * SS, (40, 44, 60), w=SS * 4)
+        d.rounded_rectangle([x - w / 2 + 10 * SS, y - h / 2 + 18 * SS, x + w / 2 - 10 * SS, y + h / 2 - 18 * SS], 14 * SS, fill=(120, 220, 130))
+    elif k == "money":
+        for i in range(5):
+            u = (lt * 0.8 + i * 0.2) % 1
+            bx0, by0 = x + (i - 2) * 120 * SS, y - 200 * SS + u * 520 * SS
+            _rr(d, [bx0 - 60 * SS, by0 - 34 * SS, bx0 + 60 * SS, by0 + 34 * SS], 8 * SS, (140, 220, 140), w=SS * 4)
+            _txt(d, (bx0, by0), "$", 40, INK)
+
+
+# ----------------------------------------------------------------- escena
+def scene_fn(beat, idx, dur):
+    """Devuelve fn(t) -> imagen RGB 1080x1920 para una escena stickman."""
+    bgname = beat.get("bg", "cream")
+    base = _bg(bgname)
+    actors = beat.get("actors", [{"x": 0.5, "act": "idle"}])
+    props = beat.get("props", [])
+    shake = float(beat.get("shake", 0.6))
+
+    def fn(t):
+        im = base.copy()
+        layer = Image.new("RGBA", (W * SS, (GROUND + 360) * SS), (0, 0, 0, 0))
+        # sombra bajo cada actor
+        sd = ImageDraw.Draw(layer)
+        for a in actors:
+            ax = (a.get("x", 0.5) + (a.get("x_to", a.get("x", 0.5)) - a.get("x", 0.5)) * _ease(t / max(a.get("move", 1.6), 0.2))) * W * SS
+            if t >= a.get("t0", 0):
+                sd.ellipse([ax - 110 * SS, (GROUND + 6) * SS, ax + 110 * SS, (GROUND + 40) * SS], fill=(0, 0, 0, 40))
+        for p in props:
+            if p.get("front"):
+                continue
+            draw_prop(layer, p, t)
+        for a in actors:
+            lt = t - a.get("t0", 0)
+            if lt < 0:
+                continue
+            pop = _back(lt / 0.35)
+            sub = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+            draw_actor(sub, a, t, sc_in=max(pop, 0.001))
+            if a.get("alpha_to") is not None:  # se desvanece (invisible)
+                u = _ease((t - a.get("fade_at", 0.8)) / 1.2)
+                al = 1 - (1 - a["alpha_to"]) * u
+                ch = sub.getchannel("A").point(lambda v: int(v * al))
+                sub.putalpha(ch)
+            layer.alpha_composite(sub)
+        for p in props:
+            if p.get("front"):
+                draw_prop(layer, p, t)
+        lay = layer.resize((W, GROUND + 360), Image.LANCZOS)
+        im.alpha_composite(lay, (0, 0))
+        rgb = im.convert("RGB")
+        # camara: golpe de zoom al entrar + temblor
+        z = 1.0 + 0.07 * max(0, 1 - t / 0.35) ** 2 + 0.025 * _clamp(t / dur)
+        sx = 14 * shake * math.sin(t * 70) * max(0, 1 - t / 0.25)
+        sy = 10 * shake * math.cos(t * 61) * max(0, 1 - t / 0.25)
+        if z > 1.001 or sx or sy:
+            zw, zh = int(W * z), int(H * z)
+            rgb = rgb.resize((zw, zh), Image.BILINEAR)
+            x0, y0 = int((zw - W) / 2 + sx), int((zh - H) / 2 + sy)
+            rgb = rgb.crop((x0, y0, x0 + W, y0 + H))
+        if idx > 0 and t < 0.1:
+            rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 255, 255)), 0.35 * (1 - t / 0.1))
+        return rgb
+
+    return fn

@@ -551,6 +551,26 @@ def _vignette():
     return _NOISE["v"]
 
 
+def _halftone(shift=0):
+    """Puntos tipo comic (grandes abajo, chicos arriba), nitidos, que se deslizan lento en diagonal."""
+    key = ("ht", shift % 54)
+    if key not in _NOISE:
+        im = Image.new("RGBA", (W * 2, H * 2), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        step = 54
+        for j in range(-1, H // step + 3):
+            for i in range(-1, W // step + 3):
+                x = i * step + (step // 2 if j % 2 else 0) + shift % step
+                y = j * step
+                u = max(0.0, min(1.0, y / H))
+                r = 3 + 13 * u * u
+                d.ellipse([x * 2 - r * 2, y * 2 - r * 2, x * 2 + r * 2, y * 2 + r * 2], fill=(255, 255, 255, 46))
+        _NOISE[key] = im.resize((W, H), Image.LANCZOS)
+        if len(_NOISE) > 80:
+            _NOISE.pop(next(iter(_NOISE)))
+    return _NOISE[key]
+
+
 def bg_frame_fn(theme, idx=0, overlay=True):
     from PIL import ImageFilter
     pal = BG_PAL.get(theme, BG_PAL["sunset"])[idx % 2]
@@ -568,7 +588,7 @@ def bg_frame_fn(theme, idx=0, overlay=True):
             cy = chh * (0.5 + 0.40 * math.cos(t * 0.28 * sp + a * 1.7 + idx))
             r = 120 + 30 * math.sin(t * 0.5 + k)
             d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col + (200,))
-        im = im.filter(ImageFilter.GaussianBlur(34))
+        im = im.filter(ImageFilter.GaussianBlur(22))
         if theme == "pixel":
             im = im.resize((68, 120), Image.BILINEAR).resize((W, H), Image.NEAREST)
         else:
@@ -604,6 +624,8 @@ def bg_frame_fn(theme, idx=0, overlay=True):
                 x, y = rs.randint(0, 67) * 16, rs.randint(0, 119) * 16
                 if int(t * 2 + k) % 3:
                     o.rectangle([x, y, x + 15, y + 15], fill=(255, 255, 255, 60))
+        if theme != "pixel":  # trama de puntos NITIDA: el fondo ya no es una mancha borrosa
+            ov.alpha_composite(_halftone(int(t * 18)))
         arr = np.array(Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB"), dtype="int16")
         arr = arr + _grain()[int(t * 12) % 4]
         arr = (arr * _vignette()).clip(0, 255).astype("uint8")

@@ -1,23 +1,98 @@
-# shortforge-mcp — editor de videos cortos verticales (Reels, TikTok, Shorts)
+# shortforge-mcp — reels, TikToks y Shorts con tu voz, gratis y en tu PC
 
-Servidor MCP gratis (ffmpeg + Python) para que Claude edite videos 9:16: cortes, zoom, color,
-transiciones, textos animados, subtítulos palabra por palabra, voz clonada y música con ducking.
+Servidor MCP (ffmpeg + Python + modelos abiertos, sin APIs de pago) para que una IA edite videos 9:16: cortes, escenas
+ilustradas, animaciones, subtítulos palabra por palabra, **voz clonada** (la tuya), música, portada y descripción con
+hashtags. Funciona en Windows y macOS.
 
-## Instalación
+![Cómo funciona](docs/img/flujo.png)
+
+## Tutorial: de cero a tu primer video (con Claude Code)
+
+Así se usa, tal cual: abres Claude Code en una carpeta y le pides el video en español normal.
+
+**1. Instala (una vez)**
+
     git clone https://github.com/AngelVega22/shortforge-mcp && cd shortforge-mcp
-    git checkout claude/reels-editor-mcp
-    python -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
+    python -m venv .venv
+    .venv/bin/pip install -r requirements.txt            # Windows: .venv\Scripts\pip
+    .venv/bin/pip install faster-whisper                 # tiempos exactos por palabra (recomendado)
 
-Requisitos: ffmpeg y Python 3.10+.
+Necesitas ffmpeg y Python 3.10+. En Windows puedes hacer doble clic en `instalar.bat` (macOS: `instalar_mac.sh`).
+Para clonar tu voz: `pip install chatterbox-tts` (MIT, ~2 GB la primera vez) o ver la sección *Voz*.
 
-## Conectar a Claude Code
-    claude mcp add shortforge -- $PWD/.venv/bin/python $PWD/server.py   # Windows: .venv\Scripts\python.exe
+**2. Conéctalo a Claude Code (una vez)**
 
-## Opcional (gratis, en tu PC)
-    pip install faster-whisper   # tiempos exactos por palabra
-    pip install coqui-tts torch torchaudio  # clonar tu voz con XTTS-v2 (~2 GB la primera vez)
+    claude mcp add shortforge --scope user -- $PWD/.venv/bin/python $PWD/server.py
+    # Windows: claude mcp add shortforge --scope user -- "%CD%\.venv\Scripts\python.exe" "%CD%\server.py"
 
-Pon tu muestra de voz (6-30 s) en `voice/` (está en .gitignore, no se sube).
+Atajo: `conectar_claude.bat`, o el botón **Conectar a Claude Code** de la ventana (ver más abajo).
+Comprueba con `python cli.py check` (o pídele a Claude: «ejecuta check_setup»).
+
+**3. Pon tu voz y tu marca (opcional pero recomendado)**
+- Una muestra limpia de tu voz (6–30 s, `.wav`) en `voice/muestra.wav`. La carpeta `voice/` está en `.gitignore`: **nunca se sube**.
+  Usa solo tu propia voz o la de alguien que te dio permiso.
+- Copia `examples/marca_kuramente.md` como `marca.md` en la carpeta del proyecto y edítala (qué hace tu marca, datos
+  verificados, hashtags). El guionista y el director solo usan hechos de ahí.
+
+**4. Pide el video**
+
+    cd mis-videos
+    claude
+
+![Ejemplo de conversación](docs/img/claude_code.png)
+
+Pedidos que funcionan bien:
+- «Hazme un reel de 25 s para Instagram sobre *X*, con mi voz y con arte ilustrado.»
+- «Combina estos clips con una animación de corte transversal y subtítulos.»
+- «Usa las capturas de mi web, sin fotos, con animaciones. Pregúntame qué animación prefiero.»
+
+Qué pasa por dentro: **short-guionista** escribe el guion → **short-director** (director creativo) rechaza todo lo que se
+diga y no se vea en pantalla → se genera la voz limpia → se montan las escenas con `compose_video` → **short-qa** revisa
+fotogramas y audio → **short-publicador** deja la portada, la descripción y los hashtags.
+
+**5. Recoge el resultado** en la misma carpeta: `nombre.mp4`, `nombre_portada.png` (y `_portada_grid.png` para el perfil)
+y `nombre_publicar.md` (descripción + hashtags + cómo subirlo). En Instagram sube como **Reel**, no como «Publicación»
+(un 9:16 en feed da *Wrong aspect ratio*), y en «Editar portada» sube el PNG.
+
+### Arte incluido (sin videos ni fotos)
+
+![Arte ilustrado](docs/img/arte.png)
+
+`noche`, `papeles`, `paisaje` (ambiente) e `importar`, `vista_previa`, `deshacer` (explican una migración de datos). Se usan
+con `{"scene": {"layout": "art", "art": "importar"}}` o como fondo de una escena de teléfono/logo.
+
+## Ventana con botones (sin escribir comandos)
+
+Doble clic en `shortforge.bat` (Windows) o `python launcher.pyw`. Eliges qué crear, la carpeta y tu idea; la ventana abre
+Claude Code, avisa cuando el video está listo y muestra la miniatura, la descripción y los hashtags.
+
+![Ventana principal](docs/img/launcher_0.png)
+
+La pestaña **Conectar IA** conecta Claude Code con un clic, copia la configuración MCP para otras herramientas y comprueba la instalación.
+
+![Conectar IA](docs/img/launcher_1.png)
+
+## Úsalo con tu propia IA o sin internet de pago
+
+Shortforge es un servidor **MCP por stdio**: cualquier cliente que lo hable puede usarlo, no solo Claude Code.
+
+| Cómo lo usas | Qué hacer |
+|---|---|
+| Claude Code (recomendado) | `claude mcp add shortforge …` (paso 2) |
+| Claude Desktop, Cursor, Cline, Gemini CLI y similares | pega el bloque de abajo en su archivo de configuración MCP |
+| Cualquier otra IA, aunque no hable MCP | en la ventana elige **Otra IA (copiar instrucciones)** y pega el prompt; o usa la CLI |
+| Solo tu PC, sin IA | `python cli.py render timeline.json`, `python cli.py compose spec.json`, `python cli.py voz "texto"` |
+
+    {
+      "mcpServers": {
+        "shortforge": { "command": "/ruta/a/.venv/bin/python", "args": ["/ruta/a/shortforge-mcp/server.py"] }
+      }
+    }
+
+Todo lo pesado (voz, subtítulos, render) corre **local**; la IA solo decide qué hacer. Los subagentes viven en `agents/`
+(`short-guionista`, `short-director`, `short-audio`, `short-qa`, `short-publicador`): con Claude Code cópialos a
+`.claude/agents/`; con otra IA pega su contenido como instrucciones del sistema. El nombre y la ubicación exacta del
+archivo de configuración varía según el programa: busca «MCP servers» en su documentación.
 
 ## Herramientas
 probe_media, render_reel, preview_frame, transcribe_words, generate_voice.

@@ -61,3 +61,11 @@ try:
 except ImportError:
     pass
 print(f"OK {ok} comprobaciones")
+
+import director
+assert director.check([{"say": "En Kuramente importas tu Calendly.", "scene": {"layout": "phone", "art": "noche"}}]), "debe rechazar"
+assert not director.check([{"say": "En Kuramente importas tu Calendly.", "scene": {"layout": "art", "art": "importar"}}]), "debe aceptar"
+import arte
+for n in arte.ARTS:
+    assert arte.bg_fn(n)(1.0).size == (1080, 1920), n
+print("director y arte OK")

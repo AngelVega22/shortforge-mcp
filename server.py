@@ -12,6 +12,7 @@ from mcp.server.fastmcp import FastMCP
 
 import animations
 import engine
+import director
 import publicar
 import qa
 import scenes
@@ -438,7 +439,8 @@ def make_animation(kind: str, spec: dict = None, folder: str = "", name: str = "
 def compose_video(segments: list, folder: str = "", script: str = "", title: str = "", style: str = "viral",
                   narrate: bool = True, voice_file: str = "", voice_sample: str = "", music: str = "",
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
-                  language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0) -> dict:
+                  language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
+                  director_check: bool = True) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -447,11 +449,19 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
       {"gen": "FRASE OPCIONAL", "dur": 3}                 fondo animado del estilo con texto grande
       cualquier segmento acepta "say": "frase que se dice ahi" -> la duracion se ajusta sola a la voz real (sincronia exacta)
       {"scene": {"layout": "phone", "image": "captura.png", "extras": ["2728"]}, "dur": 3}   escena viral (phone/stat/bigword/photo/logo)
+      cualquier segmento acepta "muestra": "importar" (lo que enseña de verdad). REGLA DEL DIRECTOR: si la frase habla de algo que
+      la pantalla no muestra (ej. dice "migracion" y se ve una captura cualquiera) se rechaza antes de generar la voz
+      (director_check=False para saltarla). Artes de UI: importar | vista_previa | deshacer; ambiente: noche | papeles | paisaje.
     script: si lo das, se locuta (voz clonada) con subtitulos sobre todo el video; si no, solo musica/animaciones."""
     folder = _folder(folder)
     preset = PRESETS.get(style, PRESETS["viral"])
     theme, tdur = preset["theme"], 0.25
     segments = [dict(sg) for sg in segments]
+    if director_check:
+        problems = director.check(segments)
+        if problems:
+            return {"error": "El director rechazo el guion visual: lo que se dice no se ve en pantalla. Corrige y reintenta.",
+                    "incoherencias": problems}
     if any(sg.get("say") for sg in segments):  # SINCRONIA: cada segmento dura lo que tarda su frase en la voz real
         if not script:
             script = " ".join(sg["say"] for sg in segments if sg.get("say"))
@@ -747,7 +757,8 @@ def _patch_chatterbox():
 
 def _tts_text(text, language="es"):
     """Escribe como se pronuncia: dominios y simbolos que el TTS lee mal o se come."""
-    t = re.sub(r"\.(com|net|org|io|app|es|mx|co)\b", lambda m: (" punto " if language == "es" else " dot ") + m.group(1), text)
+    t = re.sub(r"(?i)\bcalendly\b", "Calendli", text)  # asi lo dice un hispanohablante
+    t = re.sub(r"\.(com|net|org|io|app|es|mx|co)\b", lambda m: (" punto " if language == "es" else " dot ") + m.group(1), t)
     return t.replace("&", " y " if language == "es" else " and ").replace("%", " por ciento" if language == "es" else " percent")
 
 

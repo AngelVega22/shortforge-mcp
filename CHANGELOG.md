@@ -26,3 +26,7 @@
 - `arte.py`: fondos ilustrados (`noche`, `papeles`, `paisaje`) usables con `layout: "art"` o `art` en escenas phone/logo.
 - `publicar.py` + herramienta `publicar_video`: portada propia (9:16 y 3:4), descripcion, hashtags e instrucciones de subida; se genera sola tras cada video (`publicar` en la respuesta, archivo `*_publicar.md`). Subagente `short-publicador`.
 - Sin destello blanco en el primer fotograma (salia como miniatura lavada).
+- Subagente `short-director` (director creativo) y `director.py`: regla 'lo que dices es lo que se ve'; `compose_video` rechaza guiones visuales incoherentes antes de generar la voz.
+- Artes de UI para explicar la migracion: `importar`, `vista_previa`, `deshacer`.
+- README: tutorial paso a paso con imagenes, uso con otras IAs/clientes MCP y sin MCP; `cli.py check` y `cli.py compose`.
+- Ventana (launcher): pestanas Crear / Conectar IA / Ayuda, miniatura del resultado, boton de descripcion, opcion 'Otra IA'.

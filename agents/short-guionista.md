@@ -58,3 +58,6 @@ Si pides datos que faltan en la ficha de marca, devuelve primero una linea `FALT
 - Hay algun dato que no este en la ficha? Quitalo.
 - Cabe en la duracion pedida a 2,3 palabras por segundo?
 - Suena como hablaria una persona real, o como un folleto? Si es folleto, reescribe.
+
+## Con el director
+El guion pasa por `short-director` antes de generarse. Escribe cada frase pensando en que imagen la demuestra (artes `importar`, `vista_previa`, `deshacer`, `noche`, `papeles`, `paisaje` o una captura real) y marca ESCENAS con esa imagen. Si hablas de migracion, la escena la muestra.

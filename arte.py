@@ -12,7 +12,7 @@ import animations as A
 W, H = 1080, 1920
 NAVY, NAVY2, CORAL, CREAM = (47, 74, 124), (14, 22, 46), (224, 96, 68), (246, 240, 228)
 SAGE, SKY, SUN, WOOD = (140, 170, 150), (120, 150, 200), (245, 196, 90), (96, 62, 56)
-ARTS = ("noche", "papeles", "paisaje")
+ARTS = ("noche", "papeles", "paisaje", "importar", "vista_previa", "deshacer")
 
 
 def _gradient(top, bottom, h=H, w=W):
@@ -257,12 +257,159 @@ def _paisaje():
     return fn
 
 
-_BUILD = {"noche": _noche, "papeles": _papeles, "paisaje": _paisaje}
+# ------------------------------------------------------------------ MIGRACION: lo que dice la voz, mostrado
+# Mockups sencillos (sin nombres ni cifras inventadas) para explicar la importacion de datos.
+INK = (31, 41, 55)
+
+
+def _card(dr, box, fill=(255, 255, 255, 255), r=34, outline=(229, 224, 216, 255), shadow=True):
+    x0, y0, x1, y1 = box
+    if shadow:
+        dr.rounded_rectangle([x0, y0 + 10, x1, y1 + 10], r, fill=(31, 41, 55, 28))
+    dr.rounded_rectangle(box, r, fill=fill, outline=outline, width=3)
+
+
+def _text(im, xy, txt, size, fill=INK, anchor="la"):
+    ImageDraw.Draw(im).text(xy, txt, font=A.font(size), fill=fill, anchor=anchor)
+
+
+def _ease(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def _cream_bg():
+    return _gradient((250, 246, 238), (240, 232, 216))
+
+
+def _kura_badge(im, cx, cy, size=170):
+    def d(dr, s):
+        dr.rounded_rectangle([0, 0, size * s, size * s], 44 * s, fill=NAVY + (255,))
+        dr.rounded_rectangle([size * s * .28, size * s * .2, size * s * .4, size * s * .8], 8 * s, fill=(255, 255, 255, 255))
+        dr.polygon([(size * s * .42, size * s * .5), (size * s * .74, size * s * .2), (size * s * .8, size * s * .3), (size * s * .56, size * s * .52),
+                    (size * s * .8, size * s * .72), (size * s * .72, size * s * .8)], fill=(255, 255, 255, 255))
+    _put(im, _ss(d, (size, size)), cx, cy)
+
+
+SOURCES = (("Excel", (33, 115, 70)), ("Google Sheets", (15, 157, 88)), ("Google Calendar", (66, 133, 244)), ("Calendly", (0, 107, 255)))
+
+
+def _importar():
+    bg = _cream_bg()
+    oy = 140  # baja todo el dibujo para centrarlo
+    stat = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for i, (name, col) in enumerate(SOURCES):
+        y = 330 + oy + i * 150
+
+        def card(dr, s, y=y, col=col):
+            _card(dr, (50 * s, y * s, 560 * s, (y + 118) * s), r=30 * s)
+            dr.rounded_rectangle([76 * s, (y + 26) * s, 142 * s, (y + 92) * s], 16 * s, fill=col + (255,))
+        stat.alpha_composite(_ss(card))
+        _text(stat, (170, y + 59), name, 40, INK, "lm")
+
+    def dest(dr, s):
+        _card(dr, (650 * s, (430 + oy) * s, 1030 * s, (930 + oy) * s), fill=(255, 255, 255, 255), r=44 * s)
+        for k in range(3):
+            dr.rounded_rectangle([685 * s, (690 + oy + k * 70) * s, 995 * s, (744 + oy + k * 70) * s], 22 * s, fill=(237, 232, 248, 255))
+    stat.alpha_composite(_ss(dest))
+    for k, lab in enumerate(("Pacientes", "Agenda", "Ingresos")):
+        _text(stat, (840, 717 + oy + k * 70), lab, 32, NAVY, "mm")
+    _text(stat, (540, 1040 + oy), "Todo lo que ya tienes,", 46, NAVY, "mm")
+    _text(stat, (540, 1100 + oy), "en un solo lugar", 46, CORAL, "mm")
+    ty = 600 + oy  # punto de llegada
+
+    def fn(t):
+        im = bg.copy()
+        im.alpha_composite(stat)
+        dr = ImageDraw.Draw(im)
+        _kura_badge(im, 840, 520 + oy, 130)
+        _text(im, (840, 625 + oy), "Kuramente", 36, NAVY, "mm")
+        for i in range(4):
+            y = 330 + oy + i * 150 + 59
+            dr.line([(560, y), (650, ty)], fill=(205, 198, 184, 255), width=4)
+            for k in range(3):
+                u = ((t * 0.55 + i * 0.21 + k / 3) % 1.0)
+                x = 560 + 90 * u
+                yy = y + (ty - y) * u
+                r = 10 if 0.1 < u < 0.9 else 4
+                dr.ellipse([x - r, yy - r, x + r, yy + r], fill=CORAL + (255,))
+        return im.convert("RGB")
+    return fn
+
+
+def _vista_previa():
+    bg = _cream_bg()
+    rows = 6
+
+    def card(dr, s):
+        _card(dr, (70 * s, 330 * s, 1010 * s, 1230 * s), r=44 * s)
+        dr.rounded_rectangle([70 * s, 330 * s, 1010 * s, 450 * s], 44 * s, fill=NAVY + (255,))
+        dr.rectangle([70 * s, 400 * s, 1010 * s, 450 * s], fill=NAVY + (255,))
+        for i in range(rows):
+            y = 490 + i * 100
+            dr.rounded_rectangle([110 * s, y * s, 970 * s, (y + 78) * s], 18 * s, fill=(247, 244, 238, 255))
+        dr.rounded_rectangle([110 * s, 1130 * s, 970 * s, 1210 * s], 26 * s, fill=CORAL + (255,))
+    stat = _ss(card)
+    _text(stat, (110, 390), "Vista previa", 44, (255, 255, 255), "lm")
+    _text(stat, (970, 390), "antes de guardar", 30, (200, 210, 235), "rm")
+    _text(stat, (540, 1170), "Confirmar importación", 38, (255, 255, 255), "mm")
+    widths = (360, 300, 420, 330, 390, 280)
+
+    def fn(t):
+        im = bg.copy()
+        im.alpha_composite(stat)
+        dr = ImageDraw.Draw(im)
+        for i in range(rows):
+            y = 490 + i * 100
+            dr.rounded_rectangle([140, y + 26, 140 + widths[i], y + 52], 12, fill=(205, 198, 184, 255))
+            dr.rounded_rectangle([140 + widths[i] + 24, y + 26, 140 + widths[i] + 24 + 120, y + 52], 12, fill=(225, 219, 207, 255))
+            u = _ease((t - 0.5 - i * 0.35) / 0.35)
+            if u > 0:
+                r = 26 * u
+                cx, cy = 925, y + 39
+                dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(61, 131, 97, 255))
+                if u > 0.7:
+                    dr.line([(cx - 11, cy), (cx - 3, cy + 9), (cx + 12, cy - 9)], fill=(255, 255, 255, 255), width=6, joint="curve")
+        return im.convert("RGB")
+    return fn
+
+
+def _deshacer():
+    bg = _cream_bg()
+
+    def card(dr, s):
+        _card(dr, (90 * s, 360 * s, 990 * s, 1180 * s), r=48 * s)
+        dr.rounded_rectangle([150 * s, 940 * s, 930 * s, 1070 * s], 40 * s, fill=NAVY + (255,))
+    stat = _ss(card)
+    _text(stat, (540, 560), "Importación lista", 56, NAVY, "mm")
+    _text(stat, (540, 1005), "↩  Deshacer", 54, (255, 255, 255), "mm")
+    _text(stat, (540, 1124), "disponible por 7 días", 36, (92, 87, 72), "mm")
+
+    def fn(t):
+        im = bg.copy()
+        im.alpha_composite(stat)
+        dr = ImageDraw.Draw(im)
+        u = _ease(t / 0.6)
+        r = 58 * u
+        dr.ellipse([540 - r, 440 - r, 540 + r, 440 + r], fill=(61, 131, 97, 255))
+        if u > 0.8:
+            dr.line([(540 - 22, 440), (540 - 6, 458), (540 + 28, 420)], fill=(255, 255, 255, 255), width=12, joint="curve")
+        for i in range(7):  # 7 casillas de dias que se van llenando
+            x = 540 + (i - 3) * 118
+            on = ((t * 1.3) % 8.4) > i + 0.6
+            dr.rounded_rectangle([x - 46, 700, x + 46, 800], 22, fill=(CORAL if on else (237, 232, 248)) + (255,))
+            _text(im, (x, 750), str(i + 1), 42, (255, 255, 255) if on else NAVY, "mm")
+        return im.convert("RGB")
+    return fn
+
+
+_BUILD = {"noche": _noche, "papeles": _papeles, "paisaje": _paisaje,
+          "importar": _importar, "vista_previa": _vista_previa, "deshacer": _deshacer}
 _CACHE = {}
 
 
 def bg_fn(name):
-    """Devuelve fn(t) -> imagen RGB del arte `name` (noche | papeles | paisaje)."""
+    """Devuelve fn(t) -> imagen RGB del arte `name` (noche | papeles | paisaje | importar | vista_previa | deshacer)."""
     if name not in _BUILD:
         raise ValueError(f"arte debe ser uno de {list(_BUILD)}")
     if name not in _CACHE:

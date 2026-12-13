@@ -51,4 +51,11 @@ def check(segments):
             need = sorted(set().union(*[ok for _, ok in hits]))
             issues.append({"segmento": i + 1, "frase": say, "muestra": sorted(have),
                            "arreglo": f"la frase habla de algo que no se ve: usa un arte/escena de {need} o declara 'muestra' si la imagen lo enseña de verdad"})
+    # el producto va al final: nada de vender antes de que el problema duela
+    n = len(segments)
+    marca = re.compile(r"\bkuramente\b")
+    for i, sg in enumerate(segments[: max(n - 2, 0)]):
+        if sg.get("say") and marca.search(_norm(sg["say"])):
+            issues.append({"segmento": i + 1, "frase": sg["say"], "muestra": [],
+                           "arreglo": "regla del director: habla del PROBLEMA primero; la marca solo en las ultimas 2 escenas"})
     return issues

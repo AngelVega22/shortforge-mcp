@@ -24,6 +24,12 @@ Cada frase del guion lleva una imagen que la DEMUESTRA, no que la acompana de le
 - Prueba del primer segundo: el primer fotograma ya dice de que trata (palabra o imagen), sin blanco ni animacion a medias.
 `compose_video` aplica esta regla solo (director.py) y rechaza el guion visual antes de gastar voz.
 
+## 2b. Regla viral: problema primero, producto al final
+- 75-80 % del video es el PROBLEMA (el publico se reconoce, siente, se queda). La marca aparece solo en el ultimo 20 %.
+- Gancho = una pregunta incomoda o una verdad que duele en 2 segundos, sin marca ni funciones.
+- Nada de "con X puedes..." antes de la mitad. Si el problema no duele solo, el video no funciona.
+- `director.py` rechaza la marca antes de las 2 ultimas escenas.
+
 ## 3. Storyboard obligatorio
 Antes de renderizar entrega una tabla: n | frase (`say`) | que se ve (arte/captura/muestra) | por que lo demuestra.
 Las escenas duran lo que dura su frase; ninguna imagen decorativa sin frase.

@@ -61,3 +61,6 @@ Si pides datos que faltan en la ficha de marca, devuelve primero una linea `FALT
 
 ## Con el director
 El guion pasa por `short-director` antes de generarse. Escribe cada frase pensando en que imagen la demuestra (artes `importar`, `vista_previa`, `deshacer`, `noche`, `papeles`, `paisaje` o una captura real) y marca ESCENAS con esa imagen. Si hablas de migracion, la escena la muestra.
+
+## Problema primero
+El 75-80 % del guion es el problema; la marca solo entra en las ultimas 2 frases (el director lo rechaza si no).

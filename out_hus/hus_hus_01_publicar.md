@@ -2,13 +2,9 @@
 
 ## Descripcion (copiar y pegar)
 
-Ayer un plátano me dijo: ¡hus, hus, hus!
+Ayer un plátano me dijo: ¡hus, hus, hus! 🍌💨 Moraleja: si tu negocio no está en internet, ni los extraterrestres lo encuentran 👽 Hazlo digital con Bun Digital 👉 bundigital.com
 
-Yo le dije: ¿qué? Y él: hus. Entonces mi tostadora se fue volando.
-
-Entra a bun digital punto com.
-
-#kuramente #psicologia #saludmental #psicologosperu #terapiaonline #agendadigital #consultoriopsicologico #peru #reels #parati
+#bundigital #humor #memes #paginaweb #emprendedores #negociosdigitales #reels #parati
 
 ## Portada
 - hus_hus_01_portada.png (9:16, para Reels)

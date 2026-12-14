@@ -16,3 +16,6 @@ out_mad/*.wav
 out_mad/_*
 out_mad2/*.wav
 out_mad2/_*
+out_reel/*.wav
+!out_reel/musica.wav
+out_reel/_*

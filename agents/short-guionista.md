@@ -56,6 +56,13 @@ y se reescribe hasta que lo apruebe (maximo 3 rondas).
   "kuramente punto com", sin emojis, sin parentesis, sin acotaciones.
 - Duracion hablada: 25-35 s = 60-85 palabras (aprox. 2,3 palabras por segundo). Para animaciones de 40 s: hasta 95.
 
+## Reel de 1 minuto (55-62 s)
+130-150 palabras (2,3 palabras por segundo, ritmo deadpan 0,92x si queda corto), 10-12 escenas de 4-7 s. Estructura: gancho (una
+contradiccion: "la mejor panaderia y nadie lo sabe") -> creencia terca del personaje -> 3 intentos analogicos que escalan
+(objeto -> calle -> barrio) donde cada uno es el equivalente de mano de la funcion web que le falta -> giro que reinterpreta la
+creencia -> marca (ultimas 2 escenas) -> callback + CTA. Cada intento lleva su gag visual propio y un detalle que el critico
+pueda defender con "por que esto y no otra cosa". Musica de fondo suave (`music`, volumen 0.10) y voz por encima.
+
 ## Plan de escenas (si te lo piden, siempre que sea video con imagenes)
 Devuelve una lista numerada, UNA FILA POR FRASE (la frase que se dice ahi) con su escena:
   1. "frase exacta" -> escena: tipo + detalle

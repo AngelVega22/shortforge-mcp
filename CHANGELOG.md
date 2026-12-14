@@ -35,3 +35,4 @@
 - Subagente `short-tendencias` (valida trends vigentes y que el guion respete su formula) + ficha `examples/tendencias/huss_huss_huss.md`; `short-guionista` con modo trend (historia con personaje, escalada y remate).
 - Escenas stickman 2D (`stickman.py`), efecto `hus`, `sfx` por segmento, `voice_exaggeration`/`voice_cfg`, Whisper por ffmpeg (subtitulos sincronizados), entrega obligatoria de archivos al chat.
 - Subagente `short-critico` (critico de guion/humor: logica comica, reconocible, escalada, giro, callback) y orden de revision guionista -> critico -> tendencias -> director.
+- Reel de 1 minuto (guia en `short-guionista`), musica de fondo sintetizada (`scenes.groove`) mezclada baja, objetos stickman nuevos (letrero, telefono con cable, palomas, pan, flecha, gorro de chef).

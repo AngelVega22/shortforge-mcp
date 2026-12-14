@@ -252,6 +252,10 @@ def draw_actor(layer, a, t, sc_in=1.0):
         d.rectangle([hc[0] - 1.25 * r, hc[1] - 0.95 * r, hc[0] + 1.25 * r, hc[1] - 0.75 * r], fill=hc2, outline=col, width=lw // 2)
         d.rectangle([hc[0] - 0.8 * r, hc[1] - 2.2 * r, hc[0] + 0.8 * r, hc[1] - 0.8 * r], fill=hc2, outline=col, width=lw // 2)
         d.rectangle([hc[0] - 0.8 * r, hc[1] - 1.2 * r, hc[0] + 0.8 * r, hc[1] - 1.0 * r], fill=(230, 60, 60))
+    elif hat == "chef":  # gorro de panadero
+        d.ellipse([hc[0] - 1.0 * r, hc[1] - 2.0 * r, hc[0] + 1.0 * r, hc[1] - 0.8 * r], fill=(255, 255, 255), outline=col, width=lw // 2)
+        d.rectangle([hc[0] - 0.8 * r, hc[1] - 1.1 * r, hc[0] + 0.8 * r, hc[1] - 0.7 * r], fill=(255, 255, 255), outline=col, width=lw // 2)
+        d.arc([hc[0] - 0.5 * r, hc[1] + 0.35 * r, hc[0] + 0.5 * r, hc[1] + 0.85 * r], 200, 340, fill=col, width=lw // 2)  # bigote
     elif hat == "hair":
         for k in range(5):
             ang = math.radians(-70 + k * 35)
@@ -562,6 +566,39 @@ def draw_prop(layer, p, t):
         for i in range(3):
             u = (lt * 0.7 + i / 3) % 1
             _txt(d, (x + 40 * SS * i + 30 * SS * u, y - 160 * SS * u - 40 * SS * i), "Z", (60 + 34 * i) * z, (90, 110, 200))
+    elif k == "sign":  # letrero grande sobre dos postes (puede volar con x_to/y_to)
+        z2 = z * SS
+        w, h = 520 * z2, 190 * z2
+        d.line([x - w / 3, y + h / 2, x - w / 3, y + h / 2 + 260 * z2], fill=INK, width=int(14 * z2))
+        d.line([x + w / 3, y + h / 2, x + w / 3, y + h / 2 + 260 * z2], fill=INK, width=int(14 * z2))
+        _rr(d, [x - w / 2, y - h / 2, x + w / 2, y + h / 2], 24 * z2, (255, 214, 70))
+        _txt(d, (x, y), p.get("text", "PANADERÍA"), 62 * z, INK)
+    elif k == "oldphone":  # telefono con cable
+        z2 = z * SS
+        _rr(d, [x - 120 * z2, y - 40 * z2, x + 120 * z2, y + 70 * z2], 30 * z2, (200, 60, 60))
+        _rr(d, [x - 140 * z2, y - 90 * z2, x + 140 * z2, y - 50 * z2], 20 * z2, (150, 40, 40))
+        d.arc([x + 90 * z2, y - 10 * z2, x + 300 * z2, y + 200 * z2], 270, 90, fill=INK, width=int(8 * z2))
+        d.ellipse([x - 40 * z2, y - 8 * z2, x + 40 * z2, y + 52 * z2], fill=(255, 255, 255), outline=INK, width=SS * 4)
+        sh = 6 * math.sin(lt * 30) if p.get("ring") else 0
+        d.line([x - 150 * z2 + sh, y - 110 * z2, x + 150 * z2 - sh, y - 110 * z2], fill=(255, 90, 90), width=int(8 * z2)) if p.get("ring") else None
+    elif k == "bread":
+        z2 = z * SS
+        d.ellipse([x - 120 * z2, y - 60 * z2, x + 120 * z2, y + 60 * z2], fill=(226, 160, 80), outline=INK, width=SS * 6)
+        for i in range(3):
+            d.arc([x - 70 * z2 + i * 46 * z2, y - 40 * z2, x - 20 * z2 + i * 46 * z2, y + 30 * z2], 240, 330, fill=(150, 90, 40), width=int(7 * z2))
+    elif k == "pigeon":
+        z2 = z * SS
+        fl = 40 * math.sin(lt * 12) * z2
+        d.ellipse([x - 70 * z2, y - 40 * z2, x + 70 * z2, y + 40 * z2], fill=(190, 196, 210), outline=INK, width=SS * 5)
+        d.ellipse([x + 40 * z2, y - 70 * z2, x + 100 * z2, y - 10 * z2], fill=(190, 196, 210), outline=INK, width=SS * 5)
+        d.ellipse([x + 70 * z2, y - 52 * z2, x + 82 * z2, y - 40 * z2], fill=INK)
+        d.polygon([(x + 98 * z2, y - 42 * z2), (x + 126 * z2, y - 34 * z2), (x + 98 * z2, y - 28 * z2)], fill=(255, 170, 60))
+        d.polygon([(x - 20 * z2, y - 10 * z2), (x - 90 * z2, y - 70 * z2 - fl), (x + 30 * z2, y - 30 * z2)], fill=(160, 168, 186), outline=INK)
+        d.polygon([(x - 70 * z2, y), (x - 130 * z2, y + 20 * z2), (x - 70 * z2, y + 30 * z2)], fill=(160, 168, 186), outline=INK)
+    elif k == "arrow":
+        z2 = z * SS
+        d.polygon([(x - 140 * z2, y - 30 * z2), (x + 40 * z2, y - 30 * z2), (x + 40 * z2, y - 80 * z2), (x + 150 * z2, y), (x + 40 * z2, y + 80 * z2), (x + 40 * z2, y + 30 * z2), (x - 140 * z2, y + 30 * z2)],
+                  fill=(255, 90, 90), outline=INK)
     elif k == "money":
         for i in range(5):
             u = (lt * 0.8 + i * 0.2) % 1

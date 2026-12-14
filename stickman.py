@@ -544,6 +544,20 @@ def draw_prop(layer, p, t):
         if prog > 0.1:
             d.rectangle([x - 190 * z2, y - 116 * z2, x - 190 * z2 + 360 * z2 * min(prog * 1.5, 1), y - 90 * z2], fill=(255, 255, 255))
         d.polygon([(x - 280 * z2, y + 70 * z2), (x + 280 * z2, y + 70 * z2), (x + 250 * z2, y + 104 * z2), (x - 250 * z2, y + 104 * z2)], fill=(190, 196, 214), outline=INK)
+    elif k == "router":
+        z2 = z * SS
+        for ox in (-70, 70):
+            d.line([x + ox * z2, y - 40 * z2, x + ox * 1.5 * z2, y - 190 * z2], fill=INK, width=int(10 * z2))
+        _rr(d, [x - 150 * z2, y - 50 * z2, x + 150 * z2, y + 50 * z2], 16 * z2, (50, 54, 70))
+        for i in range(4):
+            on = int(lt * 8 + i * 3) % 4 != 0
+            d.ellipse([x - 100 * z2 + i * 56 * z2 - 9 * z2, y - 9 * z2, x - 100 * z2 + i * 56 * z2 + 9 * z2, y + 9 * z2], fill=(255, 70, 70) if on else (70, 70, 80))
+    elif k == "searchbar":
+        z2 = z * SS
+        _rr(d, [x - 300 * z2, y - 55 * z2, x + 300 * z2, y + 55 * z2], 55 * z2, (255, 255, 255))
+        d.ellipse([x - 270 * z2, y - 22 * z2, x - 226 * z2, y + 22 * z2], outline=INK, width=int(7 * z2))
+        d.line([x - 232 * z2, y + 18 * z2, x - 212 * z2, y + 40 * z2], fill=INK, width=int(8 * z2))
+        _txt(d, (x + 20 * z2, y), p.get("text", "buscar..."), 46 * z, (110, 116, 130))
     elif k == "money":
         for i in range(5):
             u = (lt * 0.8 + i * 0.2) % 1

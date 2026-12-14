@@ -12,3 +12,5 @@ out_hus/*.wav
 out_hus/_*
 out_pueblo/*.wav
 out_pueblo/_*
+out_mad/*.wav
+out_mad/_*

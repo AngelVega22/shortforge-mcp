@@ -558,6 +558,10 @@ def draw_prop(layer, p, t):
         d.ellipse([x - 270 * z2, y - 22 * z2, x - 226 * z2, y + 22 * z2], outline=INK, width=int(7 * z2))
         d.line([x - 232 * z2, y + 18 * z2, x - 212 * z2, y + 40 * z2], fill=INK, width=int(8 * z2))
         _txt(d, (x + 20 * z2, y), p.get("text", "buscar..."), 46 * z, (110, 116, 130))
+    elif k == "zzz":
+        for i in range(3):
+            u = (lt * 0.7 + i / 3) % 1
+            _txt(d, (x + 40 * SS * i + 30 * SS * u, y - 160 * SS * u - 40 * SS * i), "Z", (60 + 34 * i) * z, (90, 110, 200))
     elif k == "money":
         for i in range(5):
             u = (lt * 0.8 + i * 0.2) % 1

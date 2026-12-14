@@ -33,6 +33,12 @@ Una historia cuenta algo cuando tiene:
 Plantilla "En este pueblo": 1) "En este pueblo todos [X], menos yo." 2) "Ellos no tienen [talento/idea]. Yo [mi cosa]."
 3) "Hus, hus, hus." (el esfuerzo) 4) escalada con detalle absurdo 5) giro 6) marca + "Hus, hus, hus." final.
 
+## Humor con logica (regla critica)
+Lo aleatorio no es gracioso. Todo golpe absurdo debe nacer del problema del publico y exagerarlo: si el problema es "mi web
+es lenta", el exceso gira alrededor de esperar, internet y no ser encontrado (no de una tostadora). Antes de escribir cada
+golpe responde: "por que ESTO y no otra cosa?". Cierra con un callback. Despues de escribir, el guion PASA por `short-critico`
+y se reescribe hasta que lo apruebe (maximo 3 rondas).
+
 ## Reglas de oro
 - **Gancho (0-2 s, maximo 10 palabras):** una escena o pregunta CONCRETA, nunca abstracta. Prohibido arrancar con
   "Hola", "Bienvenido", "Hoy te voy a contar", "Sabias que" o el nombre del producto.

@@ -90,7 +90,7 @@ Shortforge es un servidor **MCP por stdio**: cualquier cliente que lo hable pued
     }
 
 Todo lo pesado (voz, subtítulos, render) corre **local**; la IA solo decide qué hacer. Los subagentes viven en `agents/`
-(`short-guionista`, `short-tendencias`, `short-director`, `short-audio`, `short-qa`, `short-publicador`): con Claude Code cópialos a
+(`short-guionista`, `short-critico`, `short-tendencias`, `short-director`, `short-audio`, `short-qa`, `short-publicador`): con Claude Code cópialos a
 `.claude/agents/`; con otra IA pega su contenido como instrucciones del sistema. El nombre y la ubicación exacta del
 archivo de configuración varía según el programa: busca «MCP servers» en su documentación.
 
@@ -218,3 +218,5 @@ Cada herramienta que genera un video devuelve `publicar.ENTREGAR`: la IA debe en
 
 ## Trends y memes
 El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your Meme, medios), guarda su ficha (`examples/tendencias/`) y valida que el guion cuente la historia del trend, no solo use su palabra. Ejemplo incluido: `huss_huss_huss.md`. Voz expresiva: `voice_exaggeration` / `voice_cfg` en `compose_video`.
+
+`agents/short-critico.md` es el critico de guion y de humor: rechaza el humor aleatorio (objetos sin relacion con el problema), exige escalada, giro y callback, y reescribe hasta aprobar.

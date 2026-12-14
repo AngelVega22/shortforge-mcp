@@ -34,3 +34,4 @@
 - Artes del problema con paleta propia: chat, fuga, reloj, recepcion, espera (para que cada escena se vea distinta).
 - Subagente `short-tendencias` (valida trends vigentes y que el guion respete su formula) + ficha `examples/tendencias/huss_huss_huss.md`; `short-guionista` con modo trend (historia con personaje, escalada y remate).
 - Escenas stickman 2D (`stickman.py`), efecto `hus`, `sfx` por segmento, `voice_exaggeration`/`voice_cfg`, Whisper por ffmpeg (subtitulos sincronizados), entrega obligatoria de archivos al chat.
+- Subagente `short-critico` (critico de guion/humor: logica comica, reconocible, escalada, giro, callback) y orden de revision guionista -> critico -> tendencias -> director.

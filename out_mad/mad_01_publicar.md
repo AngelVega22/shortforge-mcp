@@ -2,9 +2,13 @@
 
 ## Descripcion (copiar y pegar)
 
-Mi página web tardaba 4 minutos en abrir. Me enojé tanto que le puse una multa al router 😤 Páginas web, tiendas online y software a medida con Bun Digital 👉 bundigital.com
+Mi página web tardaba cuatro minutos en abrir.
 
-#bundigital #paginaweb #emprendedores #memes #humor #meenojetanto #negociosdigitales #tiendaonline #reels #parati
+Me enojé tanto que le puse una multa al router. Me enojé tanto que le pedí perdón a la tostadora, por si acaso. Me enojé tanto que me mudé a Google, a ver si ahí me encontraban.
+
+Entra a bun digital, punto, com.
+
+#bundigital #negociosdigitales #paginaweb #emprendedores #marketingdigital #tecnologia #humor #memes #peru #reels #parati
 
 ## Portada
 - mad_01_portada.png (9:16, para Reels)

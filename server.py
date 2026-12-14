@@ -773,6 +773,7 @@ def _patch_chatterbox():
 def _tts_text(text, language="es"):
     """Escribe como se pronuncia: dominios y simbolos que el TTS lee mal o se come."""
     t = re.sub(r"(?i)\bcalendly\b", "Calendli", text)  # asi lo dice un hispanohablante
+    t = re.sub(r"(?i)\bbun\s*digital\b", "Ban Digital", t)  # el TTS en espanol leia "Bun" como "Boom"
     t = re.sub(r"\.(com|net|org|io|app|es|mx|co)\b", lambda m: (" punto " if language == "es" else " dot ") + m.group(1), t)
     return t.replace("&", " y " if language == "es" else " and ").replace("%", " por ciento" if language == "es" else " percent")
 

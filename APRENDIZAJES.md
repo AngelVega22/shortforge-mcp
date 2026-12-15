@@ -27,6 +27,10 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - ERROR: hashtags y descripcion de otra marca (#kuramente en videos de Bun Digital). REGLA: `marca.md` en la carpeta del video con los hashtags correctos;
   revisa `_publicar.md` antes de enviar.
 
+## Stock
+- ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del
+  resultado; si dice AVISO/animado habiendo pedido stock real, reintenta antes de entregar o dilo claramente. `reel.resolve_bg` reintenta 2 veces.
+
 ## Audio
 - ERROR: musica a 17 dB bajo la voz (no se oia) y efectos muy fuertes. REGLA: musica con voz `music_volume` 0.22-0.30 (~10 dB bajo la voz); sfx 0.08-0.15.
   Comprueba `voz_sobre_musica_db` del resultado.

@@ -68,8 +68,17 @@ def resolve_bg(bg, folder, text=""):
     try:
         import stock
         got, prov = stock.find(q, os.path.join(folder, "stock"), 1, min_dur=4)
+        if not got and (stock.get_pixabay_key() or stock.get_key()):  # hay clave: reintenta (fallos de red pasajeros)
+            import time
+            for wait in (2, 5):
+                time.sleep(wait)
+                got, prov = stock.find(q, os.path.join(folder, "stock"), 1, min_dur=4)
+                if got:
+                    break
         if got:
             return {"video": got[0]}, f"{prov} (stock real)"
+        if stock.get_pixabay_key() or stock.get_key():
+            return {"proc": layers.pick_proc(q + " " + text)}, "AVISO: animado por codigo; la busqueda de stock fallo pese a tener clave (red?). Reintenta"
     except Exception:
         pass
     return {"proc": layers.pick_proc(q + " " + text)}, "animado por codigo (sin clave de Pixabay/Pexels o sin red)"

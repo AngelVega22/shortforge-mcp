@@ -31,3 +31,5 @@ out_stock/_*.wav
 *.key
 out_*/pron/
 out_*/**/*.wav
+out_tip/stock/
+out_tip/*.wav

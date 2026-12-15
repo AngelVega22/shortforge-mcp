@@ -1,0 +1,10 @@
+{"name":"tip_3_senales.mp4","voice":true,"music":"lofi","music_volume":0.25,"voice_exaggeration":0.5,
+ "scenes":[
+  {"say":"Tu negocio no tiene un problema de calidad. Tiene un problema de secreto.","text":"No es calidad. Es secreto.","hl":["secreto."],"bg":{"stock":"man thinking office window"}},
+  {"say":"Uno: cuando alguien te busca en Google, aparece tu competencia.","text":"1. Te buscan y sale tu competencia","hl":["competencia"],"bg":{"stock":"typing laptop search"}},
+  {"say":"Dos: tu horario y tu dirección viven en una historia de Instagram que desaparece en veinticuatro horas.","text":"2. Tu info dura 24 horas","hl":["24"],"bg":{"stock":"scrolling smartphone social media"}},
+  {"say":"Tres: para pedirte algo, tus clientes tienen que escribirte tres veces y esperar.","text":"3. Pedirte algo cuesta tres mensajes","hl":["tres"],"bg":{"stock":"woman waiting phone"}},
+  {"say":"No es mala suerte. Es que nadie sabe dónde encontrarte.","text":"Nadie sabe dónde encontrarte","hl":["encontrarte"],"bg":{"stock":"foggy road alone"}},
+  {"say":"Bun Digital hace páginas web y tiendas online para que te encuentren y te compren. Entra a bun digital puntocom.","text":"bundigital.com","bg":{"stock":"sunrise city skyline"},"text_pos":"lower",
+   "stick":{"actors":[],"props":[{"kind":"image","path":"logo_bundigital.png","x":0.5,"y":520,"w":760,"t0":0.2}]}}
+ ]}

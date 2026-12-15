@@ -1,0 +1,13 @@
+{"name":"demo_mito_verdad.mp4","voice":true,"music":"upbeat","music_volume":0.12,"voice_exaggeration":0.55,
+ "scenes":[
+  {"say":"Mito: mi negocio es muy chico para tener página web.","bg":"city",
+   "stick":{"actors":[{"x":0.22,"act":"think","face":"think","shirt":[255,120,60]}],"props":[{"kind":"label","x":0.5,"y":330,"text":"MITO","font":150,"t0":0.2,"color":[255,90,90]},{"kind":"shop","x":0.72,"y":1020,"size":0.75,"t0":0.5,"text":"MI NEGOCIO"}]}},
+  {"say":"Verdad: tus clientes te buscan en Google antes de escribirte.","bg":"stars",
+   "stick":{"actors":[{"x":0.22,"act":"point","face":"smile","shirt":[255,120,60]}],"props":[{"kind":"label","x":0.5,"y":330,"text":"VERDAD","font":150,"t0":0.2,"color":[90,230,150]},{"kind":"searchbar","x":0.62,"y":620,"text":"panadería cerca","t0":1.0},{"kind":"magnifier","x":0.74,"y":900,"t0":1.6,"size":0.8}]}},
+  {"say":"Si no apareces, eligen al de enfrente.","bg":"rain",
+   "stick":{"actors":[{"x":0.2,"act":"cry","face":"cry","shirt":[255,120,60]},{"x":0.7,"act":"dance","face":"happy","scale":1.5,"shirt":[70,180,120],"t0":0.8}],"props":[{"kind":"shop","x":0.52,"y":1060,"size":0.6,"t0":0.4,"text":"LA DE ENFRENTE"},{"kind":"arrow","x":0.5,"y":620,"t0":0.6,"size":0.9}]}},
+  {"say":"Una página no es un lujo. Es el letrero que no se lleva el viento.","bg":"sunrise",
+   "stick":{"actors":[{"x":0.22,"act":"jump","face":"happy","hat":"glasses","shirt":[255,120,60]}],"props":[{"kind":"window","x":0.7,"y":820,"content":"site","t0":0.4,"title":"MI NEGOCIO","url":"minegocio.com"}]}},
+  {"say":"Bun Digital hace páginas web, tiendas online y software a medida. Entra a bun digital, punto, com.","bg":{"proc":"city"},
+   "stick":{"actors":[],"props":[{"kind":"image","path":"logo_bundigital.png","x":0.5,"y":700,"w":900,"t0":0.2},{"kind":"label","x":0.5,"y":1000,"text":"bundigital.com","font":96,"t0":0.8}]}}
+ ]}

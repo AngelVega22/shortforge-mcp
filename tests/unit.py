@@ -184,25 +184,16 @@ _m = engine.mute_artifacts(_vp, [{"w": "a", "s": 0.1, "e": 0.9}, {"w": "b", "s":
 check(len(_m) == 1 and 1.3 < _m[0][0] < 1.5, "mute_artifacts silencia el ruido entre palabras")
 check(engine.mute_artifacts(_vp, [{"w": "a", "s": 0.1, "e": 0.9}, {"w": "b", "s": 2.0, "e": 2.8}]) == [], "y no toca la voz")
 
-# --- Gemini: peticion con el video en base64 y lectura de la respuesta (simulada, sin red ni clave)
-import gemini_video  # noqa: E402
+# --- inspeccion local de video (sin APIs)
+from PIL import Image  # noqa: E402
+import inspeccion  # noqa: E402
 _gv = os.path.join(d, "gv.mp4")
-ff("-f", "lavfi", "-i", "testsrc=s=320x568:d=1", "-f", "lavfi", "-i", "sine=f=440:d=1", "-shortest", "-pix_fmt", "yuv420p", _gv)
-_req = gemini_video.build_request(_gv, "")
-check(_req["contents"][0]["parts"][0]["inline_data"]["mime_type"] == "video/mp4" and "AUDIO" in _req["contents"][0]["parts"][1]["text"], "peticion Gemini con video y revision")
-_calls2 = []
-
-
-def _fake2(req, timeout=0):
-    _calls2.append(req.full_url)
-    return _R(_json.dumps({"candidates": [{"content": {"parts": [{"text": "VEREDICTO: APROBADO"}]}}]}).encode())
-
-
-_old2 = gemini_video.urllib.request.urlopen
-gemini_video.urllib.request.urlopen = _fake2
-_ans = gemini_video.analizar(_gv)
-gemini_video.urllib.request.urlopen = _old2
-check(_ans.get("respuesta") == "VEREDICTO: APROBADO" and "generativelanguage.googleapis.com" in _calls2[0], "analizar_video lee la respuesta de Gemini")
+ff("-f", "lavfi", "-i", "testsrc=s=320x568:d=3", "-f", "lavfi", "-i", "sine=f=440:d=3", "-shortest", "-pix_fmt", "yuv420p", _gv)
+_ins = inspeccion.inspeccionar(_gv, 6)
+check(os.path.exists(_ins["hoja"]) and os.path.exists(_ins["espectrograma"]), "inspeccion: hoja de fotogramas y espectrograma")
+check(_ins["duracion_s"] > 2.5 and "lufs" in _ins["sonoridad"], "inspeccion: duracion y LUFS")
+_im = Image.open(_ins["hoja"])
+check(_im.width == 270 * 6, "inspeccion: hoja de 6 columnas")
 
 print(f"OK {ok} comprobaciones")
 

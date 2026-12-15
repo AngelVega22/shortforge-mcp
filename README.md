@@ -245,7 +245,7 @@ El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your 
 
 **Musica real libre:** pistas de Kevin MacLeod (CC BY 4.0) bajo demanda: `"music": "inspired" | "heroic age" | "crossing the chasm" | "dreams become real" | "impact moderato" | "carefree"`. Se descargan a `music/` (no se versionan) y `_publicar.md` trae la atribucion que debes pegar en la descripcion.
 
-## Que Claude VEA y ESCUCHE tus videos (Gemini)
-Claude no oye audio ni ve video completo; **Gemini si**. `analizar_video(video)` (o `python cli.py ver video.mp4`) manda el video a la API de Google AI y devuelve una revision con tiempos:
-ruidos raros, pronunciacion de la marca, voz, musica, texto cortado, imagenes que no encajan, gancho y cierre. Si hay clave, `compose_video`/`make_reel` lo hacen solos y devuelven `revision_gemini`.
-Clave gratis en https://aistudio.google.com/apikey: `set_gemini_key("...")` o variable `GEMINI_API_KEY` (nunca se sube al repo). Skill de Claude Code: `.claude/skills/ver-video` (la copian los instaladores).
+## Que Claude VEA y ESCUCHE tus videos (local, sin APIs)
+`inspeccionar_video(video)` (o `python cli.py ver video.mp4`) le da a Claude ojos y oidos con datos, todo en tu PC: una **hoja de fotogramas** con tiempos y un **espectrograma** del audio
+(imagenes que Claude abre), la **transcripcion** por palabra (Whisper), **ruidos raros** entre frases, silencios largos, **LUFS/picos** y la comprobacion del nombre de la marca.
+`compose_video` y `make_reel` lo hacen solos y devuelven `inspeccion`. Skill de Claude Code: `.claude/skills/ver-video` (los instaladores la copian). Sin claves ni servicios externos.

@@ -312,8 +312,8 @@ def polish_voice(path):
     return path
 
 
-def mute_artifacts(path, words, margin=0.15, rel_db=-14.0, max_dur=1.2):
-    """Silencia los ruidos raros que el TTS deja ENTRE frases (respiros, 'mmm', balbuceos, glitches): islas de audio cortas y bajas
+def find_artifacts(path, words, margin=0.15, rel_db=-14.0, max_dur=1.2, mute=False):
+    """Encuentra (y con mute=True silencia) los ruidos raros que el TTS deja ENTRE frases (respiros, 'mmm', balbuceos, glitches): islas de audio cortas y bajas
     que no coinciden con ninguna palabra reconocida por Whisper. Devuelve la lista de (inicio, fin, nivel_dB) silenciadas."""
     import numpy as np
     import wave
@@ -350,10 +350,11 @@ def mute_artifacts(path, words, margin=0.15, rel_db=-14.0, max_dur=1.2):
         if not overlaps and (e_ - s) < max_dur and l < peak + rel_db:
             i0, i1 = max(int(s * sr) - int(0.02 * sr), 0), min(int(e_ * sr) + int(0.03 * sr), len(a))
             fade = int(0.02 * sr)
-            a[i0:i1] = 0.0
-            a[max(i0 - fade, 0):i0] *= np.linspace(1, 0, min(fade, i0)) if i0 > 0 else 1
+            if mute:
+                a[i0:i1] = 0.0
+                a[max(i0 - fade, 0):i0] *= np.linspace(1, 0, min(fade, i0)) if i0 > 0 else 1
             muted.append((round(s, 2), round(e_, 2), round(l - peak, 1)))
-    if muted:
+    if muted and mute:
         tmp = path + ".clean.wav"
         with wave.open(tmp, "wb") as w:
             w.setnchannels(1)
@@ -362,6 +363,11 @@ def mute_artifacts(path, words, margin=0.15, rel_db=-14.0, max_dur=1.2):
             w.writeframes((np.clip(a, -1, 1) * 32767).astype("<i2").tobytes())
         os.replace(tmp, path)
     return muted
+
+
+def mute_artifacts(path, words, margin=0.15, rel_db=-14.0, max_dur=1.2):
+    """Silencia los ruidos raros del TTS entre frases (ver find_artifacts). Devuelve lo silenciado."""
+    return find_artifacts(path, words, margin, rel_db, max_dur, mute=True)
 
 
 def speech_end(path):

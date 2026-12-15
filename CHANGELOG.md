@@ -41,4 +41,4 @@
 - Cache de voz (misma frase y ajustes no se regenera). `compose_video`: `subtitles`, `music="none"`, muestra de voz por defecto tambien en la sincronia por frase.
 - Subagente `short-productor` (tanda diaria de 3 videos, calendario), formatos nuevos en `short-guionista`, direccion de stock/musica en `short-director`.
 - Stock con varios proveedores: Pixabay (nuevo, `set_stock_key`) y Pexels; sin claves, clips propios o fondos animados.
-- `analizar_video` / `set_gemini_key` / `cli.py ver` + skill `ver-video`: Gemini ve y escucha el video; revision automatica en `compose_video`/`make_reel` si hay clave (`revision_gemini`).
+- `inspeccionar_video` / `cli.py ver` + skill `ver-video` + `inspeccion.py`: inspeccion LOCAL de cada video (hoja de fotogramas, espectrograma, transcripcion, ruidos, LUFS, marca), automatica en `compose_video`/`make_reel`. Sin APIs externas.

@@ -44,6 +44,9 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - ERROR: "sonidos raros de fondo": el TTS deja respiros, balbuceos y glitches en los huecos entre frases (islas de audio bajas y cortas que no son palabras). REGLA: toda voz pasa por
   `engine.mute_artifacts` (silencia solo lo que Whisper no reconoce como palabra); revisa el espectrograma si el usuario oye algo raro.
 
+- ERROR: dar videos por buenos sin haberlos escuchado (Claude no oye audio). REGLA: si hay clave de Gemini, pasa CADA video por `analizar_video` antes de entregarlo y reporta lo que
+  Gemini oyo y vio con tiempos; si no hay clave, dilo ("no pude escuchar el audio") y usa Whisper/espectrograma para lo medible.
+
 ## Stock
 - ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del
   resultado; si dice AVISO/animado habiendo pedido stock real, reintenta antes de entregar o dilo claramente. `reel.resolve_bg` reintenta 2 veces.

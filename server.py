@@ -598,6 +598,15 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     if skipped_music:
         extra["audios_descartados_como_musica"] = skipped_music  # tenian voz hablada
     extra["publicar"] = _pack(out, folder, title or cta, script, cta)
+    try:  # si hay clave de Gemini, el video se REVISA viendolo y escuchandolo antes de entregarlo (desactivar con GEMINI_REVIEW=0)
+        import gemini_video
+        if gemini_video.get_key() and os.environ.get("GEMINI_REVIEW", "1") != "0":
+            rv = gemini_video.analizar(out)
+            extra["revision_gemini"] = rv.get("respuesta") or {"error": rv.get("error")}
+        else:
+            extra["revision_gemini"] = "sin clave de Gemini: no se pudo ESCUCHAR el video (set_gemini_key). Revisa audio con Whisper/espectrograma."
+    except Exception as e:
+        extra["revision_gemini"] = {"error": str(e)[:200]}
     return {**res, "previews": _previews(out, folder, d), "segmentos": n, "qa": report, **extra}
 
 
@@ -696,6 +705,24 @@ def registrar_aprendizaje(error: str, regla: str, comprobacion: str = "", seccio
     txt = "".join(parts)
     open(p, "w", encoding="utf-8").write(txt)
     return {"ok": True, "archivo": p, "seccion": seccion}
+
+
+@mcp.tool()
+def analizar_video(video: str, pregunta: str = "", model: str = "") -> dict:
+    """VE Y ESCUCHA un video con Gemini (imagen + audio + texto en pantalla) y lo revisa: ruidos raros, pronunciacion de la marca, voz, musica, texto cortado,
+    imagenes que no encajan, gancho y cierre. Sin `pregunta` hace la revision completa; con `pregunta` responde eso. Necesita clave de Google AI Studio
+    (set_gemini_key o variable GEMINI_API_KEY; gratis en aistudio.google.com/apikey). Usalo ANTES de entregar un video."""
+    import gemini_video
+    p = video if os.path.isabs(video) else os.path.join(os.getcwd(), video)
+    return gemini_video.analizar(p, pregunta, model)
+
+
+@mcp.tool()
+def set_gemini_key(key: str) -> dict:
+    """Guarda tu clave GRATIS de Google AI Studio (aistudio.google.com/apikey) en ~/.shortforge.json (nunca en el repo) para analizar_video."""
+    import gemini_video
+    gemini_video.save_key(key)
+    return {"ok": True, "nota": "Listo: analizar_video usara Gemini para ver y escuchar tus videos."}
 
 
 @mcp.tool()

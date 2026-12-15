@@ -17,6 +17,7 @@ claude mcp remove shortforge --scope user >/dev/null 2>&1 || true
 claude mcp add shortforge --scope user -- "$DIR/.venv311/bin/python" "$DIR/server.py"
 echo "[4/5] Instalando agentes..."
 mkdir -p "$HOME/.claude/agents" && cp agents/*.md "$HOME/.claude/agents/"
+mkdir -p "$HOME/.claude/skills/ver-video" && cp .claude/skills/ver-video/SKILL.md "$HOME/.claude/skills/ver-video/"
 echo "[5/5] Creando icono en el Escritorio..."
 APP="$HOME/Desktop/Shortforge.command"
 printf '#!/bin/bash\ncd "%s"\nexec "%s/.venv311/bin/python" "%s/launcher.pyw" "$@"\n' "$DIR" "$DIR" "$DIR" > "$APP"

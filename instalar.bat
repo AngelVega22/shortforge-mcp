@@ -15,6 +15,8 @@ claude mcp add shortforge --scope user -- "%PY%" "%~dp0server.py"
 echo [2/4] Instalando agentes (guionista y control de calidad)...
 if not exist "%USERPROFILE%\.claude\agents" mkdir "%USERPROFILE%\.claude\agents"
 copy /Y "%~dp0agents\*.md" "%USERPROFILE%\.claude\agents\" >nul
+if not exist "%USERPROFILE%\.claude\skills\ver-video" mkdir "%USERPROFILE%\.claude\skills\ver-video"
+copy /Y "%~dp0.claude\skills\ver-video\SKILL.md" "%USERPROFILE%\.claude\skills\ver-video\" >nul
 
 echo [3/4] Agregando "Crear short con Shortforge" al clic derecho...
 reg add "HKCU\Software\Classes\Directory\shell\Shortforge" /ve /d "Crear short con Shortforge" /f >nul

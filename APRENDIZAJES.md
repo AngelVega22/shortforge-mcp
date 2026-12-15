@@ -10,8 +10,10 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - ERROR: "entra a bun digital, punto, com" -> el TTS hacia pausas raras ("punto. com.").
   REGLA: el dominio se dice de corrido: "puntocom" (una palabra), sin comas ni puntos entre "punto" y "com". `_tts_text` lo normaliza y
   `director.check` rechaza guiones con "punto," en el texto hablado.
-- ERROR: la misma voz para todo. REGLA: los motivacionales usan la voz mas grave (`voice/muestra_grave.wav`, `voice_sample` del spec);
-  trends/memes y datos la voz normal. Las muestras viven en `voice/` y NUNCA se suben a git.
+- ERROR: elegi la voz por mi cuenta (normal en 2 de 3 videos cuando el usuario queria la SEGUNDA, la grave) sin preguntar. REGLA: si hay mas de una muestra en `voice/`
+  y el usuario no dijo cual, PREGUNTA antes de generar nada. El MCP lo exige: `_pick_voice_sample` devuelve error con la lista de voces si no esta definida
+  (explicita `voice_sample`, `Voz:` en marca.md o una sola muestra). Cuando el usuario elija, fijala en `marca.md` (`Voz: voice/muestra_grave.wav`) por proyecto/formato.
+  Si un video iba 'sin voz' y el usuario dice 'los 3 con la voz', se le agrega voz.
 
 ## Guion y humor
 - ERROR: humor aleatorio (tostadora, mudarse a Google, platano) sin relacion con el problema. REGLA: pasa por `short-critico`; cada golpe debe
@@ -30,6 +32,10 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 ## Stock
 - ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del
   resultado; si dice AVISO/animado habiendo pedido stock real, reintenta antes de entregar o dilo claramente. `reel.resolve_bg` reintenta 2 veces.
+
+- ERROR: el stock descargado de una busqueda anterior se reutilizaba para otra distinta (una estatua de Buda en "gota y piedra"). REGLA: lo descargado vive en `stock/_cache/`
+  (nombre = busqueda exacta) y solo `stock/` (tu libreria) se busca por parecido; Pixabay se ordena por RELEVANCIA de etiquetas, no por el primer resultado, y
+  `fondos[].fuente` muestra las etiquetas del clip elegido: revisalas antes de entregar.
 
 ## Audio
 - ERROR: musica a 17 dB bajo la voz (no se oia) y efectos muy fuertes. REGLA: musica con voz `music_volume` 0.22-0.30 (~10 dB bajo la voz); sfx 0.08-0.15.

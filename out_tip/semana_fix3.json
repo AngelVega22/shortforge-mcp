@@ -1,0 +1,85 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "03_frases_vgrave.mp4",
+   "voice": true,
+   "music": "motivacional",
+   "music_volume": 0.25,
+   "scenes": [
+    {
+     "text": "Nadie ve tus madrugadas. Todos ven el resultado.",
+     "hl": [
+      "madrugadas."
+     ],
+     "bg": {
+      "stock": "sunrise runner dawn"
+     }
+    },
+    {
+     "text": "Una gota no rompe la piedra. La constancia, sí.",
+     "hl": [
+      "constancia,"
+     ],
+     "bg": {
+      "stock": "water drop splash"
+     }
+    },
+    {
+     "text": "Todo negocio grande empezó sin clientes.",
+     "hl": [
+      "sin",
+      "clientes."
+     ],
+     "bg": {
+      "stock": "shop storefront"
+     }
+    },
+    {
+     "text": "Hoy no necesitas ganas. Necesitas el primer paso.",
+     "hl": [
+      "primer",
+      "paso."
+     ],
+     "bg": {
+      "stock": "walking path forest sunlight"
+     }
+    },
+    {
+     "text": "Tu primer paso puede ser tu página web.",
+     "hl": [
+      "página",
+      "web."
+     ],
+     "bg": {
+      "stock": "laptop sunrise desk"
+     },
+     "text_pos": "upper"
+    },
+    {
+     "text": "bundigital.com",
+     "text_pos": "lower",
+     "bg": {
+      "stock": "mountains clouds sunrise"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_bundigital.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 760,
+        "t0": 0.2
+       }
+      ]
+     },
+     "say": "Empieza hoy. Bun Digital puede hacer tu página web. Entra a bun digital puntocom."
+    }
+   ],
+   "voice_exaggeration": 0.5,
+   "voice_sample": "voice/muestra_grave.wav"
+  }
+ ]
+}

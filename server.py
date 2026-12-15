@@ -474,13 +474,9 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         if not script:
             script = " ".join(sg["say"] for sg in segments if sg.get("say"))
         if not voice_file:
-            sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
-            if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
-                sample = os.path.join(folder, sample)
-            elif sample and not os.path.isabs(sample) and os.path.exists(os.path.join(HERE, sample)):
-                sample = os.path.join(HERE, sample)  # p. ej. "voice/muestra_grave.wav"
-            if not sample:  # muestra por defecto del proyecto (voice/muestra.wav, nunca se sube a git)
-                sample = next((c for c in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")) if os.path.exists(c)), "")
+            sample, verr = _pick_voice_sample(folder, voice_sample)
+            if verr:
+                return verr
             vp = os.path.join(folder, "voz.wav")
             r = generate_voice(script, vp, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg)
             if "error" in r:
@@ -550,14 +546,9 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         if voice_file:
             voice = voice_file if os.path.isabs(voice_file) else os.path.join(folder, voice_file)
         else:
-            sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
-            if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
-                sample = os.path.join(folder, sample)
-            if not sample:
-                for c in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")):
-                    if os.path.exists(c):
-                        sample = c
-                        break
+            sample, verr = _pick_voice_sample(folder, voice_sample)
+            if verr:
+                return verr
             voice = os.path.join(folder, "voz.wav")
             r = generate_voice(script, voice, sample, language)
             if "error" in r:
@@ -825,7 +816,7 @@ def check_setup() -> dict:
     """Revisa que todo este listo (ffmpeg, subtitulos, voz, muestra) y dice como arreglar lo que falte."""
     import importlib.util as iu
     has = lambda m: iu.find_spec(m) is not None
-    sample = next((p for p in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a"))
+    sample = next((p for p in (os.path.join(HERE, "voice", "muestra_grave.wav"), os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a"))
                    if os.path.exists(p)), None)
     r = {"ffmpeg": bool(shutil.which("ffmpeg")), "libass_subtitulos": "subtitles" in
          subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout,
@@ -868,6 +859,43 @@ def _patch_chatterbox():
         return True
     except Exception:
         return False
+
+
+VOICE_EXT = (".wav", ".m4a", ".mp3", ".ogg", ".flac")
+
+
+def _voice_samples():
+    d = os.path.join(HERE, "voice")
+    if not os.path.isdir(d):
+        return []
+    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.lower().endswith(VOICE_EXT) and not f.startswith("_")]
+
+
+def _pick_voice_sample(folder, sample=""):
+    """Elige la muestra de voz SIN adivinar: explicita > SHORTFORGE_VOICE > `Voz:` de marca.md > la unica que hay.
+    Si hay varias y nadie eligio, devuelve error para PREGUNTAR al usuario (ver APRENDIZAJES.md)."""
+    def res(p):
+        if p and not os.path.isabs(p):
+            for base in (folder, HERE):
+                if os.path.exists(os.path.join(base, p)):
+                    return os.path.join(base, p)
+        return p
+    sample = sample or os.environ.get("SHORTFORGE_VOICE", "")
+    if sample:
+        return res(sample), None
+    for mp in (os.path.join(folder, "marca.md"), os.path.join(HERE, "marca.md")):
+        if os.path.exists(mp):
+            for line in open(mp, encoding="utf-8", errors="ignore"):
+                m = re.match(r"\s*[-*]?\s*Voz\s*:\s*(\S+)", line, re.I)
+                if m and os.path.exists(res(m.group(1))):
+                    return res(m.group(1)), None
+    vs = _voice_samples()
+    if len(vs) == 1:
+        return vs[0], None
+    if len(vs) > 1:
+        return "", {"error": "Hay varias voces y no se cual usar. PREGUNTA al usuario cual quiere (y fijala en marca.md con 'Voz: voice/archivo.wav' o con voice_sample).",
+                    "voces": [os.path.relpath(v, HERE) for v in vs]}
+    return "", None
 
 
 def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, polish, ex, cfg):

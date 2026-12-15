@@ -90,23 +90,34 @@ def save_provider_key(provider, key):
     json.dump(conf, open(CONF, "w", encoding="utf-8"))
 
 
+def _score_hit(hit, toks):
+    """Relevancia de un video de Pixabay: palabras de la busqueda presentes en sus etiquetas (+ duracion util)."""
+    tags = [t.strip().lower() for t in str(hit.get("tags", "")).split(",")]
+    blob = " ".join(tags)
+    sc = sum(2 for t in toks if t in tags) + sum(1 for t in toks if t in blob)
+    d = hit.get("duration", 0)
+    return sc + (0.5 if 6 <= d <= 40 else 0)
+
+
 def search_pixabay(query, folder, n=1, min_dur=3):
-    """Descarga hasta n videos de Pixabay (licencia Pixabay: uso comercial libre, sin atribucion). Lista vacia si no hay clave/red."""
+    """Descarga hasta n videos de Pixabay (licencia Pixabay: uso comercial libre, sin atribucion), eligiendo los MAS RELEVANTES
+    por etiquetas (no solo el primero). Guarda <video>.json con id y etiquetas. Lista vacia si no hay clave/red."""
     key = get_pixabay_key()
     if not key or not query.strip():
         return []
     os.makedirs(folder, exist_ok=True)
-    url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode({"key": key, "q": query, "per_page": 12, "safesearch": "true"})
+    url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode({"key": key, "q": query, "per_page": 24, "safesearch": "true"})
     try:
         data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "shortforge"}), timeout=20))
     except Exception:
         return []
+    toks = [t for t in re.split(r"\W+", query.lower()) if len(t) > 2]
+    hits = [h for h in data.get("hits", []) if h.get("duration", 0) >= min_dur]
+    hits.sort(key=lambda h: -_score_hit(h, toks))
     out = []
-    for v in data.get("hits", []):
-        if v.get("duration", 0) < min_dur:
-            continue
+    for v in hits:
         vids = v.get("videos", {})
-        f = vids.get("medium") or vids.get("large") or vids.get("small")  # medium = 1080p normalmente; large puede ser 4K (pesado)
+        f = vids.get("medium") or vids.get("large") or vids.get("small")  # medium = 720-1080p; large puede ser 4K (pesado)
         if not f or not f.get("url"):
             continue
         path = os.path.join(folder, re.sub(r"\W+", "_", query.lower())[:30] + f"_pixabay{v.get('id', 0)}.mp4")
@@ -114,6 +125,7 @@ def search_pixabay(query, folder, n=1, min_dur=3):
             if not os.path.exists(path):
                 with urllib.request.urlopen(urllib.request.Request(f["url"], headers={"User-Agent": "shortforge"}), timeout=90) as r, open(path, "wb") as fh:
                     fh.write(r.read())
+            json.dump({"id": v.get("id"), "tags": v.get("tags"), "query": query, "score": _score_hit(v, toks)}, open(path + ".json", "w", encoding="utf-8"))
             out.append(path)
         except Exception:
             continue

@@ -1,4 +1,4 @@
-# Publicar: tip_3_senales
+# Publicar: 01_tip_3_senales_vgrave
 
 ## Descripcion (copiar y pegar)
 
@@ -7,8 +7,8 @@ Tu negocio no tiene un problema de calidad. Tiene un problema de secreto 🤫 3 
 #bundigital #paginaweb #emprendedores #negociosdigitales #tipsdenegocio #marketingdigital #tiendaonline #pymes #reels #parati
 
 ## Portada
-- tip_3_senales_portada.png (9:16, para Reels)
-- tip_3_senales_portada_grid.png (3:4, como se ve en tu perfil)
+- 01_tip_3_senales_vgrave_portada.png (9:16, para Reels)
+- 01_tip_3_senales_vgrave_portada_grid.png (3:4, como se ve en tu perfil)
 
 ## Como subirlo (importante)
 - Meta Business Suite: elige **Reel** (Crear reel), NO 'Publicacion'. Una publicacion de feed solo acepta 4:5 a 16:9 y da 'Wrong aspect ratio' con un video 9:16.

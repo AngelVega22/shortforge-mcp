@@ -62,21 +62,27 @@ def resolve_bg(bg, folder, text=""):
                 return {k: p, **({"start": bg["start"]} if "start" in bg else {})}, "tu archivo"
             return {"proc": layers.pick_proc(p + " " + text)}, f"no existe {bg[k]}; animado por codigo"
     q = bg.get("stock", "")
-    hit = find_local(q, folder)
+    hit = find_local(q, folder)  # solo TU libreria (stock/); lo descargado va a stock/_cache y no se confunde con ella
     if hit:
         return ({"video": hit} if hit.lower().endswith(VID_EXT) else {"image": hit}), "libreria local"
     try:
         import stock
-        got, prov = stock.find(q, os.path.join(folder, "stock"), 1, min_dur=4)
+        got, prov = stock.find(q, os.path.join(folder, "stock", "_cache"), 1, min_dur=4)
         if not got and (stock.get_pixabay_key() or stock.get_key()):  # hay clave: reintenta (fallos de red pasajeros)
             import time
             for wait in (2, 5):
                 time.sleep(wait)
-                got, prov = stock.find(q, os.path.join(folder, "stock"), 1, min_dur=4)
+                got, prov = stock.find(q, os.path.join(folder, "stock", "_cache"), 1, min_dur=4)
                 if got:
                     break
         if got:
-            return {"video": got[0]}, f"{prov} (stock real)"
+            tags = ""
+            try:
+                import json as _j
+                tags = _j.load(open(got[0] + ".json", encoding="utf-8")).get("tags", "")
+            except Exception:
+                pass
+            return {"video": got[0]}, f"{prov} (stock real){' - etiquetas: ' + tags if tags else ''}"
         if stock.get_pixabay_key() or stock.get_key():
             return {"proc": layers.pick_proc(q + " " + text)}, "AVISO: animado por codigo; la busqueda de stock fallo pese a tener clave (red?). Reintenta"
     except Exception:
@@ -115,6 +121,10 @@ def build(spec, folder):
         tag = bg.get("proc")
         if tag:
             seg["muestra"] = tag
+        elif isinstance(sc.get("bg"), (str, dict)):  # fondo de stock: lo que muestra es lo que dice su busqueda (palabras clave)
+            q = sc["bg"] if isinstance(sc["bg"], str) else (sc["bg"].get("stock") or "")
+            if q:
+                seg["muestra"] = _tokens(q) + q.lower().split()
         segs.append(seg)
         fuentes.append({"escena": i + 1, "fondo": bg.get("proc") or os.path.basename(bg.get("video") or bg.get("image", "")), "fuente": fuente})
     subs = spec.get("subtitles")

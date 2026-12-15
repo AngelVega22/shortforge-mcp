@@ -1,4 +1,4 @@
-# Publicar: 02_trend_but_im_also
+# Publicar: 02_trend_pero_tambien_soy_vgrave
 
 ## Descripcion (copiar y pegar)
 
@@ -7,8 +7,8 @@ Soy dueño de una panadería, pero también soy el contador, el community manage
 #bundigital #butimalso #emprendedores #humor #panaderia #paginaweb #negocios #memes #reels #parati
 
 ## Portada
-- 02_trend_but_im_also_portada.png (9:16, para Reels)
-- 02_trend_but_im_also_portada_grid.png (3:4, como se ve en tu perfil)
+- 02_trend_pero_tambien_soy_vgrave_portada.png (9:16, para Reels)
+- 02_trend_pero_tambien_soy_vgrave_portada_grid.png (3:4, como se ve en tu perfil)
 
 ## Como subirlo (importante)
 - Meta Business Suite: elige **Reel** (Crear reel), NO 'Publicacion'. Una publicacion de feed solo acepta 4:5 a 16:9 y da 'Wrong aspect ratio' con un video 9:16.

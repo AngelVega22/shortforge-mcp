@@ -110,7 +110,8 @@ def _fake_open(req, timeout=0):
     url = req.full_url if hasattr(req, "full_url") else req
     _calls.append(url)
     if "pixabay.com/api/videos" in url:
-        return _R(_json.dumps({"hits": [{"id": 7, "duration": 12, "videos": {"large": {"url": "https://cdn.pixabay.com/v.mp4"}}}]}).encode())
+        return _R(_json.dumps({"hits": [{"id": 5, "duration": 12, "tags": "city, street", "videos": {"medium": {"url": "https://cdn.pixabay.com/a.mp4"}}},
+                                         {"id": 7, "duration": 12, "tags": "ocean, waves, sea", "videos": {"medium": {"url": "https://cdn.pixabay.com/v.mp4"}}}]}).encode())
     return _R(b"VIDEO")
 
 
@@ -121,6 +122,7 @@ _got, _prov = stock.find("ocean waves", os.path.join(d, "st"), 1)
 stock.urllib.request.urlopen = _old
 os.environ.pop("PIXABAY_API_KEY")
 check(_prov == "Pixabay" and _got and os.path.exists(_got[0]), "stock Pixabay descarga y guarda")
+check("pixabay7" in _got[0], "stock elige el video MAS RELEVANTE por etiquetas, no el primero")
 check(stock.find("x", os.path.join(d, "st2"), 1)[0] == [], "sin claves no hay stock (cae al animado)")
 
 # --- seguridad: ningun archivo versionado trae claves de API (Pixabay, Pexels) ni muestras de voz
@@ -151,6 +153,20 @@ _r("otro", "otra regla", "", "Seccion Nueva")
 _ap_txt = open(_ap, encoding="utf-8").read()
 check(_ap_txt.index("error nuevo") < _ap_txt.index("## Entrega") and "## Seccion Nueva" in _ap_txt, "registrar_aprendizaje inserta en su seccion")
 os.environ.pop("SHORTFORGE_APRENDIZAJES")
+
+# --- voz: si hay varias y nadie eligio, se pregunta (no se adivina)
+_old_vs = server._voice_samples
+server._voice_samples = lambda: ["/x/voice/a.wav", "/x/voice/b.wav"]
+_s, _e = server._pick_voice_sample(d, "")
+check(_s == "" and _e and len(_e["voces"]) == 2, "varias voces sin elegir -> pregunta")
+server._voice_samples = lambda: ["/x/voice/a.wav"]
+check(server._pick_voice_sample(d, "")[0] == "/x/voice/a.wav", "una sola voz -> se usa")
+open(os.path.join(d, "marca.md"), "w", encoding="utf-8").write("- Voz: " + os.path.join(d, "v.wav") + "\n")
+open(os.path.join(d, "v.wav"), "wb").write(b"x")
+server._voice_samples = lambda: ["/x/voice/a.wav", "/x/voice/b.wav"]
+check(server._pick_voice_sample(d, "")[0].endswith("v.wav"), "Voz: de marca.md fija la eleccion")
+server._voice_samples = _old_vs
+os.remove(os.path.join(d, "marca.md"))
 
 print(f"OK {ok} comprobaciones")
 

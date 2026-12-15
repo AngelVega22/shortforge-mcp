@@ -1,0 +1,406 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "K1_hus_consultorio.mp4",
+   "formato": "meme",
+   "trend": "hus hus hus",
+   "tema": "psicóloga citas whatsapp 11 de la noche pagina publica",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Todos en este consultorio salen tranquilos. Menos la psicóloga: yo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       },
+       {
+        "x": 0.62,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         80,
+         120,
+         255
+        ],
+        "scale": 1.1
+       },
+       {
+        "x": 0.86,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         60,
+         200,
+         120
+        ],
+        "scale": 1.1,
+        "phase": 1
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "LA PSICÓLOGA",
+        "font": 110,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Mis citas viven en WhatsApp. Once de la noche: ¿te quedan horarios?",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.68,
+        "y": 640,
+        "lines": [
+         "¿Te quedan horarios?",
+         "¿Hola? ¿Doctora?"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "Hus, hus, hus.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "pant",
+        "face": "tired",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "speedlines",
+        "x": 0.5,
+        "y": 420,
+        "t0": 0.1,
+        "text": "HUS HUS HUS",
+        "front": true,
+        "size": 0.9
+       }
+      ]
+     }
+    },
+    {
+     "say": "Le respondí a las doce. Ya se había ido con otra psicóloga.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "qmark",
+        "x": 0.28,
+        "y": 430,
+        "t0": 1.2
+       }
+      ]
+     }
+    },
+    {
+     "say": "Hasta que usé Kuramente: mi página pública muestra mis horarios y cada paciente reserva ahí.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.7,
+        "y": 820,
+        "content": "site",
+        "t0": 0.3,
+        "title": "AGENDA",
+        "url": "mipsicologa.com"
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Ahora duermo. Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 620,
+        "text": "KURAMENTE",
+        "font": 150,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  },
+  {
+   "name": "K3_pov_migrar.mp4",
+   "formato": "meme",
+   "trend": "POV",
+   "tema": "miedo a migrar desde Excel o Calendly historial importar",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "bossa antigua",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "POV: quieres cambiar de sistema, pero tus pacientes viven en un Excel gigante.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "POV:",
+        "font": 140,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 470,
+        "text": "TU EXCEL GIGANTE",
+        "font": 80,
+        "t0": 0.9
+       }
+      ]
+     },
+     "muestra": [
+      "papeles",
+      "importar"
+     ]
+    },
+    {
+     "say": "Tu cuerpo dice: migra. Tu cerebro dice: ¿y si lo pierdo todo?",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "qmark",
+        "x": 0.3,
+        "y": 430,
+        "t0": 0.8
+       }
+      ]
+     }
+    },
+    {
+     "say": "Kuramente importa desde Excel, Google Sheets, Google Calendar o Calendly, con vista previa.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.7,
+        "y": 820,
+        "content": "site",
+        "t0": 0.3,
+        "title": "IMPORTAR",
+        "url": "kuramente.com"
+       }
+      ]
+     }
+    },
+    {
+     "say": "¿Y si sale mal? Tienes siete días para deshacerlo.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "DESHACER: 7 DÍAS",
+        "font": 90,
+        "t0": 0.3
+       }
+      ]
+     }
+    },
+    {
+     "say": "Mi Excel lloró. Yo no. Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 620,
+        "text": "KURAMENTE",
+        "font": 150,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  }
+ ]
+}

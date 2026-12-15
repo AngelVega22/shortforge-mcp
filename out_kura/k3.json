@@ -1,0 +1,185 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "K3_pov_migrar.mp4",
+   "formato": "meme",
+   "trend": "POV",
+   "tema": "miedo a migrar desde Excel o Calendly historial importar",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "bossa antigua",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Imagina que quieres cambiar de sistema, pero tus pacientes viven en un Excel gigante.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "POV:",
+        "font": 140,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 470,
+        "text": "TU EXCEL GIGANTE",
+        "font": 80,
+        "t0": 0.9
+       }
+      ]
+     },
+     "muestra": [
+      "papeles",
+      "importar"
+     ]
+    },
+    {
+     "say": "Tu cuerpo dice: cambia. Tu cerebro dice: ¿y si lo pierdo todo?",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "qmark",
+        "x": 0.3,
+        "y": 430,
+        "t0": 0.8
+       }
+      ]
+     }
+    },
+    {
+     "say": "Se puede importar desde Excel, Google Sheets o Google Calendar, con vista previa.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.7,
+        "y": 820,
+        "content": "site",
+        "t0": 0.3,
+        "title": "IMPORTAR",
+        "url": "kuramente.com"
+       }
+      ]
+     },
+     "muestra": [
+      "importar",
+      "vista_previa"
+     ]
+    },
+    {
+     "say": "¿Y si sale mal? Con Kuramente tienes siete días para deshacerlo.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "DESHACER: 7 DÍAS",
+        "font": 90,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "deshacer"
+     ]
+    },
+    {
+     "say": "Cero drama. Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 620,
+        "text": "KURAMENTE",
+        "font": 150,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  }
+ ]
+}

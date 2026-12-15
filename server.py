@@ -654,8 +654,20 @@ def catalogo_reels(folder: str = "") -> dict:
             stock_files += [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.lower().endswith(_reel.VID_EXT + _reel.IMG_EXT)]
     return {"fondos_animados": {k: list(v)[:4] for k, v in layers.ALIAS.items()}, "estilos_musica": musica.STYLES,
             "tu_musica": musica.list_library(folder), "tu_stock": stock_files,
-            "pexels": "activo" if stock.get_key() else "sin clave: set_pexels_key(clave gratis de pexels.com/api) para videos reales",
+            "stock_real": {"pixabay": "activo" if stock.get_pixabay_key() else "sin clave (gratis e inmediata: pixabay.com/api/docs, luego set_stock_key('pixabay', clave))",
+                       "pexels": "activo" if stock.get_key() else "sin clave (pexels puede tener las claves nuevas pausadas)"},
+            "sin_claves": "tus clips en stock/ o los fondos animados por codigo (olas, cerebro, estrellas, amanecer, particulas, ciudad, lluvia)",
             "voces": "make_reel con voice=true clona tu voz; voice=false = solo musica y texto"}
+
+
+@mcp.tool()
+def set_stock_key(provider: str, key: str) -> dict:
+    """Guarda la clave GRATIS de un proveedor de stock: provider = "pixabay" (recomendado: clave inmediata en pixabay.com/api/docs) o "pexels"."""
+    p = provider.strip().lower()
+    if p not in ("pixabay", "pexels"):
+        return {"error": "provider debe ser 'pixabay' o 'pexels'"}
+    stock.save_provider_key(p, key)
+    return {"ok": True, "nota": f"Listo: make_reel y make_short usaran videos reales de {p}. Sin clave siguen los fondos animados por codigo."}
 
 
 @mcp.tool()

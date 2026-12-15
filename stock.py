@@ -1,5 +1,7 @@
-"""Videos de stock GRATIS (Pexels, licencia libre para uso comercial). Requiere una clave gratuita:
-https://www.pexels.com/api/  (registro de 1 minuto). Se guarda con la herramienta set_pexels_key o en la variable PEXELS_API_KEY."""
+"""Videos de stock GRATIS de uso comercial, con varios proveedores (se prueban en orden hasta encontrar):
+  - Pixabay  (clave gratis e inmediata en https://pixabay.com/api/docs/ ; variable PIXABAY_API_KEY o set_stock_key)
+  - Pexels   (clave gratis en https://www.pexels.com/api/ ; a veces pausan las claves nuevas; variable PEXELS_API_KEY)
+Sin ninguna clave: tus clips en stock/ o los fondos animados por codigo (olas, cerebro, estrellas...)."""
 import json
 import os
 import re
@@ -64,3 +66,66 @@ def search(query, folder, n=1, min_dur=3):
         if len(out) >= n:
             break
     return out
+
+
+# ---------------------------------------------------------------- Pixabay
+def get_pixabay_key():
+    k = os.environ.get("PIXABAY_API_KEY", "")
+    if not k and os.path.exists(CONF):
+        try:
+            k = json.load(open(CONF, encoding="utf-8")).get("pixabay_key", "")
+        except Exception:
+            pass
+    return k.strip()
+
+
+def save_provider_key(provider, key):
+    conf = {}
+    if os.path.exists(CONF):
+        try:
+            conf = json.load(open(CONF, encoding="utf-8"))
+        except Exception:
+            conf = {}
+    conf[f"{provider}_key"] = key.strip()
+    json.dump(conf, open(CONF, "w", encoding="utf-8"))
+
+
+def search_pixabay(query, folder, n=1, min_dur=3):
+    """Descarga hasta n videos de Pixabay (licencia Pixabay: uso comercial libre, sin atribucion). Lista vacia si no hay clave/red."""
+    key = get_pixabay_key()
+    if not key or not query.strip():
+        return []
+    os.makedirs(folder, exist_ok=True)
+    url = "https://pixabay.com/api/videos/?" + urllib.parse.urlencode({"key": key, "q": query, "per_page": 12, "safesearch": "true"})
+    try:
+        data = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "shortforge"}), timeout=20))
+    except Exception:
+        return []
+    out = []
+    for v in data.get("hits", []):
+        if v.get("duration", 0) < min_dur:
+            continue
+        vids = v.get("videos", {})
+        f = vids.get("large") or vids.get("medium") or vids.get("small")
+        if not f or not f.get("url"):
+            continue
+        path = os.path.join(folder, re.sub(r"\W+", "_", query.lower())[:30] + f"_pixabay{v.get('id', 0)}.mp4")
+        try:
+            if not os.path.exists(path):
+                with urllib.request.urlopen(urllib.request.Request(f["url"], headers={"User-Agent": "shortforge"}), timeout=90) as r, open(path, "wb") as fh:
+                    fh.write(r.read())
+            out.append(path)
+        except Exception:
+            continue
+        if len(out) >= n:
+            break
+    return out
+
+
+def find(query, folder, n=1, min_dur=3):
+    """Prueba cada proveedor con clave (Pixabay, Pexels) y devuelve (rutas, nombre_del_proveedor)."""
+    for name, fn in (("Pixabay", search_pixabay), ("Pexels", search)):
+        got = fn(query, folder, n, min_dur)
+        if got:
+            return got, name
+    return [], ""

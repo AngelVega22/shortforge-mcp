@@ -238,3 +238,5 @@ El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your 
 - **Stock + animacion:** `"stick": {actors, props}` pone personajes stickman y objetos encima de cualquier fondo.
 - **Rapido:** la voz se guarda en cache (misma frase + misma voz = no se vuelve a generar) y `batch_videos` produce varios seguidos.
 - Subagentes: `short-productor` (plan diario/semanal de 3 videos), `short-guionista` (formatos), `short-critico`, `short-director`.
+
+**Sin clave de Pexels (a veces la pausan):** usa **Pixabay** (clave gratis e inmediata en pixabay.com/api/docs, uso comercial libre): `set_stock_key("pixabay", "TU_CLAVE")` o variable `PIXABAY_API_KEY`. Si no tienes ninguna, usa tus clips en `stock/` o los fondos animados por codigo.

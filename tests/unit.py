@@ -89,6 +89,36 @@ check(server._voice_cache_path("hola", "", "es", "chatterbox", True, "normal", T
 check(server._voice_cache_path("hola", "", "es", "chatterbox", True, "normal", True, 0.5, 0.5) !=
       server._voice_cache_path("hola", "", "es", "chatterbox", True, "normal", True, 0.9, 0.5), "cache distingue la actuacion")
 
+# --- stock: Pixabay con respuesta simulada (sin red)
+import io, json as _json, stock  # noqa: E402,E401
+_calls = []
+
+
+class _R(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def _fake_open(req, timeout=0):
+    url = req.full_url if hasattr(req, "full_url") else req
+    _calls.append(url)
+    if "pixabay.com/api/videos" in url:
+        return _R(_json.dumps({"hits": [{"id": 7, "duration": 12, "videos": {"large": {"url": "https://cdn.pixabay.com/v.mp4"}}}]}).encode())
+    return _R(b"VIDEO")
+
+
+_old = stock.urllib.request.urlopen
+stock.urllib.request.urlopen = _fake_open
+os.environ["PIXABAY_API_KEY"] = "k"
+_got, _prov = stock.find("ocean waves", os.path.join(d, "st"), 1)
+stock.urllib.request.urlopen = _old
+os.environ.pop("PIXABAY_API_KEY")
+check(_prov == "Pixabay" and _got and os.path.exists(_got[0]), "stock Pixabay descarga y guarda")
+check(stock.find("x", os.path.join(d, "st2"), 1)[0] == [], "sin claves no hay stock (cae al animado)")
+
 print(f"OK {ok} comprobaciones")
 
 import director

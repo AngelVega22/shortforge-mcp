@@ -67,12 +67,12 @@ def resolve_bg(bg, folder, text=""):
         return ({"video": hit} if hit.lower().endswith(VID_EXT) else {"image": hit}), "libreria local"
     try:
         import stock
-        got = stock.search(q, os.path.join(folder, "stock"), 1, min_dur=4)
+        got, prov = stock.find(q, os.path.join(folder, "stock"), 1, min_dur=4)
         if got:
-            return {"video": got[0]}, "Pexels (stock real)"
+            return {"video": got[0]}, f"{prov} (stock real)"
     except Exception:
         pass
-    return {"proc": layers.pick_proc(q + " " + text)}, "animado por codigo (sin clave/red de Pexels)"
+    return {"proc": layers.pick_proc(q + " " + text)}, "animado por codigo (sin clave de Pixabay/Pexels o sin red)"
 
 
 def build(spec, folder):

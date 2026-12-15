@@ -22,3 +22,5 @@ out_reel/_*
 out_dia/*.wav
 !out_dia/_musica_*.wav
 out_dia/_*.wav
+out_demo/*.wav
+out_demo/_*.wav

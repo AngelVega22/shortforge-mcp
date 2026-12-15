@@ -40,3 +40,4 @@
 - `musica.py`: estilos motivacional, epica, calma, lofi (ademas de upbeat/dark). `layers.py`: capas de fondo + texto.
 - Cache de voz (misma frase y ajustes no se regenera). `compose_video`: `subtitles`, `music="none"`, muestra de voz por defecto tambien en la sincronia por frase.
 - Subagente `short-productor` (tanda diaria de 3 videos, calendario), formatos nuevos en `short-guionista`, direccion de stock/musica en `short-director`.
+- Stock con varios proveedores: Pixabay (nuevo, `set_stock_key`) y Pexels; sin claves, clips propios o fondos animados.

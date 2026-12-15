@@ -54,6 +54,13 @@ def check(segments):
             need = sorted(set().union(*[ok for _, ok in hits]))
             issues.append({"segmento": i + 1, "frase": say, "muestra": sorted(have),
                            "arreglo": f"la frase habla de algo que no se ve: usa un arte/escena de {need} o declara 'muestra' si la imagen lo enseña de verdad"})
+    # texto hablado: errores que ya nos costaron (ver APRENDIZAJES.md)
+    for i, sg in enumerate(segments):
+        say = sg.get("say") or ""
+        if re.search(r"(?i)punto\s*[,.]\s*com\b", say):
+            issues.append({"segmento": i + 1, "frase": say, "muestra": [], "arreglo": "el dominio se dice de corrido, sin comas ni puntos: 'bun digital puntocom' (el TTS hace pausas raras con 'punto, com')"})
+        if re.search(r"(?i)\b(ban|boom|bon)\s+digital\b", say):
+            issues.append({"segmento": i + 1, "frase": say, "muestra": [], "arreglo": "escribe la marca como es ('Bun Digital'); la pronunciacion se define en marca.md (Pronunciacion:), no en el guion"})
     # el producto va al final: nada de vender antes de que el problema duela
     n = len(segments)
     marca = re.compile(r"\bkuramente\b")

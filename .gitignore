@@ -29,3 +29,5 @@ out_stock/*.wav
 out_stock/_*.wav
 .shortforge.json
 *.key
+out_*/pron/
+out_*/**/*.wav

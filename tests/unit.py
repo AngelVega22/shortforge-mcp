@@ -23,7 +23,7 @@ def ff(*a):
 
 
 # --- texto para locutar: dominios y simbolos se escriben como se pronuncian
-check("punto com" in server._tts_text("entra a kuramente.com", "es"), "dominio .com")
+check("puntocom" in server._tts_text("entra a kuramente.com", "es"), "dominio .com")
 check("por ciento" in server._tts_text("50%", "es"), "porcentaje")
 check(all(len(c) <= 180 for c in server._chunks("Frase corta. " * 60)), "trozos <= 180 letras")
 
@@ -132,6 +132,25 @@ for _f in _tracked:
     if _f.lower().endswith((".py", ".md", ".json", ".txt", ".bat", ".sh", ".pyw", ".yml")):
         _txt = open(os.path.join(_root, _f), encoding="utf-8", errors="ignore").read()
         check(not _re.search(r"\b\d{7,9}-[0-9a-f]{24,26}\b", _txt), f"clave de API en {_f}")
+
+import director  # noqa: E402
+# --- aprendizajes: el director rechaza los errores que ya nos costaron
+check(director.check([{"say": "Entra a bun digital, punto, com.", "scene": {"layout": "stick"}}]), "rechaza 'punto, com'")
+check(director.check([{"say": "Hazlo con Ban Digital.", "scene": {"layout": "stick"}}]), "rechaza respelling de la marca en el guion")
+check(not [i for i in director.check([{"say": "Entra a bun digital puntocom.", "scene": {"layout": "stick"}}]) if "punto" in i["arreglo"]], "acepta puntocom")
+check(server._tts_text("entra a bun digital punto com", "es").endswith("puntocom"), "tts: puntocom de corrido")
+check(os.path.exists(os.path.join(_root, "APRENDIZAJES.md")) and os.path.exists(os.path.join(_root, "CLAUDE.md")), "existen APRENDIZAJES y CLAUDE")
+for _a in os.listdir(os.path.join(_root, "agents")):
+    check("APRENDIZAJES.md" in open(os.path.join(_root, "agents", _a), encoding="utf-8").read(), f"{_a} lee los aprendizajes")
+_ap = os.path.join(d, "ap.md")
+open(_ap, "w", encoding="utf-8").write("# Aprendizajes\n\n## Audio\n- ERROR: a\n  REGLA: b\n\n## Entrega\n- ERROR: c\n  REGLA: d\n")
+os.environ["SHORTFORGE_APRENDIZAJES"] = _ap
+_r = getattr(server.registrar_aprendizaje, "fn", server.registrar_aprendizaje)
+_r("error nuevo", "regla nueva", "se comprueba asi", "Audio")
+_r("otro", "otra regla", "", "Seccion Nueva")
+_ap_txt = open(_ap, encoding="utf-8").read()
+check(_ap_txt.index("error nuevo") < _ap_txt.index("## Entrega") and "## Seccion Nueva" in _ap_txt, "registrar_aprendizaje inserta en su seccion")
+os.environ.pop("SHORTFORGE_APRENDIZAJES")
 
 print(f"OK {ok} comprobaciones")
 

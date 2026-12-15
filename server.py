@@ -461,6 +461,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
       (director_check=False para saltarla). Artes de UI: importar | vista_previa | deshacer; ambiente: noche | papeles | paisaje; problema: chat | fuga | reloj | recepcion | espera (usa uno distinto en cada escena).
     script: si lo das, se locuta (voz clonada) con subtitulos sobre todo el video; si no, solo musica/animaciones."""
     folder = _folder(folder)
+    _load_pron(folder)
     preset = PRESETS.get(style, PRESETS["viral"])
     theme, tdur = preset["theme"], 0.25
     segments = [dict(sg) for sg in segments]
@@ -476,6 +477,8 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
             sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
             if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
                 sample = os.path.join(folder, sample)
+            elif sample and not os.path.isabs(sample) and os.path.exists(os.path.join(HERE, sample)):
+                sample = os.path.join(HERE, sample)  # p. ej. "voice/muestra_grave.wav"
             if not sample:  # muestra por defecto del proyecto (voice/muestra.wav, nunca se sube a git)
                 sample = next((c for c in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")) if os.path.exists(c)), "")
             vp = os.path.join(folder, "voz.wav")
@@ -658,6 +661,26 @@ def catalogo_reels(folder: str = "") -> dict:
                        "pexels": "activo" if stock.get_key() else "sin clave (pexels puede tener las claves nuevas pausadas)"},
             "sin_claves": "tus clips en stock/ o los fondos animados por codigo (olas, cerebro, estrellas, amanecer, particulas, ciudad, lluvia)",
             "voces": "make_reel con voice=true clona tu voz; voice=false = solo musica y texto"}
+
+
+@mcp.tool()
+def registrar_aprendizaje(error: str, regla: str, comprobacion: str = "", seccion: str = "General") -> dict:
+    """Guarda en APRENDIZAJES.md un error que el usuario corrigio y la regla para que NO se repita. Llamala cada vez que te corrijan algo.
+    error: que paso mal; regla: que hacer siempre; comprobacion: como verificar (opcional); seccion: Voz y pronunciacion | Guion y humor | Entrega | Audio | Seguridad y repo | General."""
+    p = os.environ.get("SHORTFORGE_APRENDIZAJES") or os.path.join(HERE, "APRENDIZAJES.md")
+    txt = open(p, encoding="utf-8").read() if os.path.exists(p) else "# Aprendizajes (errores que NO deben repetirse)\n"
+    entry = f"- ERROR: {error.strip()}\n  REGLA: {regla.strip()}" + (f" Comprobacion: {comprobacion.strip()}" if comprobacion.strip() else "") + "\n"
+    head = f"## {seccion.strip()}"
+    parts = re.split(r"(?m)^(?=## )", txt)  # [titulo+intro, "## Sec ...", ...]
+    for k, part in enumerate(parts):
+        if part.startswith(head + "\n") or part.strip() == head:
+            parts[k] = part.rstrip("\n") + "\n" + entry + "\n"
+            break
+    else:
+        parts.append(f"{head}\n{entry}\n")
+    txt = "".join(parts)
+    open(p, "w", encoding="utf-8").write(txt)
+    return {"ok": True, "archivo": p, "seccion": seccion}
 
 
 @mcp.tool()
@@ -859,11 +882,36 @@ def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, 
         return None
 
 
+_PRON = {"Bun Digital": "Ban Digital"}  # el TTS en espanol leia "Bun" como "Boom"; se cambia en marca.md con la linea Pronunciacion:
+
+
+def _load_pron(folder):
+    """Lee `Pronunciacion: Marca=como se dice; Otra=...` de marca.md (carpeta del proyecto o la de shortforge)."""
+    global _PRON
+    for p in (os.path.join(folder, "marca.md"), os.path.join(HERE, "marca.md")):
+        if os.path.exists(p):
+            for line in open(p, encoding="utf-8", errors="ignore"):
+                m = re.match(r"\s*[-*]?\s*Pronunciaci[oó]n\s*:\s*(.+)", line, re.I)
+                if m:
+                    pr = {}
+                    for part in m.group(1).split(";"):
+                        if "=" in part:
+                            a, b = part.split("=", 1)
+                            pr[a.strip()] = b.strip()
+                    if pr:
+                        _PRON = {**_PRON, **pr}
+                        return _PRON
+    return _PRON
+
+
 def _tts_text(text, language="es"):
     """Escribe como se pronuncia: dominios y simbolos que el TTS lee mal o se come."""
     t = re.sub(r"(?i)\bcalendly\b", "Calendli", text)  # asi lo dice un hispanohablante
-    t = re.sub(r"(?i)\bbun\s*digital\b", "Ban Digital", t)  # el TTS en espanol leia "Bun" como "Boom"
-    t = re.sub(r"\.(com|net|org|io|app|es|mx|co)\b", lambda m: (" punto " if language == "es" else " dot ") + m.group(1), t)
+    for a, b in _PRON.items():  # pronunciaciones de la ficha de marca (marca.md: "Pronunciacion: Bun Digital=Ban Digital")
+        t = re.sub(r"(?i)\b" + r"\s*".join(map(re.escape, a.split())) + r"\b", b, t)
+    t = re.sub(r"(?i),?\s*\bpunto\s*,?\s*com\b", " puntocom" if language == "es" else " dot com", t)  # "punto, com" escrito con comas hacia una pausa rara
+    t = re.sub(r"\.com\b", " puntocom" if language == "es" else " dot com", t)  # una sola palabra, sin pausa
+    t = re.sub(r"\.(net|org|io|app|es|mx|co)\b", lambda m: (" punto " if language == "es" else " dot ") + m.group(1), t)
     return t.replace("&", " y " if language == "es" else " and ").replace("%", " por ciento" if language == "es" else " percent")
 
 

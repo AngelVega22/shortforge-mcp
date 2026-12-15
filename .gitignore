@@ -33,3 +33,6 @@ out_*/pron/
 out_*/**/*.wav
 out_tip/stock/
 out_tip/*.wav
+music/*.mp3
+out_don/stock/
+out_don/*.wav

@@ -613,6 +613,20 @@ def make_reel(spec: dict, folder: str = "") -> dict:
     kw["director_check"] = spec.get("director_check", True)
     res = compose_video.fn(**kw) if hasattr(compose_video, "fn") else compose_video(**kw)
     res["reel"] = info
+    # atribucion de la musica (CC BY): se agrega a la descripcion lista para copiar
+    try:
+        import musica
+        at = musica.attribution(kw.get("music") if kw.get("music") != "none" else "")
+        pub = res.get("publicar") or {}
+        if at and pub.get("archivo") and os.path.exists(pub["archivo"]):
+            t = open(pub["archivo"], encoding="utf-8").read()
+            if at not in t and "## Portada" in t:
+                t = t.replace("## Portada", at + "\n\n## Portada", 1)
+                open(pub["archivo"], "w", encoding="utf-8").write(t)
+        if at:
+            res["atribucion_musica"] = at
+    except Exception:
+        pass
     return res
 
 

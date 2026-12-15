@@ -1,0 +1,11 @@
+{"name":"04_don_raul.mp4","voice":true,"voice_sample":"voice/muestra_grave.wav","music":"inspired","music_volume":0.22,
+ "voice_exaggeration":0.5,"voice_pause":0.45,
+ "scenes":[
+  {"say":"Don Raúl abre su ferretería a las seis de la mañana. Hace veinte años.","text":"Don Raúl abre su ferretería a las 6 a.m.","hl":["ferretería"],"bg":{"stock":"hardware store tools"}},
+  {"say":"Todo el barrio lo conoce. El problema es que el barrio termina en la esquina.","text":"El problema: el barrio termina en la esquina.","hl":["esquina."],"bg":{"stock":"small town street"}},
+  {"say":"Mientras atiende a sus clientes de siempre, mucha gente busca justo lo que él vende. Y no lo encuentra.","text":"Mucha gente busca lo que él vende. No lo encuentra.","hl":["no","encuentra."],"bg":{"stock":"searching phone night"}},
+  {"say":"Tu negocio no necesita que trabajes más horas. Necesita que lo encuentren a las tres de la mañana, mientras duermes.","text":"No necesitas más horas. Necesitas que te encuentren mientras duermes.","hl":["duermes."],"bg":{"stock":"night city lights"}},
+  {"say":"Bun Digital hace páginas web y tiendas online que trabajan cuando tú no.","text":"Páginas web que trabajan cuando tú no.","hl":["trabajan"],"bg":{"stock":"laptop website desk"}},
+  {"say":"Entra a bun digital puntocom.","text":"bundigital.com","text_pos":"lower","bg":{"stock":"sunrise city skyline"},
+   "stick":{"actors":[],"props":[{"kind":"image","path":"logo_bundigital.png","x":0.5,"y":520,"w":760,"t0":0.2}]}}
+ ]}

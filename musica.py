@@ -204,6 +204,47 @@ def make(style, dur, path):
     return _finish(out, dur, path)
 
 
+# Pistas REALES libres (Kevin MacLeod, incompetech.com, CC BY 4.0: se puede usar en videos monetizados con atribucion).
+TRACKS = {
+    "inspired": ("Inspired", "uplifting electronica; motivacional, emprendimiento"),
+    "heroic age": ("Heroic Age", "orquestal heroica; superacion epica"),
+    "crossing the chasm": ("Crossing the Chasm", "ambiental esperanzada; reflexion, mente"),
+    "dreams become real": ("Dreams Become Real", "cuerdas suaves, new age; suenos, calma"),
+    "impact moderato": ("Impact Moderato", "cinematica seria; datos, intensidad"),
+    "carefree": ("Carefree", "alegre y ligera; humor, trends"),
+}
+ATTRIB = 'Musica: "{t}" de Kevin MacLeod (incompetech.com), licencia Creative Commons Atribucion 4.0 (http://creativecommons.org/licenses/by/4.0/)'
+
+
+def download(key, folder=""):
+    """Descarga una pista de TRACKS a music/ (junto a shortforge) con su archivo de atribucion. Devuelve la ruta o None."""
+    import urllib.parse
+    import urllib.request
+    k = key.lower().strip().replace("_", " ")
+    if k not in TRACKS:
+        return None
+    title = TRACKS[k][0]
+    d = os.path.join(HERE, "music")
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, title.replace(" ", "_") + ".mp3")
+    if not os.path.exists(path):
+        try:
+            url = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/" + urllib.parse.quote(title) + ".mp3"
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "shortforge"}), timeout=120) as r, open(path, "wb") as fh:
+                fh.write(r.read())
+        except Exception:
+            if os.path.exists(path):
+                os.remove(path)
+            return None
+    open(path + ".txt", "w", encoding="utf-8").write(ATTRIB.format(t=title))
+    return path
+
+
+def attribution(path):
+    p = (path or "") + ".txt"
+    return open(p, encoding="utf-8").read().strip() if path and os.path.exists(p) else ""
+
+
 def list_library(folder):
     out = []
     for d in LIB_DIRS(folder):
@@ -230,7 +271,13 @@ def resolve(music, folder, dur):
     lib = list_library(folder)
     hit = [p for p in lib if m.lower() in os.path.basename(p).lower()]
     if hit:
+        for k, (title, _d) in TRACKS.items():  # pistas del catalogo: asegura el archivo de atribucion
+            if os.path.basename(hit[0]).lower().startswith(title.lower().replace(" ", "_")) and not os.path.exists(hit[0] + ".txt"):
+                open(hit[0] + ".txt", "w", encoding="utf-8").write(ATTRIB.format(t=title))
         return hit[0], "libreria"
+    got = download(m)  # pistas reales del catalogo (Kevin MacLeod): se bajan la primera vez
+    if got:
+        return got, "pista real (Kevin MacLeod, CC BY 4.0: pide atribucion)"
     key = m.lower().replace("é", "e").replace("í", "i").replace("á", "a")
     alias = {"motivational": "motivacional", "epic": "epica", "calm": "calma", "chill": "calma", "relax": "calma"}
     key = alias.get(key, key)
@@ -238,4 +285,4 @@ def resolve(music, folder, dur):
         path = os.path.join(folder, f"_musica_{key}.wav")
         make(key, dur + 1, path)
         return path, f"sintetizada ({key})"
-    return None, f"no encontre '{m}' (estilos: {', '.join(STYLES)}; o pon tu archivo en music/)"
+    return None, f"no encontre '{m}' (pistas reales: {', '.join(TRACKS)}; estilos sintetizados: {', '.join(STYLES)}; o pon tu archivo en music/)"

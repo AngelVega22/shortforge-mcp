@@ -71,3 +71,7 @@ guionista -> short-critico (humor y logica) -> short-tendencias (formula del tre
 - **Con voz o sin voz:** sin voz el texto y la musica cargan todo (4-5 s por frase, maximo 6 palabras por segundo de lectura);
   con voz el texto no repite subtitulos (se apagan solos) y cada escena dura lo que dura su frase.
 - **Tanda diaria:** 3 videos con musica, fondo y formato distintos (ver `short-productor`).
+
+
+## Musica real (preferida)
+Pistas reales libres (Kevin MacLeod, CC BY 4.0) por mood: `inspired` (motivacional/emprendimiento), `heroic age` (epica), `crossing the chasm` (mente/reflexion), `dreams become real` (calma), `impact moderato` (datos), `carefree` (humor). Se usan con `"music": "inspired"`; la atribucion se agrega sola a la descripcion. La sintetizada es solo respaldo.

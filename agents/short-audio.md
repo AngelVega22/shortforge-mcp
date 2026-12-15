@@ -21,3 +21,7 @@ AJUSTES: lista numerada con parametro y valor exacto (o "ninguno").
 ## Musica elegida (reels)
 Estilos: motivacional, epica, calma, lofi, upbeat, dark (sintetizados) o la cancion del usuario (`music/`). Con voz: `music_volume` 0.22-0.30 (0.10 se pierde bajo la voz; en reels con musica protagonista la voz solo necesita 9-10 dB sobre ella);
 sin voz: 0.5 (el video queda en torno a -14 LUFS). Si la cancion del usuario tiene voz cantada y el video lleva voz, baja a 0.06 o cambia de pista.
+
+
+## Musica real (preferida)
+Pistas reales libres (Kevin MacLeod, CC BY 4.0) por mood: `inspired` (motivacional/emprendimiento), `heroic age` (epica), `crossing the chasm` (mente/reflexion), `dreams become real` (calma), `impact moderato` (datos), `carefree` (humor). Se usan con `"music": "inspired"`; la atribucion se agrega sola a la descripcion. La sintetizada es solo respaldo.

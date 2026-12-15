@@ -33,6 +33,14 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
   `voice_pause` 0.6-0.8 (cada frase por separado), `voice_speed` 0.90-0.94, `voice_cfg` 0.3; y la musica `motivacional` lleva piano, cuerdas, bajo y bateria con un "drop"
   (no la lofi/calma). Si el usuario dice que algo suena apurado o flojo, ajusta eso y vuelve a transcribir los tiempos para comprobar las pausas.
 
+- ERROR: para arreglar "voz apurada" cambie la actuacion de la voz (cfg 0.3 + rubberband 0.92) y el usuario noto que la voz era OTRA y "rara". REGLA: para corregir ritmo
+  NO toques los ajustes que ya gustaron (exaggeration 0.5, cfg 0.5, velocidad 1.0, sin rubberband); usa solo `voice_pause` (pausas entre frases). Cambios de voz = pedirlos/avisarlos.
+- ERROR: la musica sintetizada suena "fea" aunque la mezcle bien. REGLA: para motivacionales/datos usa pistas REALES del catalogo (`musica.TRACKS`: inspired, heroic age,
+  crossing the chasm, dreams become real, impact moderato, carefree; Kevin MacLeod, CC BY 4.0, se descargan solas a `music/`) o la cancion del usuario. La sintetizada queda
+  como respaldo. Con pista CC BY la atribucion se agrega sola a `_publicar.md`; pegala en la descripcion.
+- ERROR: mensaje generico (frases tipo "constancia", "primer paso"). REGLA: los motivacionales cuentan una mini-historia concreta con personaje, detalle verificable y giro
+  (Don Raul, la ferreteria, "el barrio termina en la esquina"); si la frase la podria publicar cualquier cuenta, se rechaza (short-critico).
+
 ## Stock
 - ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del
   resultado; si dice AVISO/animado habiendo pedido stock real, reintenta antes de entregar o dilo claramente. `reel.resolve_bg` reintenta 2 veces.

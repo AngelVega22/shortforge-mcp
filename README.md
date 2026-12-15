@@ -242,3 +242,5 @@ El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your 
 **Sin clave de Pexels (a veces la pausan):** usa **Pixabay** (clave gratis e inmediata en pixabay.com/api/docs, uso comercial libre): `set_stock_key("pixabay", "TU_CLAVE")` o variable `PIXABAY_API_KEY`. Si no tienes ninguna, usa tus clips en `stock/` o los fondos animados por codigo.
 
 **Claves:** las claves de stock (Pixabay/Pexels) se guardan en `~/.shortforge.json` o en variables de entorno, NUNCA en el repositorio. `tests/unit.py` falla si un archivo versionado contiene algo con forma de clave.
+
+**Musica real libre:** pistas de Kevin MacLeod (CC BY 4.0) bajo demanda: `"music": "inspired" | "heroic age" | "crossing the chasm" | "dreams become real" | "impact moderato" | "carefree"`. Se descargan a `music/` (no se versionan) y `_publicar.md` trae la atribucion que debes pegar en la descripcion.

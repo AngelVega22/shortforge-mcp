@@ -15,6 +15,11 @@ def main():
     sub.add_parser("check", help="comprueba ffmpeg, voz y dependencias")
     cmp_ = sub.add_parser("compose", help="monta un video desde un JSON de segmentos (para IAs sin MCP)")
     cmp_.add_argument("spec", help="JSON con {segments:[...], folder:..., name:..., script:..., ...}")
+    rl = sub.add_parser("reel", help="reel declarativo (frases + fondos + musica + voz opcional) desde un JSON")
+    rl.add_argument("spec")
+    bt = sub.add_parser("batch", help="varios videos seguidos desde un JSON: {\"folder\":..., \"specs\":[...]}")
+    bt.add_argument("plan")
+    sub.add_parser("catalogo", help="fondos, musica y libreria disponibles para reels")
     v = sub.add_parser("voz", help="genera voz (clona con --ref, XTTS-v2)")
     v.add_argument("texto", help="texto, o ruta a un .txt")
     v.add_argument("--ref", default="voice/muestra.wav" if os.path.exists("voice/muestra.wav") else "")
@@ -28,6 +33,18 @@ def main():
         import server
         r = server.check_setup()
         print(json.dumps(r, indent=2, ensure_ascii=False))
+    elif a.cmd == "reel":
+        import server
+        f = server.make_reel
+        sp = json.load(open(a.spec, encoding="utf-8"))
+        print(json.dumps(f(sp, os.path.dirname(os.path.abspath(a.spec))), indent=2, ensure_ascii=False, default=str)[:4000])
+    elif a.cmd == "batch":
+        import server
+        pl = json.load(open(a.plan, encoding="utf-8"))
+        print(json.dumps(server.batch_videos(pl["specs"], pl.get("folder", os.path.dirname(os.path.abspath(a.plan)))), indent=2, ensure_ascii=False, default=str))
+    elif a.cmd == "catalogo":
+        import server
+        print(json.dumps(server.catalogo_reels(), indent=2, ensure_ascii=False))
     elif a.cmd == "compose":
         import server
         print(json.dumps(server.compose_video(**json.load(open(a.spec, encoding="utf-8"))), indent=2, ensure_ascii=False)[:4000])

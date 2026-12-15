@@ -60,6 +60,35 @@ try:
     check(server._voice_badness(torch.cat([voz, voz, voz, voz]).reshape(1, -1), sr, "hola") >= 1, "mucho audio para poco texto = balbuceo")
 except ImportError:
     pass
+
+# --- reels: fondos animados, musica, resolucion de fondos y cache de voz
+import layers  # noqa: E402
+import musica  # noqa: E402
+import reel  # noqa: E402
+
+check(layers.pick_proc("las olas del mar") == "waves" and layers.pick_proc("tu cerebro y tu mente") == "brain", "alias de fondos")
+for _n in layers.PROC:
+    _im = layers.proc_fn(_n)(1.0)
+    check(_im.size == (1080, 1920), f"fondo {_n} 1080x1920")
+_lay = layers.layers_fn({"layout": "layers", "bg": {"proc": "waves"}, "text": "Hola mundo", "hl": ["mundo"]}, 1, 3)(2.0)
+check(_lay.size == (1080, 1920), "escena de capas")
+_mp = os.path.join(d, "m.wav")
+musica.make("calma", 6, _mp)
+check(abs(engine.probe(_mp)["duration"] - 6) < 0.3, "musica calma dura lo pedido")
+check(musica.resolve("none", d, 5)[0] is None, "music none")
+check(musica.resolve("epic", d, 5)[0].endswith(".wav"), "alias de estilo de musica")
+os.makedirs(os.path.join(d, "stock"), exist_ok=True)
+open(os.path.join(d, "stock", "ocean_waves_01.mp4"), "wb").write(b"x")
+check(reel.find_local("ocean waves", d).endswith("ocean_waves_01.mp4"), "stock local por nombre")
+_bg, _src = reel.resolve_bg({"stock": "cerebro"}, d)
+check(_bg.get("proc") == "brain", "sin stock real cae al fondo animado")
+_kw, _info = reel.build({"voice": False, "music": "none", "scenes": [{"text": "Hola", "bg": "waves", "dur": 3}]}, d)
+check(_kw["segments"][0]["scene"]["layout"] == "layers" and _kw["music"] == "none", "build de reel sin voz")
+check(server._voice_cache_path("hola", "", "es", "chatterbox", True, "normal", True, 0.5, 0.5) ==
+      server._voice_cache_path("hola", "", "es", "chatterbox", True, "normal", True, 0.5, 0.5), "cache de voz estable")
+check(server._voice_cache_path("hola", "", "es", "chatterbox", True, "normal", True, 0.5, 0.5) !=
+      server._voice_cache_path("hola", "", "es", "chatterbox", True, "normal", True, 0.9, 0.5), "cache distingue la actuacion")
+
 print(f"OK {ok} comprobaciones")
 
 import director

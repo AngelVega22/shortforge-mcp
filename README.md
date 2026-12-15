@@ -220,3 +220,21 @@ Cada herramienta que genera un video devuelve `publicar.ENTREGAR`: la IA debe en
 El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your Meme, medios), guarda su ficha (`examples/tendencias/`) y valida que el guion cuente la historia del trend, no solo use su palabra. Ejemplo incluido: `huss_huss_huss.md`. Voz expresiva: `voice_exaggeration` / `voice_cfg` en `compose_video`.
 
 `agents/short-critico.md` es el critico de guion y de humor: rechaza el humor aleatorio (objetos sin relacion con el problema), exige escalada, giro y callback, y reescribe hasta aprobar.
+
+
+## Reels de stock, musica elegida y tanda diaria
+`make_reel` arma un video desde un JSON (frases + fondos + musica + voz opcional + stickman encima):
+
+    python cli.py catalogo                       # fondos, musicas y tu libreria
+    python cli.py reel examples/reels/motivacional_sin_voz.json
+    python cli.py batch examples/reels/dia_ejemplo.json   # los 3 videos del dia
+
+- **Fondos:** video de stock real (Pexels gratis con `set_pexels_key`, o tus clips en `stock/`), tu video/foto (`{"video":..}`, `{"image":..}`) o
+  fondos animados por codigo SIN internet: `waves` (olas), `brain` (cerebro), `stars`, `sunrise`, `particles`, `city`, `rain`.
+- **Musica a elegir:** `motivacional`, `epica`, `calma`, `lofi`, `upbeat`, `dark` (sintetizadas, sin derechos) o TU cancion (`music/mi.mp3`, o su nombre).
+  `"music": "none"` = sin musica.
+- **Con voz o sin voz** (`"voice": true|false`); con voz cada escena trae `say` o `text` y dura lo que tarda su frase. Subtitulos automaticos
+  si no hay texto en pantalla.
+- **Stock + animacion:** `"stick": {actors, props}` pone personajes stickman y objetos encima de cualquier fondo.
+- **Rapido:** la voz se guarda en cache (misma frase + misma voz = no se vuelve a generar) y `batch_videos` produce varios seguidos.
+- Subagentes: `short-productor` (plan diario/semanal de 3 videos), `short-guionista` (formatos), `short-critico`, `short-director`.

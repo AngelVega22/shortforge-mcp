@@ -1,0 +1,128 @@
+"""make_reel: un reel declarativo (frases + fondos de stock/codigo + musica + voz opcional + stickman encima).
+
+spec = {
+  "name": "reel_01.mp4",
+  "voice": true | false,                  # con voz clonada o sin voz
+  "music": "motivacional" | "epica" | "calma" | "lofi" | "upbeat" | "dark" | "mi_cancion.mp3" | "none",
+  "music_volume": 0.14, "voice_pitch": 0, "voice_speed": 1.0, "voice_exaggeration": 0.5, "voice_cfg": 0.5,
+  "subtitles": null,                      # null = automatico (subtitulos si hay voz y las escenas no traen texto)
+  "cta": "", "title": "",
+  "scenes": [
+    {"text": "Cada ola te enseña a levantarte", "hl": ["ola"], "bg": "ocean waves",   # o {"stock": ".."} {"proc": "waves"} {"video": ".."} {"image": ".."}
+     "say": "…", "dur": 5, "text_pos": "center|upper|lower", "stick": {"actors": [...], "props": [...]}}
+  ]}
+"""
+import os
+
+import layers
+import musica
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VID_EXT = (".mp4", ".mov", ".webm", ".mkv")
+IMG_EXT = (".jpg", ".jpeg", ".png", ".webp")
+STOCK_DIRS = lambda folder: [os.path.join(folder, "stock"), os.path.join(HERE, "stock"), os.path.join(os.path.expanduser("~"), ".shortforge", "stock")]
+
+
+def _tokens(q):
+    import re
+    import unicodedata
+    q = unicodedata.normalize("NFD", (q or "").lower())
+    q = "".join(c for c in q if unicodedata.category(c) != "Mn")
+    return [t for t in re.split(r"\W+", q) if len(t) > 2]
+
+
+def find_local(query, folder):
+    toks = _tokens(query)
+    if not toks:
+        return None
+    best, score = None, 0
+    for d in STOCK_DIRS(folder):
+        if not os.path.isdir(d):
+            continue
+        for f in os.listdir(d):
+            if f.lower().endswith(VID_EXT + IMG_EXT):
+                s = sum(t in " ".join(_tokens(f)) for t in toks)
+                if s > score:
+                    best, score = os.path.join(d, f), s
+    return best
+
+
+def resolve_bg(bg, folder, text=""):
+    """-> (dict de fondo para layers, fuente en texto). Orden: ruta/clave explicita -> libreria local -> Pexels -> animado por codigo."""
+    if bg is None:
+        return {"proc": layers.pick_proc(text)}, "animado por codigo (auto)"
+    if isinstance(bg, str):
+        bg = {"stock": bg}
+    if "proc" in bg:
+        return {"proc": bg["proc"]}, "animado por codigo"
+    for k in ("video", "image"):
+        if k in bg:
+            p = bg[k] if os.path.isabs(bg[k]) else os.path.join(folder, bg[k])
+            if os.path.isfile(p):
+                return {k: p, **({"start": bg["start"]} if "start" in bg else {})}, "tu archivo"
+            return {"proc": layers.pick_proc(p + " " + text)}, f"no existe {bg[k]}; animado por codigo"
+    q = bg.get("stock", "")
+    hit = find_local(q, folder)
+    if hit:
+        return ({"video": hit} if hit.lower().endswith(VID_EXT) else {"image": hit}), "libreria local"
+    try:
+        import stock
+        got = stock.search(q, os.path.join(folder, "stock"), 1, min_dur=4)
+        if got:
+            return {"video": got[0]}, "Pexels (stock real)"
+    except Exception:
+        pass
+    return {"proc": layers.pick_proc(q + " " + text)}, "animado por codigo (sin clave/red de Pexels)"
+
+
+def build(spec, folder):
+    """Convierte el spec en los argumentos de compose_video. Devuelve (kwargs, informe)."""
+    scenes_in = spec.get("scenes") or []
+    if not scenes_in:
+        raise ValueError("El reel necesita 'scenes'.")
+    voice = bool(spec.get("voice", False))
+    any_text = any(s.get("text") for s in scenes_in)
+    segs, fuentes = [], []
+    for i, sc in enumerate(scenes_in):
+        bg, fuente = resolve_bg(sc.get("bg"), folder, sc.get("text", "") + " " + sc.get("say", ""))
+        beat = {"layout": "layers", "bg": bg}
+        for k in ("text", "hl", "text_pos", "text_size", "author", "dark", "stick", "per_word", "text_t0"):
+            if k in sc:
+                beat[k] = sc[k]
+        if beat.get("stick"):  # rutas relativas de imagenes (logo) respecto a la carpeta del proyecto
+            for p in beat["stick"].get("props", []):
+                if p.get("kind") == "image" and p.get("path") and not os.path.isabs(p["path"]):
+                    p["path"] = os.path.join(folder, p["path"])
+        if voice and "per_word" not in beat:
+            beat["per_word"] = 0.17  # con voz el texto aparece mas rapido para ir al ritmo de la locucion
+        seg = {"scene": beat}
+        if voice:
+            say = sc.get("say") or sc.get("text")
+            if not say:
+                raise ValueError(f"Escena {i + 1}: con voz necesita 'say' o 'text'.")
+            seg["say"] = say
+        else:
+            seg["dur"] = float(sc.get("dur", 4.5))
+        tag = bg.get("proc")
+        if tag:
+            seg["muestra"] = tag
+        segs.append(seg)
+        fuentes.append({"escena": i + 1, "fondo": bg.get("proc") or os.path.basename(bg.get("video") or bg.get("image", "")), "fuente": fuente})
+    subs = spec.get("subtitles")
+    if subs is None:
+        subs = voice and not any_text
+    est = sum(float(s.get("dur", 4.5)) for s in scenes_in) if not voice else sum(len((s.get("say") or s.get("text") or "").split()) for s in scenes_in) / 2.3
+    mus_path, mus_info = musica.resolve(spec.get("music", "motivacional"), folder, est + 6)
+    kw = dict(segments=segs, folder=folder, name=spec.get("name", "reel_01.mp4"), style=spec.get("style", "viral"),
+              music=mus_path or "none", music_volume=float(spec.get("music_volume", 0.16 if not voice else 0.12)),
+              cta=spec.get("cta", ""), title=spec.get("title", ""), subtitles=bool(subs),
+              voice_pitch=float(spec.get("voice_pitch", 0)), voice_speed=float(spec.get("voice_speed", 1.0)),
+              voice_exaggeration=float(spec.get("voice_exaggeration", 0.5)), voice_cfg=float(spec.get("voice_cfg", 0.5)),
+              sfx_volume=float(spec.get("sfx_volume", 0.08)))
+    if spec.get("voice_sample"):
+        kw["voice_sample"] = spec["voice_sample"]
+    if spec.get("voice_file"):
+        kw["voice_file"] = spec["voice_file"]
+    if not voice:
+        kw["narrate"] = False
+    return kw, {"musica": mus_info, "fondos": fuentes, "voz": voice, "subtitulos_auto": bool(subs)}

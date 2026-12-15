@@ -611,7 +611,8 @@ def draw_prop(layer, p, t):
 def scene_fn(beat, idx, dur):
     """Devuelve fn(t) -> imagen RGB 1080x1920 para una escena stickman."""
     bgname = beat.get("bg", "cream")
-    base = _bg(bgname)
+    transparent = bgname == "transparent"  # para ponerlo ENCIMA de un fondo de stock (ver layers.py)
+    base = Image.new("RGBA", (W, H), (0, 0, 0, 0)) if transparent else _bg(bgname)
     actors = beat.get("actors", [{"x": 0.5, "act": "idle"}])
     props = beat.get("props", [])
     shake = float(beat.get("shake", 0.6))
@@ -647,6 +648,8 @@ def scene_fn(beat, idx, dur):
                 draw_prop(layer, p, t)
         lay = layer.resize((W, GROUND + 360), Image.LANCZOS)
         im.alpha_composite(lay, (0, 0))
+        if transparent:
+            return im
         rgb = im.convert("RGB")
         # camara: golpe de zoom al entrar + temblor
         z = 1.0 + 0.07 * max(0, 1 - t / 0.35) ** 2 + 0.025 * _clamp(t / dur)

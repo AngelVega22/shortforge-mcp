@@ -36,3 +36,7 @@
 - Escenas stickman 2D (`stickman.py`), efecto `hus`, `sfx` por segmento, `voice_exaggeration`/`voice_cfg`, Whisper por ffmpeg (subtitulos sincronizados), entrega obligatoria de archivos al chat.
 - Subagente `short-critico` (critico de guion/humor: logica comica, reconocible, escalada, giro, callback) y orden de revision guionista -> critico -> tendencias -> director.
 - Reel de 1 minuto (guia en `short-guionista`), musica de fondo sintetizada (`scenes.groove`) mezclada baja, objetos stickman nuevos (letrero, telefono con cable, palomas, pan, flecha, gorro de chef).
+- `make_reel`, `batch_videos`, `catalogo_reels` (+ `cli.py reel|batch|catalogo`): reels declarativos con fondos de stock (Pexels/propios) o animados por codigo (olas, cerebro, estrellas, amanecer, particulas, ciudad, lluvia), frase animada, stickman encima, musica a elegir (sintetizada o tuya) y voz opcional.
+- `musica.py`: estilos motivacional, epica, calma, lofi (ademas de upbeat/dark). `layers.py`: capas de fondo + texto.
+- Cache de voz (misma frase y ajustes no se regenera). `compose_video`: `subtitles`, `music="none"`, muestra de voz por defecto tambien en la sincronia por frase.
+- Subagente `short-productor` (tanda diaria de 3 videos, calendario), formatos nuevos en `short-guionista`, direccion de stock/musica en `short-director`.

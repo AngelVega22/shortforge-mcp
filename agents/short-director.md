@@ -56,3 +56,17 @@ Si el video usa un trend, exige primero el VEREDICTO de `short-tendencias` (form
 
 ## Orden de revision
 guionista -> short-critico (humor y logica) -> short-tendencias (formula del trend, si aplica) -> tu storyboard. Si `short-critico` no dio APROBADO, no se genera nada.
+
+## Reels con stock, musica y voz (make_reel)
+- **Fondo = metafora de la frase** (nunca decorativo): olas/mar = constancia, resistencia; cerebro/mente = habitos, pensar, aprender;
+  amanecer/montana = empezar, meta; estrellas = suenos, ambicion; ciudad = negocio, mercado; lluvia/tormenta = dificultad, caida;
+  particulas/energia = disciplina, poder. Si la frase habla de algo concreto (dinero, equipo, oficina) usa stock real con esa busqueda.
+- **Stock real vs animado:** con clave de Pexels o clips propios en `stock/` se prefiere video real (mas premium); si no hay, fondos animados
+  por codigo. Dilo en el storyboard (`fondos[].fuente` del resultado).
+- **Stock + animacion:** se puede poner un stickman o props encima de un fondo de stock/animado (`stick`); usalo para explicar o hacer humor
+  sobre un ambiente real; nunca tapes la frase (texto en el centro, personaje a la izquierda/abajo).
+- **Musica por mood:** motivacional (superacion), epica (intensidad/cine), calma (mente, olas), lofi (enfoque, datos), upbeat (trends/memes),
+  dark (misterio). Una cancion distinta por video del dia. Volumen: con voz 0.10-0.14, sin voz 0.5.
+- **Con voz o sin voz:** sin voz el texto y la musica cargan todo (4-5 s por frase, maximo 6 palabras por segundo de lectura);
+  con voz el texto no repite subtitulos (se apagan solos) y cada escena dura lo que dura su frase.
+- **Tanda diaria:** 3 videos con musica, fondo y formato distintos (ver `short-productor`).

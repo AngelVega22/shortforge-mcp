@@ -16,3 +16,7 @@ Responde SOLO:
 VEREDICTO: APROBADO | REPROBADO
 MEDICIONES: lufs, pico, voz sobre musica (dB)
 AJUSTES: lista numerada con parametro y valor exacto (o "ninguno").
+
+## Musica elegida (reels)
+Estilos: motivacional, epica, calma, lofi, upbeat, dark (sintetizados) o la cancion del usuario (`music/`). Con voz: `music_volume` 0.10-0.14;
+sin voz: 0.5 (el video queda en torno a -14 LUFS). Si la cancion del usuario tiene voz cantada y el video lleva voz, baja a 0.06 o cambia de pista.

@@ -1,0 +1,7 @@
+{"name":"motiv_sin_voz.mp4","voice":false,"music":"motivacional","music_volume":0.5,
+ "scenes":[
+  {"text":"Cada ola que cae te enseña a levantarte","hl":["ola","levantarte"],"bg":"ocean waves","dur":5},
+  {"text":"Tu mente construye lo que repites","hl":["mente"],"bg":"brain","dur":5},
+  {"text":"Sueña tan grande que te dé miedo","hl":["miedo"],"bg":{"proc":"stars"},"dur":5},
+  {"text":"Empieza ahora. El amanecer no espera.","hl":["ahora"],"bg":"sunrise","dur":5}
+ ]}

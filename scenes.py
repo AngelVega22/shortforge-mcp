@@ -302,7 +302,7 @@ def _text(im, txt, cx, cy, size, fill, stroke=14, ang=0, maxw=940):
 
 
 def kinetic_fn(beat, theme, idx, dur=3.0):
-    if beat.get("layout") in ("photo", "phone", "logo", "art", "stick"):
+    if beat.get("layout") in ("photo", "phone", "logo", "art", "stick", "layers"):
         return media_fn(beat, theme, idx, dur)
     bg = A.bg_frame_fn(theme, idx, overlay=False)
     main = beat.get("emoji") or "2728"
@@ -406,6 +406,9 @@ def _grad(h0, h1, a0, a1):
 
 def media_fn(beat, theme, idx, dur):
     lay = beat["layout"]
+    if lay == "layers":  # fondo (codigo / stock / foto) + frase animada + stickman opcional (ver layers.py)
+        import layers
+        return layers.layers_fn(beat, idx, dur)
     if lay == "stick":  # personitas de palitos 2D (ver stickman.py)
         import stickman
         return stickman.scene_fn(beat, idx, dur)

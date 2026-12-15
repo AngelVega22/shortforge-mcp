@@ -31,6 +31,9 @@ def tags(seg):
     for v in (sc.get("art"), sc.get("layout"), seg.get("anim"), seg.get("gen") and "gen"):
         if v:
             t.add(str(v))
+    bgv = sc.get("bg")
+    if isinstance(bgv, dict) and bgv.get("proc"):
+        t.add(bgv["proc"])
     m = seg.get("muestra") or sc.get("muestra") or []
     t.update([m] if isinstance(m, str) else m)
     return t

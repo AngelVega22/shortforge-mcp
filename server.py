@@ -446,7 +446,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
                   language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
                   director_check: bool = True, sfx_volume: float = 0.15,
-                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5) -> dict:
+                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -476,6 +476,8 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
             sample = voice_sample or os.environ.get("SHORTFORGE_VOICE", "")
             if sample and not os.path.isabs(sample) and os.path.exists(os.path.join(folder, sample)):
                 sample = os.path.join(folder, sample)
+            if not sample:  # muestra por defecto del proyecto (voice/muestra.wav, nunca se sube a git)
+                sample = next((c for c in (os.path.join(HERE, "voice", "muestra.wav"), os.path.join(HERE, "voice", "muestra.m4a")) if os.path.exists(c)), "")
             vp = os.path.join(folder, "voz.wav")
             r = generate_voice(script, vp, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg)
             if "error" in r:
@@ -574,13 +576,15 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         tl.append({"gen": theme, "dur": 1.9, "idx": len(tl)})
         texts.append({"text": cta, "start": round(visible + 0.1, 2), "end": round(visible + 1.7, 2), "position": "center", "anim": "pop"})
     skipped_music = []
-    if not music:
+    if music == "none":  # el usuario pidio SIN musica
+        music = None
+    elif not music:
         music, skipped_music = _pick_music([a for a in _scan(folder)[2]], language)
     cap = dict(preset["caption"])
     cap.update({"theme": theme, "progress": True, "y": 1480})
     out = os.path.join(folder, name)
     res = engine.render({"clips": tl, "transition": preset["transition"], "transition_dur": tdur,
-                         "voice": voice if has_voice else None, "script": script, "words": words,
+                         "voice": voice if has_voice else None, "script": script if subtitles else None, "words": words if subtitles else None,
                          "music": music or None, "music_volume": music_volume, "sfx_volume": sfx_volume, "sfx_events": sfx_ev, "texts": texts,
                          "caption_style": cap, "out": out})
     _mark(out)
@@ -591,6 +595,67 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         extra["audios_descartados_como_musica"] = skipped_music  # tenian voz hablada
     extra["publicar"] = _pack(out, folder, title or cta, script, cta)
     return {**res, "previews": _previews(out, folder, d), "segmentos": n, "qa": report, **extra}
+
+
+@mcp.tool()
+def make_reel(spec: dict, folder: str = "") -> dict:
+    """REEL DECLARATIVO: frases/escenas + fondos (video de stock, animados por codigo, tu video o foto) + musica a elegir +
+    voz clonada opcional + animacion stickman encima. Sirve para motivacionales, datos curiosos, tips, trends y mezclas.
+
+    spec: {"name":"reel.mp4", "voice":true|false, "music":"motivacional|epica|calma|lofi|upbeat|dark|archivo.mp3|none",
+           "music_volume":0.14, "voice_exaggeration":0.5, "subtitles":null, "cta":"",
+           "scenes":[{"text":"frase en pantalla","hl":["palabra"],"bg":"ocean waves"|{"stock":..}|{"proc":"waves"}|{"video":..}|{"image":..},
+                      "say":"lo que dice la voz (si voice)","dur":5,"text_pos":"center|upper|lower",
+                      "stick":{"actors":[...],"props":[...]}}]}
+    Fondos animados por codigo (sin internet): waves, brain, stars, sunrise, particles, city, rain. Con clave de Pexels (set_pexels_key)
+    o videos propios en stock/ se usan videos reales; si no hay, cae al animado por codigo y te lo dice en `fondos`.
+    Con voz, cada escena necesita `say` (o `text`, que se locuta). Sin voz, cada escena dura `dur`. Ver catalogo_reels()."""
+    import reel
+    folder = _folder(folder)
+    try:
+        kw, info = reel.build(spec, folder)
+    except Exception as e:
+        return {"error": str(e)}
+    kw["director_check"] = spec.get("director_check", True)
+    res = compose_video.fn(**kw) if hasattr(compose_video, "fn") else compose_video(**kw)
+    res["reel"] = info
+    return res
+
+
+@mcp.tool()
+def batch_videos(specs: list, folder: str = "") -> dict:
+    """Produce VARIOS videos seguidos (ej. los 3 del dia). Cada elemento es un spec de make_reel o {"compose": {...}} (compose_video).
+    La voz repetida se reutiliza (cache). Devuelve por video: ruta, portada, descripcion o el error; ninguno detiene a los demas."""
+    folder = _folder(folder)
+    out = []
+    for i, sp in enumerate(specs):
+        try:
+            if isinstance(sp, dict) and "compose" in sp:
+                r = (compose_video.fn if hasattr(compose_video, "fn") else compose_video)(**{"folder": folder, **sp["compose"]})
+            else:
+                r = (make_reel.fn if hasattr(make_reel, "fn") else make_reel)(sp, folder)
+            pub = r.get("publicar", {}) if isinstance(r, dict) else {}
+            out.append({"n": i + 1, "ok": "error" not in r, "video": r.get("out"), "duracion": r.get("duration"),
+                        "entregar": (pub.get("ENTREGAR") or {}).get("archivos"), "error": r.get("error"), "incoherencias": r.get("incoherencias")})
+        except Exception as e:
+            out.append({"n": i + 1, "ok": False, "error": str(e)[:300]})
+    return {"videos": out, "ok": sum(1 for o in out if o["ok"]), "total": len(out),
+            "regla": "Envia al usuario CADA video, su portada y su _publicar.md en el chat (no solo rutas)."}
+
+
+@mcp.tool()
+def catalogo_reels(folder: str = "") -> dict:
+    """Lista lo que puedes usar en make_reel: fondos animados, estilos de musica, tu libreria (music/, stock/), estado de Pexels."""
+    import layers, musica, reel as _reel
+    folder = _folder(folder)
+    stock_files = []
+    for d in _reel.STOCK_DIRS(folder):
+        if os.path.isdir(d):
+            stock_files += [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.lower().endswith(_reel.VID_EXT + _reel.IMG_EXT)]
+    return {"fondos_animados": {k: list(v)[:4] for k, v in layers.ALIAS.items()}, "estilos_musica": musica.STYLES,
+            "tu_musica": musica.list_library(folder), "tu_stock": stock_files,
+            "pexels": "activo" if stock.get_key() else "sin clave: set_pexels_key(clave gratis de pexels.com/api) para videos reales",
+            "voces": "make_reel con voice=true clona tu voz; voice=false = solo musica y texto"}
 
 
 @mcp.tool()
@@ -770,6 +835,18 @@ def _patch_chatterbox():
         return False
 
 
+def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, polish, ex, cfg):
+    import hashlib
+    try:
+        h = hashlib.sha1()
+        h.update(repr((_tts_text(text, language), language, engine_name, clean_ref, clean_level, polish, round(ex, 3), round(cfg, 3))).encode())
+        if ref and os.path.exists(ref):
+            h.update(open(ref, "rb").read())
+        return os.path.join(os.path.expanduser("~"), ".shortforge", "voicecache", h.hexdigest() + ".wav")
+    except Exception:
+        return None
+
+
 def _tts_text(text, language="es"):
     """Escribe como se pronuncia: dominios y simbolos que el TTS lee mal o se come."""
     t = re.sub(r"(?i)\bcalendly\b", "Calendli", text)  # asi lo dice un hispanohablante
@@ -859,6 +936,10 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
     chatterbox: MIT, uso comercial OK. xtts: licencia no comercial. Sin muestra usa espeak-ng si existe."""
     out = out or os.path.join(os.getcwd(), "voz.wav")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    cache = _voice_cache_path(text, reference_voice, language, engine_name, clean_reference, clean_level, polish, exaggeration, cfg_weight)
+    if cache and os.path.exists(cache):  # misma frase + misma voz + mismos ajustes: no se vuelve a generar (ahorra minutos)
+        shutil.copyfile(cache, out)
+        return {"out": out, "duration": engine.probe(out)["duration"], "cache": True}
     if reference_voice and clean_reference and os.path.exists(reference_voice):
         try:
             cp = os.path.join(os.path.dirname(os.path.abspath(out)), "_muestra_limpia.wav")
@@ -919,6 +1000,12 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
     if polish:
         try:
             engine.polish_voice(out)
+        except Exception:
+            pass
+    if cache and os.path.exists(out):
+        try:
+            os.makedirs(os.path.dirname(cache), exist_ok=True)
+            shutil.copyfile(out, cache)
         except Exception:
             pass
     return {"out": out, "duration": engine.probe(out)["duration"]}

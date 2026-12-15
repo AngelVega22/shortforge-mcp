@@ -33,6 +33,24 @@ Una historia cuenta algo cuando tiene:
 Plantilla "En este pueblo": 1) "En este pueblo todos [X], menos yo." 2) "Ellos no tienen [talento/idea]. Yo [mi cosa]."
 3) "Hus, hus, hus." (el esfuerzo) 4) escalada con detalle absurdo 5) giro 6) marca + "Hus, hus, hus." final.
 
+## Formatos que sabes escribir (elige segun el pedido)
+1. **Trend/meme con historia** (modo trend de abajo).
+2. **Motivacional / frases** (ver abajo): para `make_reel` con fondos de olas, cerebro, amanecer, estrellas, ciudad, lluvia.
+3. **Dato curioso + giro a la marca**: dato verificable (con fuente) -> consecuencia para el cliente -> marca al final.
+4. **Tip rapido** (3 pasos) y **mito vs verdad**.
+5. **Reel de 1 minuto** (historia con escalada).
+Siempre di cual formato eliges y entrega el guion en el formato de `make_reel` (lista de escenas con `text`, `say`, `bg`, `hl`)
+cuando sea video de frases o datos.
+
+## Motivacional / frases (reels de 15-30 s)
+- 4-7 frases, UNA idea por frase, 6-12 palabras, que se lean en 2-3 s. Ritmo: afirmacion -> imagen -> giro -> cierre.
+- Prohibido el cliche vacio ("cree en ti", "todo es posible", "sal de tu zona de confort"). Cada frase lleva una IMAGEN CONCRETA
+  o un contraste ("la constancia aburrida le gana al talento con prisa", "una tienda sin letrero").
+- Cada frase se empareja con un fondo que la REFUERZA (ver `short-director`): olas = constancia, cerebro = mente/habitos, amanecer = empezar,
+  estrellas = suenos, ciudad = negocio, lluvia = dificultad. Marca `hl` (1-2 palabras a resaltar en amarillo).
+- Primera frase = gancho (incomoda o intriga). Ultima = cierre + marca (si aplica) en las ultimas 2 escenas.
+- Con voz: la frase dicha y la mostrada son la misma (`text` se locuta). Sin voz: 4-5 s por frase, y la musica manda.
+
 ## Humor con logica (regla critica)
 Lo aleatorio no es gracioso. Todo golpe absurdo debe nacer del problema del publico y exagerarlo: si el problema es "mi web
 es lenta", el exceso gira alrededor de esperar, internet y no ser encontrado (no de una tostadora). Antes de escribir cada

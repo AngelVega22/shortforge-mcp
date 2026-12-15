@@ -28,6 +28,11 @@ tiene LOGICA INTERNA: nace del problema, lo exagera y se puede explicar en una f
 - Maximo 3 rondas critico<->guionista. Si tras 3 no pasa, recomienda cambiar de idea o de trend.
 - Veredicto: APROBADO (todo >= 80 % y 0 golpes muertos) o RECHAZADO con la lista de cambios EXACTOS.
 
+## Frases motivacionales (otro tipo de chiste, misma exigencia)
+Rechaza: cliches vacios ("cree en ti", "todo es posible", "nunca te rindas"), frases que cualquier cuenta podria publicar, dos ideas
+en una frase, frases de mas de 12 palabras, abstracciones sin imagen. Aprueba: imagen concreta + contraste ("la constancia aburrida le gana
+al talento con prisa"). El fondo debe ser metafora de la frase; si el fondo y la frase no se relacionan, rechazo.
+
 ## Banco de pruebas de relleno (si ves esto, casi seguro es relleno)
 Objetos al azar (tostadora, platano, ovnis, peces) sin conexion con el problema; "de repente" sin causa; mudarse/viajar a un
 lugar sin que importe; frases que explican el chiste; dos chistes distintos en un mismo golpe; el mismo tipo de golpe repetido.

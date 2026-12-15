@@ -42,3 +42,4 @@
 - Subagente `short-productor` (tanda diaria de 3 videos, calendario), formatos nuevos en `short-guionista`, direccion de stock/musica en `short-director`.
 - Stock con varios proveedores: Pixabay (nuevo, `set_stock_key`) y Pexels; sin claves, clips propios o fondos animados.
 - `inspeccionar_video` / `cli.py ver` + skill `ver-video` + `inspeccion.py`: inspeccion LOCAL de cada video (hoja de fotogramas, espectrograma, transcripcion, ruidos, LUFS, marca), automatica en `compose_video`/`make_reel`. Sin APIs externas.
+- `historial.py` + `historial_contenido.json`: el MCP rechaza guiones/ganchos/trend+tema repetidos y registra cada video nuevo. Props stickman: cuaderno de citas. Pistas: sneaky snitch, wallpaper, bossa antigua.

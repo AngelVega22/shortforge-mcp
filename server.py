@@ -629,6 +629,13 @@ def make_reel(spec: dict, folder: str = "") -> dict:
     kw["director_check"] = spec.get("director_check", True)
     res = compose_video.fn(**kw) if hasattr(compose_video, "fn") else compose_video(**kw)
     res["reel"] = info
+    try:  # queda en el historial: ningun video futuro puede repetirlo
+        import historial
+        if "error" not in res:
+            historial.registrar(spec.get("name", "reel"), spec.get("formato", "reel"), spec.get("trend"), spec.get("tema", ""),
+                                " ".join((s_.get("say") or s_.get("text") or "") for s_ in spec.get("scenes", [])))
+    except Exception:
+        pass
     # atribucion de la musica (CC BY): se agrega a la descripcion lista para copiar
     try:
         import musica

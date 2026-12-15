@@ -96,6 +96,13 @@ def build(spec, folder):
     if not scenes_in:
         raise ValueError("El reel necesita 'scenes'.")
     voice = bool(spec.get("voice", False))
+    # NO REPETIR: guion, gancho, trend+tema o tema de un video ya hecho/publicado (historial_contenido.json). "repetir": true lo permite.
+    if not spec.get("repetir"):
+        import historial
+        guion = " ".join((s.get("say") or s.get("text") or "") for s in scenes_in)
+        probs = historial.revisar(guion, spec.get("trend"), spec.get("tema", ""), spec.get("formato", ""), spec.get("name", ""))
+        if probs:
+            raise ValueError("Repite contenido ya usado: " + "; ".join(probs[:4]) + ". Cambia de tema/guion (o 'repetir': true si es a proposito).")
     any_text = any(s.get("text") for s in scenes_in)
     segs, fuentes = [], []
     for i, sc in enumerate(scenes_in):

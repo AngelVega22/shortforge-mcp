@@ -195,6 +195,12 @@ check(_ins["duracion_s"] > 2.5 and "lufs" in _ins["sonoridad"], "inspeccion: dur
 _im = Image.open(_ins["hoja"])
 check(_im.width == 270 * 6, "inspeccion: hoja de 6 columnas")
 
+# --- historial: no repetir
+import historial  # noqa: E402
+check(historial.revisar("En este pueblo todos duermen tranquilos menos yo a las tres me escriben a que hora abren la panaderia", "hus hus hus", "panadería preguntas whatsapp", "meme"), "historial detecta repeticion")
+check(not historial.revisar("El taller mecanico de mi tio pierde clientes porque nadie sabe sus horarios de domingo", "hus hus hus", "taller mecanico horarios", "meme"), "historial acepta tema nuevo")
+check(not historial.revisar("En este pueblo todos duermen tranquilos menos yo a las tres me escriben a que hora abren la panaderia", "hus hus hus", "panadería", "meme", "H1_pueblo_3am.mp4"), "historial ignora el re-render del mismo video")
+
 print(f"OK {ok} comprobaciones")
 
 import director

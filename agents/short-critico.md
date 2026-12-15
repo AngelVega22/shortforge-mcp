@@ -40,3 +40,6 @@ lugar sin que importe; frases que explican el chiste; dos chistes distintos en u
 
 ## Formato de respuesta
 PUNTAJE (n/20) / TABLA DE GOLPES / GIRO Y CALLBACK / VEREDICTO / GUION REESCRITO (si rechazas).
+
+## Repeticion
+Rechaza cualquier guion que repita tema, personaje o gancho de `historial_contenido.json` (el MCP ya lo comprueba, pero tu juicio va primero).

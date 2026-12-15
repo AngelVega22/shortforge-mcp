@@ -447,10 +447,12 @@ def render(spec):
     if len(jobs) > 1:  # las escenas son independientes: se renderizan en paralelo
         try:
             from concurrent.futures import ProcessPoolExecutor
+            import multiprocessing
             import scenes
-            with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 2, len(jobs))) as ex:
+            # 'spawn' y no 'fork': con torch cargado (la voz) el fork dejaba los procesos colgados para siempre; y con limite de tiempo por seguridad
+            with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 2, len(jobs)), mp_context=multiprocessing.get_context("spawn")) as ex:
                 futs = {i: ex.submit(scenes.render_scene, *a) for i, a in jobs.items()}
-                done = {i: fu.result() for i, fu in futs.items()}
+                done = {i: fu.result(timeout=900) for i, fu in futs.items()}
         except Exception:
             done = {}
     for i, c in enumerate(spec["clips"]):

@@ -1,0 +1,541 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "N1_hus_barberia.mp4",
+   "formato": "meme",
+   "trend": "hus hus hus",
+   "tema": "barbería agenda cuaderno Juan citas",
+   "voice": true,
+   "voice_sample": "voice/muestra_grave.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.45,
+   "scenes": [
+    {
+     "say": "Todos en este pueblo salen de la barbería contentos. Menos el barbero: yo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "hair"
+       },
+       {
+        "x": 0.62,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         80,
+         120,
+         255
+        ],
+        "scale": 1.1
+       },
+       {
+        "x": 0.86,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         60,
+         200,
+         120
+        ],
+        "scale": 1.1,
+        "phase": 1
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "EL BARBERO",
+        "font": 120,
+        "t0": 0.3
+       }
+      ]
+     }
+    },
+    {
+     "say": "Mi agenda es un cuaderno. Y el cuaderno se mojó con espuma.",
+     "muestra": [
+      "agenda"
+     ],
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "hair"
+       }
+      ],
+      "props": [
+       {
+        "kind": "notebook",
+        "x": 0.7,
+        "y": 800,
+        "wet": true,
+        "lines": [
+         "Juan 5pm",
+         "Pedro 5:30",
+         "el de la barba"
+        ],
+        "t0": 0.3
+       }
+      ]
+     }
+    },
+    {
+     "say": "Hus, hus, hus.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "pant",
+        "face": "tired",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "hair"
+       }
+      ],
+      "props": [
+       {
+        "kind": "speedlines",
+        "x": 0.5,
+        "y": 420,
+        "t0": 0.1,
+        "text": "HUS HUS HUS",
+        "front": true,
+        "size": 0.9
+       }
+      ]
+     }
+    },
+    {
+     "say": "El lunes, tres clientes a las cinco. El cuaderno decía Juan. Aparecieron tres Juanes. A la misma hora.",
+     "muestra": [
+      "agenda"
+     ],
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "facepalm",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "hair"
+       },
+       {
+        "x": 0.52,
+        "act": "wait",
+        "face": "angry",
+        "scale": 1.1,
+        "shirt": [
+         80,
+         120,
+         255
+        ],
+        "t0": 1.6
+       },
+       {
+        "x": 0.7,
+        "act": "wait",
+        "face": "angry",
+        "scale": 1.1,
+        "shirt": [
+         60,
+         200,
+         120
+        ],
+        "t0": 2.1
+       },
+       {
+        "x": 0.88,
+        "act": "wait",
+        "face": "angry",
+        "scale": 1.1,
+        "shirt": [
+         230,
+         90,
+         160
+        ],
+        "t0": 2.6
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.55,
+        "y": 330,
+        "text": "3 JUANES",
+        "font": 120,
+        "t0": 1.4
+       }
+      ]
+     }
+    },
+    {
+     "say": "Otro cliente dijo que reservó. En el cuaderno solo decía el de la barba. Todos tenían barba.",
+     "muestra": [
+      "agenda",
+      "reserva"
+     ],
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "think",
+        "face": "think",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "hair"
+       }
+      ],
+      "props": [
+       {
+        "kind": "notebook",
+        "x": 0.7,
+        "y": 800,
+        "lines": [
+         "el de la barba",
+         "el de la barba",
+         "el de la barba"
+        ],
+        "t0": 0.3
+       },
+       {
+        "kind": "qmark",
+        "x": 0.28,
+        "y": 430,
+        "t0": 1.5
+       }
+      ]
+     }
+    },
+    {
+     "say": "Hasta que Bun Digital me hizo una página con agenda: cada cliente elige su hora.",
+     "muestra": [
+      "agenda"
+     ],
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "hair"
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.7,
+        "y": 820,
+        "content": "site",
+        "t0": 0.3,
+        "title": "BARBERÍA",
+        "url": "mibarberia.com"
+       }
+      ]
+     }
+    },
+    {
+     "say": "Ahora cada Juan tiene su hora. Y yo, por fin, me corté el pelo. Entra a bun digital puntocom.",
+     "muestra": [
+      "personaje"
+     ],
+     "text": "bundigital.com",
+     "text_pos": "lower",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_bundigital.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 760,
+        "t0": 0.2
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "N3_dominio_hosting_pagina.mp4",
+   "formato": "educativo",
+   "trend": null,
+   "tema": "dominio hosting página: dirección terreno casa",
+   "voice": true,
+   "voice_sample": "voice/muestra_grave.wav",
+   "music": "wallpaper",
+   "music_volume": 0.25,
+   "voice_exaggeration": 0.5,
+   "voice_pause": 0.45,
+   "scenes": [
+    {
+     "say": "Tres palabras que te van a vender sin explicarte: dominio, hosting y página.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "think",
+        "face": "think",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "¿QUÉ COMPRAS?",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "qmark",
+        "x": 0.7,
+        "y": 800,
+        "t0": 0.6
+       }
+      ]
+     }
+    },
+    {
+     "say": "El dominio es la dirección. Es lo que la gente pone en el navegador para llegar a ti.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "point",
+        "face": "smile",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "1. DOMINIO = DIRECCIÓN",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "searchbar",
+        "x": 0.62,
+        "y": 760,
+        "text": "minegocio.com",
+        "t0": 0.8
+       }
+      ]
+     }
+    },
+    {
+     "say": "El hosting es el terreno. Es el lugar donde vive tu página, y que esté siempre abierto.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "point",
+        "face": "smile",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "2. HOSTING = TERRENO",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "cloud",
+        "x": 0.7,
+        "y": 800,
+        "t0": 0.8,
+        "size": 1.2
+       }
+      ]
+     }
+    },
+    {
+     "say": "La página es la casa. Lo que ve el cliente cuando llega: qué vendes, cuánto cuesta y cómo contactarte.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "3. PÁGINA = CASA",
+        "font": 100,
+        "t0": 0.3
+       },
+       {
+        "kind": "shop",
+        "x": 0.72,
+        "y": 1020,
+        "size": 0.9,
+        "t0": 0.8,
+        "text": "MI NEGOCIO"
+       }
+      ]
+     }
+    },
+    {
+     "say": "Un consejo: el dominio debe estar siempre a tu nombre. Si queda a nombre de otro, la dirección no es tuya.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "TU NOMBRE",
+        "font": 120,
+        "t0": 0.3,
+        "color": [
+         90,
+         230,
+         150
+        ]
+       },
+       {
+        "kind": "searchbar",
+        "x": 0.62,
+        "y": 760,
+        "text": "dominio: TÚ",
+        "t0": 1.0
+       }
+      ]
+     }
+    },
+    {
+     "say": "Bun Digital hace páginas web y tiendas online. Entra a bun digital puntocom.",
+     "text": "bundigital.com",
+     "text_pos": "lower",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_bundigital.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 760,
+        "t0": 0.2
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

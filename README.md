@@ -249,3 +249,6 @@ El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your 
 `inspeccionar_video(video)` (o `python cli.py ver video.mp4`) le da a Claude ojos y oidos con datos, todo en tu PC: una **hoja de fotogramas** con tiempos y un **espectrograma** del audio
 (imagenes que Claude abre), la **transcripcion** por palabra (Whisper), **ruidos raros** entre frases, silencios largos, **LUFS/picos** y la comprobacion del nombre de la marca.
 `compose_video` y `make_reel` lo hacen solos y devuelven `inspeccion`. Skill de Claude Code: `.claude/skills/ver-video` (los instaladores la copian). Sin claves ni servicios externos.
+
+## No repetir contenido
+`historial_contenido.json` guarda cada video (formato, trend, tema, gancho, guion). `make_reel`/`batch_videos` rechazan guiones parecidos, el mismo gancho, o un trend ya usado con el mismo tema (`"repetir": true` lo permite). Cada spec lleva `formato`, `trend` y `tema`; los videos nuevos se registran solos.

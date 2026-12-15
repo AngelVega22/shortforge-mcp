@@ -16,6 +16,11 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
   Si un video iba 'sin voz' y el usuario dice 'los 3 con la voz', se le agrega voz.
 
 ## Guion y humor
+- ERROR: repeti trends y guiones que el usuario ya habia publicado (hus hus hus con panaderia otra vez, mismos temas, mismo gancho). REGLA: ANTES de escribir mira `historial_contenido.json`
+  (todo lo ya hecho: formato, trend, tema, gancho, guion). Un tema/trend usado NO se repite; el trend puede volver solo con un tema totalmente distinto. El MCP lo exige:
+  `historial.revisar` rechaza guiones parecidos, mismo gancho o trend+tema repetido (`make_reel`/`batch_videos`), y cada video nuevo queda registrado. Si el usuario publica algo mas, anadelo.
+  Temas YA usados (no repetir): panaderia (Beto, tia, wifi, 3 a.m.), ferreteria (Don Raul), plátano/tostadora, pueblo de fiesta, 'me enojé tanto' (router, vecino), 'pero tambien soy', mito vs verdad,
+  3 señales de secreto, Google local, 3 segundos, web vs SaaS, prompts de IA, frases (olas, cerebro, constancia).
 - ERROR: humor aleatorio (tostadora, mudarse a Google, platano) sin relacion con el problema. REGLA: pasa por `short-critico`; cada golpe debe
   poder explicarse con "por que ESTO y no otra cosa?" y nacer del problema del publico.
 - ERROR: copiar la palabra de un trend ("hus hus hus") sin su historia. REGLA: `short-tendencias` investiga el trend en fuentes reales y el
@@ -51,6 +56,9 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - ERROR: la hoja de fotogramas de la inspeccion mostraba un fotograma EQUIVOCADO cuando ffmpeg fallaba (reutilizaba el archivo temporal anterior) y casi doy por mala una escena que estaba bien.
   REGLA: una herramienta de revision tambien se verifica: si algo de la hoja no cuadra con la transcripcion/tiempos, extrae el fotograma a mano antes de concluir.
 - ERROR: terminos en ingles (PageSpeed, kilobytes) salen mal en la voz. REGLA: en el texto hablado usa espanol ("la herramienta de Google que mide la velocidad") y deja el termino en ingles solo en pantalla.
+
+- ERROR: un render se quedo colgado 50 minutos (procesos hijos dormidos): el pool de escenas usaba fork con torch ya cargado. REGLA: el pool usa 'spawn' y timeout de 15 min por escena; si un
+  render supera ~10 min sin avanzar, revisa `ps` (CPU 0 %) y relanzalo en vez de seguir esperando.
 
 ## Stock
 - ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del

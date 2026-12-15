@@ -112,3 +112,6 @@ El guion pasa por `short-director` antes de generarse. Escribe cada frase pensan
 
 ## Problema primero
 El 75-80 % del guion es el problema; la marca solo entra en las ultimas 2 frases (el director lo rechaza si no).
+
+## Originalidad
+Lee `historial_contenido.json` antes de escribir: cambia de tema, de personaje y de gancho. Un trend ya usado solo vuelve con una tematica y una historia totalmente distintas (nunca la misma panaderia/ferreteria/pueblo).

@@ -599,6 +599,19 @@ def draw_prop(layer, p, t):
         z2 = z * SS
         d.polygon([(x - 140 * z2, y - 30 * z2), (x + 40 * z2, y - 30 * z2), (x + 40 * z2, y - 80 * z2), (x + 150 * z2, y), (x + 40 * z2, y + 80 * z2), (x + 40 * z2, y + 30 * z2), (x - 140 * z2, y + 30 * z2)],
                   fill=(255, 90, 90), outline=INK)
+    elif k == "notebook":  # cuaderno de citas con tachones
+        z2 = z * SS
+        w, h = 460 * z2, 560 * z2
+        d.polygon([(x - w / 2 + 14 * SS, y - h / 2 + 10 * SS), (x + w / 2 + 14 * SS, y - h / 2 + 10 * SS), (x + w / 2 + 14 * SS, y + h / 2 + 10 * SS), (x - w / 2 + 14 * SS, y + h / 2 + 10 * SS)], fill=(0, 0, 0, 50))
+        _rr(d, [x - w / 2, y - h / 2, x + w / 2, y + h / 2], 18 * z2, (255, 248, 220))
+        for i, ln in enumerate(p.get("lines", ["Juan 5pm", "Juan 5pm", "Juan 5pm", "el de la barba"])):
+            yy = y - h / 2 + (90 + i * 95) * z2
+            if lt > 0.3 + i * 0.35:
+                _txt(d, (x, yy), ln, 46 * z, (40, 40, 140))
+                d.line([x - w / 2 + 30 * SS, yy + 30 * z2, x + w / 2 - 30 * SS, yy + 30 * z2], fill=(190, 200, 220), width=SS * 3)
+        if p.get("wet"):
+            for ox, oy, r in ((-90, 120, 90), (60, 20, 70), (120, 190, 60)):
+                d.ellipse([x + (ox - r) * z2, y + (oy - r) * z2, x + (ox + r) * z2, y + (oy + r) * z2], fill=(120, 170, 230, 110))
     elif k == "money":
         for i in range(5):
             u = (lt * 0.8 + i * 0.2) % 1

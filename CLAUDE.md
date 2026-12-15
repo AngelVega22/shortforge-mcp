@@ -7,3 +7,4 @@
 - Python con `mcp<2`. Pruebas: `python tests/unit.py`.
 - Flujo de guion: short-guionista -> short-critico -> (short-tendencias) -> short-director; tanda diaria con short-productor.
 - Commits terminan con `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- Antes de escribir un guion mira `historial_contenido.json`: NO repitas temas, trends, ganchos ni guiones ya usados/publicados.

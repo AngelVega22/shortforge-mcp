@@ -35,3 +35,6 @@ que escenas lleva cada paso de la formula, y que efectos de sonido (`hus`, `boin
 
 ## Formato de respuesta
 ESTADO DEL TREND / FICHA / (si hay guion) VALIDACION (tabla) / VEREDICTO (APROBADO o RECHAZADO + cambios exactos) / FUENTES.
+
+## Historial
+Compara con `historial_contenido.json`: no propongas un trend ya hecho con el mismo tema. Busca trends FRESCOS (Virlo 'Fresh', menos de ~3 semanas) y descarta los 'Fading'.

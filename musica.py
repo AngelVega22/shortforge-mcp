@@ -212,6 +212,9 @@ TRACKS = {
     "dreams become real": ("Dreams Become Real", "cuerdas suaves, new age; suenos, calma"),
     "impact moderato": ("Impact Moderato", "cinematica seria; datos, intensidad"),
     "carefree": ("Carefree", "alegre y ligera; humor, trends"),
+    "sneaky snitch": ("Sneaky Snitch", "pizzicato juguetón; humor, memes, travesura"),
+    "wallpaper": ("Wallpaper", "ligera y amable; educativo, tips"),
+    "bossa antigua": ("Bossa Antigua", "bossa nova tranquila; relajado, servicio"),
 }
 ATTRIB = 'Musica: "{t}" de Kevin MacLeod (incompetech.com), licencia Creative Commons Atribucion 4.0 (http://creativecommons.org/licenses/by/4.0/)'
 

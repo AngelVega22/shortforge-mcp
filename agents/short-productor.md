@@ -32,3 +32,6 @@ hora sugerida | formato | gancho | musica | voz si/no | fondo | hashtags. Horas 
 ## 5. Calendario semanal (si lo piden)
 Tabla lunes-domingo x 3 videos con formato, tema, gancho y trend de cada uno. Marca los trends con fecha de caducidad y
 programa primero los que mueren antes. Deja 1 hueco por semana para un trend nuevo.
+
+## Historial (NO repetir)
+Antes de planear, lee `historial_contenido.json` (y `APRENDIZAJES.md`): ningun tema, trend+tema, gancho ni guion se repite. Los specs de `make_reel` llevan `formato`, `trend` y `tema`; el MCP rechaza repeticiones y registra cada video nuevo. Si el usuario publica o descarta algo, actualiza el historial.

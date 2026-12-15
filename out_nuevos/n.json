@@ -11,7 +11,7 @@
    "music": "sneaky snitch",
    "music_volume": 0.22,
    "voice_exaggeration": 0.4,
-   "voice_pause": 0.45,
+   "voice_pause": 0.35,
    "scenes": [
     {
      "say": "Todos en este pueblo salen de la barbería contentos. Menos el barbero: yo.",
@@ -354,7 +354,7 @@
    "music": "carefree",
    "music_volume": 0.2,
    "voice_exaggeration": 0.3,
-   "voice_pause": 0.5,
+   "voice_pause": 0.35,
    "scenes": [
     {
      "say": "Tu página web la hizo tu sobrino. Gratis. Era un favor.",
@@ -627,7 +627,7 @@
    "music": "wallpaper",
    "music_volume": 0.25,
    "voice_exaggeration": 0.5,
-   "voice_pause": 0.45,
+   "voice_pause": 0.35,
    "scenes": [
     {
      "say": "Tres palabras que te van a vender sin explicarte: dominio, hosting y página.",

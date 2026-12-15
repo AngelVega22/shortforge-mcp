@@ -144,14 +144,6 @@
   "guion": "Mito: mi negocio es muy chico para tener página web"
  },
  {
-  "id": "N3_dominio_hosting_pagina.mp4",
-  "formato": "educativo",
-  "trend": null,
-  "tema": "dominio hosting página: dirección terreno casa",
-  "gancho": "Tres palabras que te van a vender sin explicarte: dominio, hosting y",
-  "guion": "Tres palabras que te van a vender sin explicarte: dominio, hosting y página. El dominio es la dirección. Es lo que la gente pone en el navegador para llegar a ti. El hosting es el terreno. Es el lugar donde vive tu página, y que esté siempre abierto. La página es la casa. Lo que ve el cliente cuando llega: qué vendes, cuánto cuesta y cómo contactarte. Un consejo: el dominio debe estar siempre a tu nombre. Si queda a nombre de otro, la dirección no es tuya. Bun Digital hace páginas web y tiendas online. Entra a bun digital puntocom."
- },
- {
   "id": "N1_hus_barberia.mp4",
   "formato": "meme",
   "trend": "hus hus hus",
@@ -166,5 +158,13 @@
   "tema": "página web hecha por el sobrino cambios contraseña",
   "gancho": "Tu página web la hizo tu sobrino. Gratis. Era un favor. Sobrino",
   "guion": "Tu página web la hizo tu sobrino. Gratis. Era un favor. Sobrino hoy. Sobrino mañana. Sobrino para siempre. Le escribes: ¿me cambias un precio? Te responde: estoy en exámenes. Tres semanas después: tío, ¿cuál era la contraseña? Sobrino hoy. Sobrino mañana. Sobrino para siempre. Un negocio serio necesita una página que alguien mantenga. Sin depender de nadie que esté en exámenes. Bun Digital hace páginas web con mantenimiento mensual, si lo necesitas. Y tu sobrino, por fin, puede estudiar. Entra a bun digital puntocom."
+ },
+ {
+  "id": "N3_dominio_hosting_pagina.mp4",
+  "formato": "educativo",
+  "trend": null,
+  "tema": "dominio hosting página: dirección terreno casa",
+  "gancho": "Tres palabras que te van a vender sin explicarte: dominio, hosting y",
+  "guion": "Tres palabras que te van a vender sin explicarte: dominio, hosting y página. El dominio es la dirección. Es lo que la gente pone en el navegador para llegar a ti. El hosting es el terreno. Es el lugar donde vive tu página, y que esté siempre abierto. La página es la casa. Lo que ve el cliente cuando llega: qué vendes, cuánto cuesta y cómo contactarte. Un consejo: el dominio debe estar siempre a tu nombre. Si queda a nombre de otro, la dirección no es tuya. Bun Digital hace páginas web y tiendas online. Entra a bun digital puntocom."
  }
 ]

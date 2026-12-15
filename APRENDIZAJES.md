@@ -76,3 +76,7 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - ERROR (evitado): claves de API en el repo. REGLA: claves en `~/.shortforge.json` o variables de entorno, nunca en archivos versionados;
   `tests/unit.py` falla si ve algo con forma de clave. Nunca subir `voice/` ni `.wav` con la voz del usuario.
 - El usuario quiere todo en `main` (sin PR) cuando lo pide explicitamente.
+
+- ERROR: los videos sonaban LENTOS ("asi nadie los va a ver"): voz a 2.87 palabras/s al hablar, pero 35 % del video eran pausas (voice_pause 0.45 + 0.3-0.6 s de silencio que el TTS deja en cada frase). REGLA: ritmo normal = >=2.3 palabras/s totales y <=25 % de pausas. `generate_voice` ahora recorta el silencio de cada frase (`_trim_silence`) y la pausa la fija solo `voice_pause`; usa 0.35 por defecto en reels (nunca >0.4 salvo motivacional contemplativo). No aceleres la voz con rubberband (suena rara): acorta pausas. `inspeccionar_video` avisa "Ritmo lento" si se pasa.
+
+- REGLA (usuario): hay 3 voces en `voice/` (muestra.wav = la primera, muestra_grave.wav = la segunda grave, muestra_3.wav = la tercera, grabada el 15-dic). SIEMPRE preguntar con AskUserQuestion que voz usar CADA VEZ que se pide un video o tanda, aunque marca.md tenga `Voz:` (eso es solo un valor sugerido, no una respuesta). Solo se omite la pregunta si el usuario ya nombro la voz en ese mismo pedido. Nunca subir `voice/`.

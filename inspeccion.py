@@ -121,6 +121,15 @@ def inspeccionar(video, n=12, voz=None, folder=None):
         if words and "w" in words[0]:
             res["transcripcion"] = " ".join(w["w"] for w in words)
             res["palabras_por_segundo"] = round(len(words) / max(res["duracion_s"], 1), 2)
+            try:  # ritmo: cuanto del video es pausa (lo que hace sentir "lento")
+                gaps = [words[i + 1]["s"] - words[i]["e"] for i in range(len(words) - 1)]
+                pausa = sum(g for g in gaps if g > 0.3)
+                res["pausas_pct"] = round(100 * pausa / max(res["duracion_s"], 1))
+                if res["pausas_pct"] > 25 or res["palabras_por_segundo"] < 2.2:
+                    avisos.append(f"Ritmo lento: {res['palabras_por_segundo']} palabras/s y {res['pausas_pct']}% del video en pausas "
+                                  f"(objetivo >=2.3 palabras/s y <=25%). Baja voice_pause (0.35) o acorta frases.")
+            except Exception:
+                pass
             if src == voz or voz is None:
                 try:
                     raros = engine.find_artifacts(src, words)

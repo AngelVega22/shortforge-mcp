@@ -946,11 +946,46 @@ def _pick_voice_sample(folder, sample=""):
     return "", None
 
 
+def _trim_silence(w, sr, db=-30.0, margin=0.05):
+    """Recorta el silencio inicial/final de una frase generada (el TTS deja 0.3-0.6 s de aire que alargaba cada pausa)."""
+    import torch
+    a = w.abs().max(dim=0).values
+    pk = float(a.max()) if a.numel() else 0.0
+    if pk <= 0:
+        return w
+    idx = torch.nonzero(a > pk * (10 ** (db / 20))).flatten()
+    if idx.numel() == 0:
+        return w
+    m = int(margin * sr)
+    w = w[:, max(int(idx[0]) - m, 0):min(int(idx[-1]) + m, w.shape[1])]
+    # huecos largos DENTRO de la frase (el modelo a veces mete 1-2 s de aire): se acortan a 0.35 s
+    a = w.abs().max(dim=0).values
+    hop = int(0.01 * sr)
+    n = a.numel() // hop
+    if n < 3:
+        return w
+    fr = a[:n * hop].reshape(n, hop).max(dim=1).values > pk * (10 ** (db / 20))
+    keep, i = [], 0
+    while i < n:
+        if fr[i]:
+            keep.append((i * hop, (i + 1) * hop))
+            i += 1
+            continue
+        j = i
+        while j < n and not fr[j]:
+            j += 1
+        L = j - i
+        keep.append((i * hop, (i + min(L, 35)) * hop))  # max 0.35 s
+        i = j
+    out = torch.cat([w[:, x:y] for x, y in keep] + [w[:, n * hop:]], dim=1)
+    return out
+
+
 def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, polish, ex, cfg, pause=0.22):
     import hashlib
     try:
         h = hashlib.sha1()
-        h.update(repr((_tts_text(text, language), language, engine_name, clean_ref, clean_level, polish, round(ex, 3), round(cfg, 3), round(pause, 2))).encode())
+        h.update(repr((_tts_text(text, language), language, engine_name, clean_ref, clean_level, polish, round(ex, 3), round(cfg, 3), round(pause, 2), 'trim3')).encode())
         if ref and os.path.exists(ref):
             h.update(open(ref, "rb").read())
         return os.path.join(os.path.expanduser("~"), ".shortforge", "voicecache", h.hexdigest() + ".wav")
@@ -1122,10 +1157,10 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                         best = (w, score)
                     if score < 1:
                         break
-                w = best[0]
+                w = _trim_silence(best[0], model.sr)  # quita el silencio que deja el modelo: la pausa la controla `pause`
                 nf = int(0.05 * model.sr)  # fundido de salida: nunca queda un corte seco
                 w[:, -nf:] = w[:, -nf:] * torch.linspace(1, 0, nf)
-                gap = 0.7 if k == len(chunks) - 1 else pause  # cola de silencio al final / pausa entre frases
+                gap = 0.5 if k == len(chunks) - 1 else pause  # cola de silencio al final / pausa entre frases
                 parts += [w, torch.zeros(1, int(gap * model.sr))]
             ta.save(out, torch.cat(parts, dim=1), model.sr)
         elif reference_voice and engine_name == "xtts":

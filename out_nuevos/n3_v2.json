@@ -1,0 +1,230 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "N3_dominio_hosting_pagina.mp4",
+   "formato": "educativo",
+   "trend": null,
+   "tema": "dominio hosting página: dirección terreno casa",
+   "voice": true,
+   "voice_sample": "voice/muestra_grave.wav",
+   "music": "wallpaper",
+   "music_volume": 0.25,
+   "voice_exaggeration": 0.5,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Tres palabras que te van a vender sin explicarte: dominio, hosting y página.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "think",
+        "face": "think",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "¿QUÉ COMPRAS?",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "qmark",
+        "x": 0.7,
+        "y": 800,
+        "t0": 0.6
+       }
+      ]
+     }
+    },
+    {
+     "say": "El dominio es la dirección. Es lo que la gente pone en el navegador para llegar a ti.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "point",
+        "face": "smile",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "1. DOMINIO = DIRECCIÓN",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "searchbar",
+        "x": 0.62,
+        "y": 760,
+        "text": "minegocio.com",
+        "t0": 0.8
+       }
+      ]
+     }
+    },
+    {
+     "say": "El hosting es el terreno. Es el lugar donde vive tu página, y que esté siempre abierto.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "point",
+        "face": "smile",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "2. HOSTING = TERRENO",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "cloud",
+        "x": 0.7,
+        "y": 800,
+        "t0": 0.8,
+        "size": 1.2
+       }
+      ]
+     }
+    },
+    {
+     "say": "La página es la casa. Lo que ve el cliente cuando llega: qué vendes, cuánto cuesta y cómo contactarte.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "3. PÁGINA = CASA",
+        "font": 100,
+        "t0": 0.3
+       },
+       {
+        "kind": "shop",
+        "x": 0.72,
+        "y": 1020,
+        "size": 0.9,
+        "t0": 0.8,
+        "text": "MI NEGOCIO"
+       }
+      ]
+     }
+    },
+    {
+     "say": "Un consejo: el dominio debe estar siempre a tu nombre. Si queda a nombre de otro, la dirección no es tuya.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         120,
+         60
+        ]
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "TU NOMBRE",
+        "font": 120,
+        "t0": 0.3,
+        "color": [
+         90,
+         230,
+         150
+        ]
+       },
+       {
+        "kind": "searchbar",
+        "x": 0.62,
+        "y": 760,
+        "text": "dominio: TÚ",
+        "t0": 1.0
+       }
+      ]
+     }
+    },
+    {
+     "say": "Bun Digital hace páginas web y tiendas online. Entra a bun digital puntocom.",
+     "text": "bundigital.com",
+     "text_pos": "lower",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_bundigital.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 760,
+        "t0": 0.2
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

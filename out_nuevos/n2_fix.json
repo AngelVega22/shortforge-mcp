@@ -11,7 +11,7 @@
    "music": "carefree",
    "music_volume": 0.2,
    "voice_exaggeration": 0.3,
-   "voice_pause": 0.5,
+   "voice_pause": 0.35,
    "scenes": [
     {
      "say": "Tu página web la hizo tu sobrino. Gratis. Era un favor.",

@@ -1,0 +1,294 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "R1_referidos_10.mp4",
+   "formato": "informativo",
+   "trend": "",
+   "tema": "kuramente referidos gana 10% de cada pago de plan oferta navidad",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "inspired",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Tu colega paga su plan. Y tú también ganas.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 1.0
+       }
+      ],
+      "props": [
+       {
+        "kind": "money",
+        "x": 0.5,
+        "y": 700,
+        "t0": 0.2
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "¡TÚ TAMBIÉN GANAS!",
+        "font": 100,
+        "t0": 0.4
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Es el diez por ciento de cada pago de plan de quien se registre con tu código.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 1.0
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "ref/titulo.png",
+        "x": 0.5,
+        "y": 420,
+        "w": 980,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Y mientras siga pagando, sigues ganando.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 1.0
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "10% SIEMPRE",
+        "font": 120,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Paso uno: copia tu enlace en Gana dinero, dentro de tu panel. Paso dos: tu colega recibe catorce días de Starter gratis.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 1.0
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "ref/pasos.png",
+        "x": 0.5,
+        "y": 420,
+        "w": 980,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "panel"
+     ]
+    },
+    {
+     "say": "Ejemplo con la oferta de Navidad: si diez colegas se suscriben al plan anual Starter, ganas unos novecientos cincuenta y nueve soles.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 1.0
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "ref/tabla.png",
+        "x": 0.5,
+        "y": 430,
+        "w": 980,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Se paga por Yape, Plin o transferencia, al juntar treinta soles.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 1.0
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "ref/nota.png",
+        "x": 0.5,
+        "y": 440,
+        "w": 980,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Y hasta el veinticinco de diciembre, hay veinte por ciento de descuento en todos los planes de Kuramente.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 1.0
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "ref/navidad.png",
+        "x": 0.5,
+        "y": 430,
+        "w": 980,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Entra a Gana dinero en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 620,
+        "text": "KURAMENTE",
+        "font": 150,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  }
+ ]
+}

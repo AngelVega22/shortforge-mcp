@@ -66,7 +66,7 @@ guionista -> short-critico (humor y logica) -> short-tendencias (formula del tre
 - **Stock + animacion:** se puede poner un stickman o props encima de un fondo de stock/animado (`stick`); usalo para explicar o hacer humor
   sobre un ambiente real; nunca tapes la frase (texto en el centro, personaje a la izquierda/abajo).
 - **Musica por mood:** motivacional (superacion), epica (intensidad/cine), calma (mente, olas), lofi (enfoque, datos), upbeat (trends/memes),
-  dark (misterio). Una cancion distinta por video del dia. Volumen: con voz 0.10-0.14, sin voz 0.5.
+  dark (misterio). Una cancion distinta por video del dia. Volumen: con voz 0.22-0.30 (la musica queda ~10 dB bajo la voz y se oye; 0.10 casi no se escucha), sin voz 0.5.
 - **Con voz o sin voz:** sin voz el texto y la musica cargan todo (4-5 s por frase, maximo 6 palabras por segundo de lectura);
   con voz el texto no repite subtitulos (se apagan solos) y cada escena dura lo que dura su frase.
 - **Tanda diaria:** 3 videos con musica, fondo y formato distintos (ver `short-productor`).

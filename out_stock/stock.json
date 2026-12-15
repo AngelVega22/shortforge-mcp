@@ -1,4 +1,4 @@
-{"name":"stock_motivacional.mp4","voice":true,"music":"epica","music_volume":0.10,"voice_speed":0.96,"voice_exaggeration":0.55,
+{"name":"stock_motivacional.mp4","voice":true,"music":"epica","music_volume":0.25,"voice_speed":0.96,"voice_exaggeration":0.55,
  "scenes":[
   {"text":"Nadie va a venir a salvar tu negocio.","hl":["salvar"],"bg":{"stock":"city night skyline"}},
   {"text":"Las olas no piden permiso. Llegan una y otra vez.","hl":["olas"],"bg":{"stock":"ocean waves"}},

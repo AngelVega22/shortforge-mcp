@@ -114,7 +114,7 @@ def build(spec, folder):
     est = sum(float(s.get("dur", 4.5)) for s in scenes_in) if not voice else sum(len((s.get("say") or s.get("text") or "").split()) for s in scenes_in) / 2.3
     mus_path, mus_info = musica.resolve(spec.get("music", "motivacional"), folder, est + 6)
     kw = dict(segments=segs, folder=folder, name=spec.get("name", "reel_01.mp4"), style=spec.get("style", "viral"),
-              music=mus_path or "none", music_volume=float(spec.get("music_volume", 0.16 if not voice else 0.12)),
+              music=mus_path or "none", music_volume=float(spec.get("music_volume", 0.5 if not voice else 0.25)),
               cta=spec.get("cta", ""), title=spec.get("title", ""), subtitles=bool(subs),
               voice_pitch=float(spec.get("voice_pitch", 0)), voice_speed=float(spec.get("voice_speed", 1.0)),
               voice_exaggeration=float(spec.get("voice_exaggeration", 0.5)), voice_cfg=float(spec.get("voice_cfg", 0.5)),

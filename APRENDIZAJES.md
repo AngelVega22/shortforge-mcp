@@ -5,7 +5,7 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 ## Voz y pronunciacion
 - ERROR: el TTS leia "Bun Digital" como "Boom Digital" y lo arregle cambiando a "Ban Digital" SIN preguntar; el usuario no lo dice asi.
   REGLA: nunca inventes una respelling de la marca sin confirmarla con el usuario. La pronunciacion vive en `marca.md`
-  (linea `Pronunciacion: Bun Digital=...`) y la elige el usuario escuchando muestras (`out_*/pron/`). Antes de dar un video por bueno, transcribe
+  (linea `Pronunciacion: Bun Digital=Bon Digital`) y la elige el usuario escuchando muestras (`out_*/pron/`). Decidido por el usuario: **Bon Digital**. Antes de dar un video por bueno, transcribe
   la voz (Whisper) y comprueba que el nombre de la marca sale como se quiere.
 - ERROR: "entra a bun digital, punto, com" -> el TTS hacia pausas raras ("punto. com.").
   REGLA: el dominio se dice de corrido: "puntocom" (una palabra), sin comas ni puntos entre "punto" y "com". `_tts_text` lo normaliza y

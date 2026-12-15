@@ -1,10 +1,77 @@
-{"name":"stock_motivacional.mp4","voice":true,"music":"epica","music_volume":0.25,"voice_speed":0.96,"voice_exaggeration":0.55,
- "scenes":[
-  {"text":"Nadie va a venir a salvar tu negocio.","hl":["salvar"],"bg":{"stock":"city night skyline"}},
-  {"text":"Las olas no piden permiso. Llegan una y otra vez.","hl":["olas"],"bg":{"stock":"ocean waves"}},
-  {"text":"Tu mente se vuelve lo que repites.","hl":["mente"],"bg":{"stock":"brain neurons"}},
-  {"text":"La constancia aburrida le gana al talento con prisa.","hl":["constancia"],"bg":{"stock":"runner sunrise"}},
-  {"text":"Y un negocio sin página web es una tienda sin letrero.","hl":["letrero"],"bg":{"stock":"empty shop street"}},
-  {"say":"Hazlo digital con Bun Digital. Entra a bun digital, punto, com.","text":"bundigital.com","bg":{"stock":"sunrise mountains"},"text_pos":"lower",
-   "stick":{"actors":[],"props":[{"kind":"image","path":"logo_bundigital.png","x":0.5,"y":520,"w":760,"t0":0.2}]}}
- ]}
+{
+ "name": "stock_motivacional.mp4",
+ "voice": true,
+ "music": "epica",
+ "music_volume": 0.25,
+ "voice_speed": 0.96,
+ "voice_exaggeration": 0.55,
+ "scenes": [
+  {
+   "text": "Nadie va a venir a salvar tu negocio.",
+   "hl": [
+    "salvar"
+   ],
+   "bg": {
+    "stock": "city night skyline"
+   }
+  },
+  {
+   "text": "Las olas no piden permiso. Llegan una y otra vez.",
+   "hl": [
+    "olas"
+   ],
+   "bg": {
+    "stock": "ocean waves"
+   }
+  },
+  {
+   "text": "Tu mente se vuelve lo que repites.",
+   "hl": [
+    "mente"
+   ],
+   "bg": {
+    "stock": "brain neurons"
+   }
+  },
+  {
+   "text": "La constancia aburrida le gana al talento con prisa.",
+   "hl": [
+    "constancia"
+   ],
+   "bg": {
+    "stock": "runner sunrise"
+   }
+  },
+  {
+   "text": "Y un negocio sin página web es una tienda sin letrero.",
+   "hl": [
+    "letrero"
+   ],
+   "bg": {
+    "stock": "empty shop street"
+   }
+  },
+  {
+   "say": "Hazlo digital con Bun Digital. Entra a bun digital puntocom.",
+   "text": "bundigital.com",
+   "bg": {
+    "stock": "sunrise mountains"
+   },
+   "text_pos": "lower",
+   "stick": {
+    "actors": [],
+    "props": [
+     {
+      "kind": "image",
+      "path": "logo_bundigital.png",
+      "x": 0.5,
+      "y": 520,
+      "w": 760,
+      "t0": 0.2
+     }
+    ]
+   }
+  }
+ ],
+ "voice_sample": "voice/muestra_grave.wav"
+}

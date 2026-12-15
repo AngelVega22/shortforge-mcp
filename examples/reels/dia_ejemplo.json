@@ -47,7 +47,7 @@
      "bg": "sunrise"
     },
     {
-     "say": "Hazlo digital con Bun Digital. Entra a bun digital, punto, com.",
+     "say": "Hazlo digital con Bun Digital. Entra a bun digital puntocom.",
      "text": "bundigital.com",
      "bg": {
       "proc": "sunrise"
@@ -67,7 +67,8 @@
       ]
      }
     }
-   ]
+   ],
+   "voice_sample": "voice/muestra_grave.wav"
   },
   {
    "name": "02_motivacional_sin_voz.mp4",

@@ -43,3 +43,4 @@ short-guionista lo lee antes de escribir y SOLO usa hechos que aparezcan aqui.
 ## Redes
 - Hashtags: #kuramente #psicologia #saludmental #psicologosperu #terapiaonline #agendadigital #consultoriopsicologico #peru
 - Cuenta: Kuramente (Instagram y Facebook). Enlace en bio: kuramente.com
+- Pronunciacion: Calendly=Calendli

@@ -882,7 +882,7 @@ def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, 
         return None
 
 
-_PRON = {"Bun Digital": "Ban Digital"}  # el TTS en espanol leia "Bun" como "Boom"; se cambia en marca.md con la linea Pronunciacion:
+_PRON = {"Bun Digital": "Bon Digital"}  # el usuario eligio "Bon Digital" (el TTS leia "Bun" como "Boom"); se cambia en marca.md con la linea Pronunciacion:
 
 
 def _load_pron(folder):

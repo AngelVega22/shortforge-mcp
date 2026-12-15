@@ -4,3 +4,4 @@
 ## Redes
 - Hashtags: #bundigital #negociosdigitales #paginaweb #emprendedores #marketingdigital #tecnologia #humor #memes #peru
 - Enlace en bio: bundigital.com
+- Pronunciacion: Bun Digital=Bon Digital

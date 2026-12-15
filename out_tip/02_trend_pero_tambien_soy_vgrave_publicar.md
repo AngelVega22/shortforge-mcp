@@ -6,6 +6,8 @@ Soy dueño de una panadería, pero también soy el contador, el community manage
 
 #bundigital #butimalso #emprendedores #humor #panaderia #paginaweb #negocios #memes #reels #parati
 
+Musica: "Carefree" de Kevin MacLeod (incompetech.com), licencia Creative Commons Atribucion 4.0 (http://creativecommons.org/licenses/by/4.0/)
+
 ## Portada
 - 02_trend_pero_tambien_soy_vgrave_portada.png (9:16, para Reels)
 - 02_trend_pero_tambien_soy_vgrave_portada_grid.png (3:4, como se ve en tu perfil)

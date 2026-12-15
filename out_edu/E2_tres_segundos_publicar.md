@@ -2,7 +2,7 @@
 
 ## Descripcion (copiar y pegar)
 
-Más de la mitad de las visitas desde el celular se van si tu página tarda más de 3 segundos (dato de Google) ⏱️ Las causas típicas: fotos pesadas, demasiados plugins y hosting barato. Mídelo gratis con PageSpeed Insights. Bun Digital hace páginas web que cargan rápido 👉 bundigital.com
+Más de la mitad de las visitas desde el celular se van si tu página tarda más de 3 segundos (dato de Google) ⏱️ Las causas típicas: fotos pesadas, demasiados plugins y hosting barato. Mídelo gratis con PageSpeed Insights, de Google. Bun Digital hace páginas web que cargan rápido 👉 bundigital.com
 
 #bundigital #paginaweb #velocidad #pagespeed #emprendedores #negocios #marketingdigital #tiendaonline #educacion #reels
 

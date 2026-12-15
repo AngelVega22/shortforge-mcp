@@ -1,0 +1,86 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "E2_tres_segundos.mp4",
+   "voice": true,
+   "voice_sample": "voice/muestra_grave.wav",
+   "music": "crossing the chasm",
+   "music_volume": 0.22,
+   "voice_pause": 0.45,
+   "scenes": [
+    {
+     "say": "Google midió esto: más de la mitad de las visitas desde el celular se van si la página tarda más de tres segundos.",
+     "text": "+50 % se va en 3 segundos",
+     "hl": [
+      "3"
+     ],
+     "bg": {
+      "stock": "stopwatch clock"
+     }
+    },
+    {
+     "say": "Tres segundos es lo que tardas en decir uno, dos, tres. Y tu cliente ya cerró la pestaña.",
+     "text": "Uno, dos, tres... cerró",
+     "hl": [
+      "cerró"
+     ],
+     "bg": {
+      "stock": "woman waiting phone"
+     }
+    },
+    {
+     "say": "¿Por qué tardan tanto? Casi siempre por tres cosas: fotos demasiado pesadas, demasiados plugins y un hosting barato.",
+     "text": "Fotos pesadas · Plugins · Hosting barato",
+     "hl": [
+      "pesadas"
+     ],
+     "bg": {
+      "stock": "server room"
+     }
+    },
+    {
+     "say": "Una foto del celular puede pesar varios megas. Bien optimizada, pesa diez veces menos. Es la misma foto, pero mucho más ligera.",
+     "text": "La misma foto, 10 veces menos peso",
+     "hl": [
+      "ligera"
+     ],
+     "bg": {
+      "stock": "camera photographer"
+     }
+    },
+    {
+     "say": "Y puedes medirlo gratis: abre la herramienta de Google que mide la velocidad de tu página, pega tu dirección y mira tu nota.",
+     "text": "PageSpeed Insights\\n(gratis, de Google)",
+     "hl": [
+      "gratis"
+     ],
+     "bg": {
+      "stock": "laptop typing analytics"
+     }
+    },
+    {
+     "say": "Bun Digital hace páginas web que cargan rápido. Entra a bun digital puntocom.",
+     "text": "bundigital.com",
+     "text_pos": "lower",
+     "bg": {
+      "stock": "mountains clouds sunrise"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_bundigital.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 760,
+        "t0": 0.2
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -48,6 +48,10 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
   (`inspeccionar_video` / campo `inspeccion`): hoja de fotogramas + espectrograma + transcripcion Whisper + ruidos + LUFS + marca. Abre las imagenes con Read y reporta con tiempos;
   lo que no se pueda medir ("suena bonito") se dice, no se afirma. Nunca agregues APIs/claves de terceros sin que el usuario las pida.
 
+- ERROR: la hoja de fotogramas de la inspeccion mostraba un fotograma EQUIVOCADO cuando ffmpeg fallaba (reutilizaba el archivo temporal anterior) y casi doy por mala una escena que estaba bien.
+  REGLA: una herramienta de revision tambien se verifica: si algo de la hoja no cuadra con la transcripcion/tiempos, extrae el fotograma a mano antes de concluir.
+- ERROR: terminos en ingles (PageSpeed, kilobytes) salen mal en la voz. REGLA: en el texto hablado usa espanol ("la herramienta de Google que mide la velocidad") y deja el termino en ingles solo en pantalla.
+
 ## Stock
 - ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del
   resultado; si dice AVISO/animado habiendo pedido stock real, reintenta antes de entregar o dilo claramente. `reel.resolve_bg` reintenta 2 veces.

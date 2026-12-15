@@ -6,6 +6,8 @@ Tu negocio no tiene un problema de calidad. Tiene un problema de secreto 🤫 3 
 
 #bundigital #paginaweb #emprendedores #negociosdigitales #tipsdenegocio #marketingdigital #tiendaonline #pymes #reels #parati
 
+Musica: "Dreams Become Real" de Kevin MacLeod (incompetech.com), licencia Creative Commons Atribucion 4.0 (http://creativecommons.org/licenses/by/4.0/)
+
 ## Portada
 - 01_tip_3_senales_vgrave_portada.png (9:16, para Reels)
 - 01_tip_3_senales_vgrave_portada_grid.png (3:4, como se ve en tu perfil)

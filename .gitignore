@@ -39,3 +39,5 @@ out_don/*.wav
 out_edu/stock/
 out_edu/*.wav
 *_inspeccion/
+out_hus2/stock/
+out_hus2/*.wav

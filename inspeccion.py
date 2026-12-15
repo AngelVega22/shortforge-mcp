@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import unicodedata
 
 from PIL import Image, ImageDraw
 
@@ -29,11 +30,13 @@ def hoja_fotogramas(video, out_png, n=12, cols=6):
     sheet = Image.new("RGB", (tw * cols, th * rows), (20, 20, 24))
     tmp = out_png + ".tmp.png"
     for i, t in enumerate(ts):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1", tmp], capture_output=True)
+        if os.path.exists(tmp):
+            os.remove(tmp)  # nunca reutilizar el fotograma anterior si ffmpeg falla (daba hojas con imagenes equivocadas)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-ss", f"{t:.2f}", "-frames:v", "1", tmp], capture_output=True)
         try:
             im = Image.open(tmp).convert("RGB").resize((tw, th))
         except Exception:
-            continue
+            im = Image.new("RGB", (tw, th), (60, 0, 0))  # fotograma no disponible
         dr = ImageDraw.Draw(im)
         dr.rectangle([0, 0, 92, 30], fill=(0, 0, 0))
         dr.text((6, 3), f"{int(t // 60)}:{t % 60:04.1f}", font=A.font(22), fill=(255, 255, 0))
@@ -129,7 +132,10 @@ def inspeccionar(video, n=12, voz=None, folder=None):
             me = marca_esperada(folder)
             if me:
                 quiere = re.sub(r"\s+", "", me[1].lower())
-                t = re.sub(r"[^a-z0-9]", "", res["transcripcion"].lower())
+                _na = lambda x: "".join(c for c in unicodedata.normalize("NFD", x) if unicodedata.category(c) != "Mn")
+                quiere = _na(quiere)
+                t = re.sub(r"[^a-z0-9]", "", _na(res["transcripcion"].lower()))
+                t = t.replace("von", "bon").replace("bun", "bon")  # Whisper oye /b/ como v a veces
                 res["marca"] = {"esperada": me[1], "aparece": quiere in t}
                 if quiere not in t:
                     avisos.append(f"la marca '{me[1]}' no aparece en la transcripcion: ¿pronunciacion o corte?")

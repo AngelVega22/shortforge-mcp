@@ -550,7 +550,7 @@ def render(spec):
             ok = False
         final_af = ("loudnorm=I=-14:TP=-2:LRA=9" + (f":measured_I={d['input_i']}:measured_LRA={d['input_lra']}:measured_TP={d['input_tp']}"
                     f":measured_thresh={d['input_thresh']}:offset={d['target_offset']}:linear=true" if ok else "") +
-                    ",alimiter=limit=0.79:level=0")
+                    ",alimiter=limit=0.72:level=0")
     cmd = ["ffmpeg", "-y", "-i", joined] + (["-i", mix_wav] if final_af else [])
     fc = f"[0:v]{vf}[v]" + (f";[1:a]{final_af}[a]" if final_af else "")
     cmd += ["-filter_complex", fc, "-map", "[v]"]

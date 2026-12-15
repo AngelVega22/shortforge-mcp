@@ -2,7 +2,7 @@
 
 ## Descripcion (copiar y pegar)
 
-Don Raúl abre su ferretería a las 6 de la mañana, hace veinte años. Todo el barrio lo conoce... pero el barrio termina en la esquina. Tu negocio no necesita más horas: necesita que lo encuentren mientras duermes 🌙 Bun Digital hace páginas web y tiendas online que trabajan cuando tú no 👉 bundigital.com
+Don Raúl abre su ferretería a las 6 de la mañana, hace veinte años. Lo conoce todo el barrio... pero el barrio termina en la esquina. Tu negocio no necesita más horas: necesita que lo encuentren mientras duermes 🌙 Bun Digital hace páginas web y tiendas online que trabajan cuando tú no 👉 bundigital.com
 
 #bundigital #paginaweb #emprendedores #negocios #pymes #ferreteria #marketingdigital #tiendaonline #reels #parati
 

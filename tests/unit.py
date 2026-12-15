@@ -80,6 +80,10 @@ check(musica.resolve("epic", d, 5)[0].endswith(".wav"), "alias de estilo de musi
 os.makedirs(os.path.join(d, "stock"), exist_ok=True)
 open(os.path.join(d, "stock", "ocean_waves_01.mp4"), "wb").write(b"x")
 check(reel.find_local("ocean waves", d).endswith("ocean_waves_01.mp4"), "stock local por nombre")
+import stock as _st  # noqa: E402
+_st.CONF = os.path.join(d, "sin_claves.json")  # prueba hermetica: ignora tus claves reales
+os.environ.pop("PIXABAY_API_KEY", None)
+os.environ.pop("PEXELS_API_KEY", None)
 _bg, _src = reel.resolve_bg({"stock": "cerebro"}, d)
 check(_bg.get("proc") == "brain", "sin stock real cae al fondo animado")
 _kw, _info = reel.build({"voice": False, "music": "none", "scenes": [{"text": "Hola", "bg": "waves", "dur": 3}]}, d)
@@ -118,6 +122,16 @@ stock.urllib.request.urlopen = _old
 os.environ.pop("PIXABAY_API_KEY")
 check(_prov == "Pixabay" and _got and os.path.exists(_got[0]), "stock Pixabay descarga y guarda")
 check(stock.find("x", os.path.join(d, "st2"), 1)[0] == [], "sin claves no hay stock (cae al animado)")
+
+# --- seguridad: ningun archivo versionado trae claves de API (Pixabay, Pexels) ni muestras de voz
+import re as _re  # noqa: E402
+_tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).stdout.split()
+_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+for _f in _tracked:
+    check(not _f.startswith("voice/"), f"no se versiona {_f}")
+    if _f.lower().endswith((".py", ".md", ".json", ".txt", ".bat", ".sh", ".pyw", ".yml")):
+        _txt = open(os.path.join(_root, _f), encoding="utf-8", errors="ignore").read()
+        check(not _re.search(r"\b\d{7,9}-[0-9a-f]{24,26}\b", _txt), f"clave de API en {_f}")
 
 print(f"OK {ok} comprobaciones")
 

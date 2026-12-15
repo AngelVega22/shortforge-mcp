@@ -44,7 +44,7 @@ def find_local(query, folder):
                 s = sum(t in " ".join(_tokens(f)) for t in toks)
                 if s > score:
                     best, score = os.path.join(d, f), s
-    return best
+    return best if score >= max(1, -(-len(toks) * 3 // 5)) else None  # al menos ~60 % de las palabras (evita clips equivocados)
 
 
 def resolve_bg(bg, folder, text=""):

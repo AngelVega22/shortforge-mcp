@@ -24,3 +24,8 @@ out_dia/*.wav
 out_dia/_*.wav
 out_demo/*.wav
 out_demo/_*.wav
+out_stock/stock/
+out_stock/*.wav
+out_stock/_*.wav
+.shortforge.json
+*.key

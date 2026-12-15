@@ -106,7 +106,7 @@ def search_pixabay(query, folder, n=1, min_dur=3):
         if v.get("duration", 0) < min_dur:
             continue
         vids = v.get("videos", {})
-        f = vids.get("large") or vids.get("medium") or vids.get("small")
+        f = vids.get("medium") or vids.get("large") or vids.get("small")  # medium = 1080p normalmente; large puede ser 4K (pesado)
         if not f or not f.get("url"):
             continue
         path = os.path.join(folder, re.sub(r"\W+", "_", query.lower())[:30] + f"_pixabay{v.get('id', 0)}.mp4")

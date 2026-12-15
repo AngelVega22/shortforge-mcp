@@ -207,6 +207,11 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
     if narrate or voice_file:
         tw = transcribe_words(voice, language)
         if tw and "w" in tw[0]:
+            try:
+                engine.mute_artifacts(voice, tw)
+            except Exception:
+                pass
+        if tw and "w" in tw[0]:
             words, exact = (engine.align_words(tw, script) if script else tw), True
     if not words:
         words = engine.estimate_words(script, vdur) if script else None
@@ -486,6 +491,11 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         vpath = voice_file if os.path.isabs(voice_file) else os.path.join(folder, voice_file)
         vd0 = engine.probe(vpath)["duration"]
         tw0 = transcribe_words(vpath, language)
+        if tw0 and "w" in tw0[0]:  # quita ruidos raros del TTS entre frases (no toca palabras reconocidas)
+            try:
+                engine.mute_artifacts(vpath, tw0)
+            except Exception:
+                pass
         w0 = engine.align_words(tw0, script) if tw0 and "w" in tw0[0] else engine.estimate_words(script, vd0)
         engine.fit_last_word(w0, vpath)
         cum, starts = 0, []

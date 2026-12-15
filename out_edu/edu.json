@@ -1,0 +1,38 @@
+{"folder": ".",
+ "specs": [
+  {"name": "E1_como_decide_google.mp4", "voice": true, "voice_sample": "voice/muestra_grave.wav", "music": "impact moderato", "music_volume": 0.2, "voice_pause": 0.45,
+   "scenes": [
+    {"say": "Cuando alguien busca ferretería cerca de mí, Google decide en un segundo a quién mostrar. Y decide con tres cosas.", "text": "Google decide con 3 cosas", "hl": ["3"], "bg": {"stock": "searching map phone"}},
+    {"say": "Primera: relevancia. ¿Tu negocio dice claramente qué vende? Si tu ficha dice tienda y la gente busca ferretería, Google no te conecta.", "text": "1. RELEVANCIA\nDi claro qué vendes", "hl": ["RELEVANCIA"], "bg": {"stock": "hardware store tools"}},
+    {"say": "Segunda: distancia. Qué tan cerca estás de quien busca. Esa no la cambias, pero sí puedes hacer que Google sepa exactamente dónde estás.", "text": "2. DISTANCIA\nQue sepan dónde estás", "hl": ["DISTANCIA"], "bg": {"stock": "map navigation city"}},
+    {"say": "Tercera: prominencia. Qué tan conocido eres. Reseñas, menciones, y una página web que confirme tus datos.", "text": "3. PROMINENCIA\nReseñas y una web", "hl": ["PROMINENCIA"], "bg": {"stock": "five stars reviews"}},
+    {"say": "Fíjate: las tres dependen de lo que tú publicas en internet. Una ficha completa, reseñas, y una web con tu dirección, tu horario y lo que vendes.", "text": "Depende de lo que tú publicas", "hl": ["tú"], "bg": {"stock": "laptop website desk"}},
+    {"say": "Bun Digital hace páginas web que le dicen a Google quién eres y dónde estás. Entra a bun digital puntocom.", "text": "bundigital.com", "text_pos": "lower", "bg": {"stock": "sunrise city skyline"},
+     "stick": {"actors": [], "props": [{"kind": "image", "path": "logo_bundigital.png", "x": 0.5, "y": 520, "w": 760, "t0": 0.2}]}}
+   ]},
+  {"name": "E2_tres_segundos.mp4", "voice": true, "voice_sample": "voice/muestra_grave.wav", "music": "crossing the chasm", "music_volume": 0.22, "voice_pause": 0.45,
+   "scenes": [
+    {"say": "Google midió esto: más de la mitad de las visitas desde el celular se van si la página tarda más de tres segundos.", "text": "+50 % se va en 3 segundos", "hl": ["3"], "bg": {"stock": "stopwatch clock"}},
+    {"say": "Tres segundos es lo que tardas en decir uno, dos, tres. Y tu cliente ya cerró la pestaña.", "text": "Uno, dos, tres... cerró", "hl": ["cerró"], "bg": {"stock": "woman waiting phone"}},
+    {"say": "¿Por qué tardan tanto? Casi siempre por tres cosas: fotos demasiado pesadas, demasiados plugins y un hosting barato.", "text": "Fotos pesadas · Plugins · Hosting barato", "hl": ["pesadas"], "bg": {"stock": "server room"}},
+    {"say": "Una foto del celular puede pesar varios megas. Optimizada, pesa unos cientos de kilobytes. Es la misma foto, pero diez veces más ligera.", "text": "La misma foto, 10 veces más ligera", "hl": ["ligera"], "bg": {"stock": "camera photographer"}},
+    {"say": "Y puedes medirlo gratis: abre PageSpeed Insights, de Google, pega tu dirección y mira tu nota.", "text": "PageSpeed Insights: gratis", "hl": ["gratis"], "bg": {"stock": "laptop typing analytics"}},
+    {"say": "Bun Digital hace páginas web que cargan rápido. Entra a bun digital puntocom.", "text": "bundigital.com", "text_pos": "lower", "bg": {"stock": "mountains clouds sunrise"},
+     "stick": {"actors": [], "props": [{"kind": "image", "path": "logo_bundigital.png", "x": 0.5, "y": 520, "w": 760, "t0": 0.2}]}}
+   ]},
+  {"name": "E3_web_vs_saas.mp4", "voice": true, "voice_sample": "voice/muestra_grave.wav", "music": "carefree", "music_volume": 0.2, "voice_pause": 0.45,
+   "scenes": [
+    {"say": "Una página web se vende una vez. Un SaaS se cobra cada mes. Y esa diferencia cambia todo.", "bg": {"proc": "city"},
+     "stick": {"actors": [{"x": 0.22, "act": "think", "face": "think", "shirt": [255,120,60]}], "props": [{"kind": "label", "x": 0.5, "y": 330, "text": "WEB vs SaaS", "font": 130, "t0": 0.2}, {"kind": "money", "x": 0.7, "y": 700, "t0": 0.5}]}},
+    {"say": "Una web es como vender una casa: la entregas, cobras una vez y se acabó.", "bg": {"proc": "sunrise"},
+     "stick": {"actors": [{"x": 0.22, "act": "jump", "face": "happy", "shirt": [255,120,60]}], "props": [{"kind": "shop", "x": 0.7, "y": 1020, "size": 0.85, "t0": 0.2, "text": "VENDIDA"}, {"kind": "label", "x": 0.5, "y": 330, "text": "COBRAS UNA VEZ", "font": 110, "t0": 0.4}]}},
+    {"say": "Un SaaS es como alquilar: tu cliente paga cada mes mientras usa el sistema.", "bg": {"proc": "particles"},
+     "stick": {"actors": [{"x": 0.22, "act": "dance", "face": "happy", "shirt": [255,120,60]}], "props": [{"kind": "label", "x": 0.5, "y": 330, "text": "COBRAS CADA MES", "font": 110, "t0": 0.4}, {"kind": "money", "x": 0.68, "y": 600, "t0": 0.5}]}},
+    {"say": "Ejemplo real: una agenda para psicólogos. Cada profesional paga una cuota mensual por usarla.", "bg": {"stock": "calendar planner desk"},
+     "stick": {"actors": [], "props": [{"kind": "label", "x": 0.5, "y": 1050, "text": "Cuota mensual", "font": 100, "t0": 0.6}]}},
+    {"say": "Por eso un SaaS no es solo un producto. Es un negocio que cobra todos los meses.", "bg": {"proc": "stars"},
+     "stick": {"actors": [{"x": 0.22, "act": "wave", "face": "smile", "shirt": [255,120,60]}], "props": [{"kind": "label", "x": 0.5, "y": 330, "text": "UN NEGOCIO QUE COBRA SOLO", "font": 90, "t0": 0.4}]}},
+    {"say": "Bun Digital arma tu SaaS y te ayuda a conseguir tus primeros suscriptores. Entra a bun digital puntocom.", "text": "bundigital.com", "text_pos": "lower", "bg": {"stock": "sunrise city skyline"},
+     "stick": {"actors": [], "props": [{"kind": "image", "path": "logo_bundigital.png", "x": 0.5, "y": 520, "w": 760, "t0": 0.2}]}}
+   ]}
+ ]}

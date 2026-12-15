@@ -36,3 +36,5 @@ out_tip/*.wav
 music/*.mp3
 out_don/stock/
 out_don/*.wav
+out_edu/stock/
+out_edu/*.wav

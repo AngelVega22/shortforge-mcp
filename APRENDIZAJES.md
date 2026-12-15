@@ -41,6 +41,9 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - ERROR: mensaje generico (frases tipo "constancia", "primer paso"). REGLA: los motivacionales cuentan una mini-historia concreta con personaje, detalle verificable y giro
   (Don Raul, la ferreteria, "el barrio termina en la esquina"); si la frase la podria publicar cualquier cuenta, se rechaza (short-critico).
 
+- ERROR: "sonidos raros de fondo": el TTS deja respiros, balbuceos y glitches en los huecos entre frases (islas de audio bajas y cortas que no son palabras). REGLA: toda voz pasa por
+  `engine.mute_artifacts` (silencia solo lo que Whisper no reconoce como palabra); revisa el espectrograma si el usuario oye algo raro.
+
 ## Stock
 - ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del
   resultado; si dice AVISO/animado habiendo pedido stock real, reintenta antes de entregar o dilo claramente. `reel.resolve_bg` reintenta 2 veces.

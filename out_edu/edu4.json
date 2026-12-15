@@ -1,0 +1,155 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "E4_como_pedirle_a_la_ia.mp4",
+   "voice": true,
+   "voice_sample": "voice/muestra_grave.wav",
+   "music": "inspired",
+   "music_volume": 0.2,
+   "voice_pause": 0.45,
+   "scenes": [
+    {
+     "say": "La inteligencia artificial no es magia. Responde tan bien como le preguntes.",
+     "bg": {
+      "proc": "brain"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "IA = TU PREGUNTA",
+        "font": 120,
+        "t0": 0.3
+       }
+      ]
+     }
+    },
+    {
+     "say": "Mira la diferencia. Prompt malo: hazme un post para mi panadería. Resultado: algo genérico que cualquiera podría publicar.",
+     "bg": {
+      "proc": "particles"
+     },
+     "muestra": [
+      "chat"
+     ],
+     "stick": {
+      "actors": [
+       {
+        "x": 0.9,
+        "act": "facepalm",
+        "face": "sad",
+        "shirt": [
+         255,
+         120,
+         60
+        ],
+        "hat": "chef",
+        "flip": true,
+        "scale": 1.5
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.3,
+        "y": 700,
+        "lines": [
+         "Hazme un post para mi panadería",
+         "¡Pan fresco! Visítanos."
+        ],
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "PROMPT MALO",
+        "font": 120,
+        "t0": 0.2,
+        "color": [
+         255,
+         90,
+         90
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "say": "Ahora la fórmula de tres partes. Una: contexto. Quién eres y para quién.",
+     "text": "1. CONTEXTO\nQuién eres y para quién",
+     "hl": [
+      "CONTEXTO"
+     ],
+     "bg": {
+      "stock": "bakery bread baker"
+     }
+    },
+    {
+     "say": "Dos: tarea. Qué quieres exactamente. Y tres: formato. Cuántas palabras y con qué tono.",
+     "text": "2. TAREA\n3. FORMATO",
+     "hl": [
+      "TAREA",
+      "FORMATO"
+     ],
+     "bg": {
+      "stock": "typing keyboard laptop"
+     }
+    },
+    {
+     "say": "Prompt bueno: soy panadero en Lima. Escribe tres posts para Instagram sobre pan de masa madre, tono cercano, máximo cuarenta palabras, y un llamado a pedir por WhatsApp.",
+     "text": "Soy panadero en Lima. Escribe 3 posts para Instagram sobre pan de masa madre, tono cercano, máx. 40 palabras, y un llamado a pedir por WhatsApp.",
+     "text_size": 70,
+     "hl": [
+      "panadero",
+      "3",
+      "Instagram",
+      "40",
+      "WhatsApp."
+     ],
+     "muestra": [
+      "chat"
+     ],
+     "bg": {
+      "proc": "city"
+     }
+    },
+    {
+     "say": "La misma inteligencia artificial, otro resultado: específico, usable y tuyo.",
+     "text": "La misma IA.\nOtro resultado.",
+     "hl": [
+      "resultado."
+     ],
+     "bg": {
+      "stock": "bread bakery fresh"
+     }
+    },
+    {
+     "say": "En Bun Digital construimos con ingeniería asistida por inteligencia artificial. Entra a bun digital puntocom.",
+     "text": "bundigital.com",
+     "text_pos": "lower",
+     "bg": {
+      "stock": "sunrise city skyline"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_bundigital.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 760,
+        "t0": 0.2
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -168,6 +168,22 @@ check(server._pick_voice_sample(d, "")[0].endswith("v.wav"), "Voz: de marca.md f
 server._voice_samples = _old_vs
 os.remove(os.path.join(d, "marca.md"))
 
+# --- voz: se silencian ruidos entre frases pero no las palabras
+import numpy as _np, wave as _wave  # noqa: E402,E401
+_sr = 24000
+_sig = _np.zeros(int(_sr * 3.0), dtype="float32")
+_tt = _np.arange(int(_sr * 0.8)) / _sr
+_sig[int(0.1 * _sr):int(0.1 * _sr) + len(_tt)] = 0.5 * _np.sin(2 * _np.pi * 220 * _tt)            # "palabra"
+_sig[int(1.4 * _sr):int(1.4 * _sr) + int(0.3 * _sr)] = 0.03 * _np.sin(2 * _np.pi * 300 * _tt[: int(0.3 * _sr)])  # ruido bajo y corto
+_sig[int(2.0 * _sr):int(2.0 * _sr) + len(_tt)] = 0.5 * _np.sin(2 * _np.pi * 220 * _tt)            # otra "palabra"
+_vp = os.path.join(d, "vz.wav")
+with _wave.open(_vp, "wb") as _w:
+    _w.setnchannels(1); _w.setsampwidth(2); _w.setframerate(_sr)
+    _w.writeframes((_sig * 32767).astype("<i2").tobytes())
+_m = engine.mute_artifacts(_vp, [{"w": "a", "s": 0.1, "e": 0.9}, {"w": "b", "s": 2.0, "e": 2.8}])
+check(len(_m) == 1 and 1.3 < _m[0][0] < 1.5, "mute_artifacts silencia el ruido entre palabras")
+check(engine.mute_artifacts(_vp, [{"w": "a", "s": 0.1, "e": 0.9}, {"w": "b", "s": 2.0, "e": 2.8}]) == [], "y no toca la voz")
+
 print(f"OK {ok} comprobaciones")
 
 import director

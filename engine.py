@@ -312,6 +312,58 @@ def polish_voice(path):
     return path
 
 
+def mute_artifacts(path, words, margin=0.15, rel_db=-14.0, max_dur=1.2):
+    """Silencia los ruidos raros que el TTS deja ENTRE frases (respiros, 'mmm', balbuceos, glitches): islas de audio cortas y bajas
+    que no coinciden con ninguna palabra reconocida por Whisper. Devuelve la lista de (inicio, fin, nivel_dB) silenciadas."""
+    import numpy as np
+    import wave
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", "24000", "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, dtype=np.float32).copy()
+    sr = 24000
+    n = int(0.02 * sr)
+    k = len(a) // n
+    if k < 10:
+        return []
+    db = 20 * np.log10(np.sqrt((a[:k * n].reshape(k, n) ** 2).mean(1)) + 1e-7)
+    peak = float(np.percentile(db, 98))
+    act = db > peak - 45
+    isl, i = [], 0
+    while i < k:
+        if act[i]:
+            j = i
+            while j < k and act[j]:
+                j += 1
+            isl.append([i * 0.02, j * 0.02, float(db[i:j].max())])
+            i = j
+        else:
+            i += 1
+    merged = []
+    for s, e_, l in isl:  # une islas separadas por menos de 0.12 s (una misma emision)
+        if merged and s - merged[-1][1] < 0.12:
+            merged[-1][1], merged[-1][2] = e_, max(merged[-1][2], l)
+        else:
+            merged.append([s, e_, l])
+    spans = [(w["s"] - margin, w["e"] + margin) for w in (words or []) if "s" in w]
+    muted = []
+    for s, e_, l in merged:
+        overlaps = any(s < we and e_ > ws for ws, we in spans)
+        if not overlaps and (e_ - s) < max_dur and l < peak + rel_db:
+            i0, i1 = max(int(s * sr) - int(0.02 * sr), 0), min(int(e_ * sr) + int(0.03 * sr), len(a))
+            fade = int(0.02 * sr)
+            a[i0:i1] = 0.0
+            a[max(i0 - fade, 0):i0] *= np.linspace(1, 0, min(fade, i0)) if i0 > 0 else 1
+            muted.append((round(s, 2), round(e_, 2), round(l - peak, 1)))
+    if muted:
+        tmp = path + ".clean.wav"
+        with wave.open(tmp, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            w.writeframes((np.clip(a, -1, 1) * 32767).astype("<i2").tobytes())
+        os.replace(tmp, path)
+    return muted
+
+
 def speech_end(path):
     """Segundo en que termina la ultima voz audible (ignora el silencio final)."""
     import re as _re

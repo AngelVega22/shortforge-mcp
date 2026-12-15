@@ -29,6 +29,10 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - ERROR: hashtags y descripcion de otra marca (#kuramente en videos de Bun Digital). REGLA: `marca.md` en la carpeta del video con los hashtags correctos;
   revisa `_publicar.md` antes de enviar.
 
+- ERROR: la voz de los motivacionales sonaba apurada al inicio y la musica de fondo no se sentia motivacional. REGLA: los motivacionales se generan PAUSADOS:
+  `voice_pause` 0.6-0.8 (cada frase por separado), `voice_speed` 0.90-0.94, `voice_cfg` 0.3; y la musica `motivacional` lleva piano, cuerdas, bajo y bateria con un "drop"
+  (no la lofi/calma). Si el usuario dice que algo suena apurado o flojo, ajusta eso y vuelve a transcribir los tiempos para comprobar las pausas.
+
 ## Stock
 - ERROR: un reel con stock salio con fondos animados (la busqueda fallo por red) y casi lo entrego asi sin avisar. REGLA: revisa `reel.fondos[].fuente` del
   resultado; si dice AVISO/animado habiendo pedido stock real, reintenta antes de entregar o dilo claramente. `reel.resolve_bg` reintenta 2 veces.

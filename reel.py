@@ -137,6 +137,7 @@ def build(spec, folder):
               cta=spec.get("cta", ""), title=spec.get("title", ""), subtitles=bool(subs),
               voice_pitch=float(spec.get("voice_pitch", 0)), voice_speed=float(spec.get("voice_speed", 1.0)),
               voice_exaggeration=float(spec.get("voice_exaggeration", 0.5)), voice_cfg=float(spec.get("voice_cfg", 0.5)),
+              voice_pause=float(spec.get("voice_pause", 0.22)),
               sfx_volume=float(spec.get("sfx_volume", 0.08)))
     if spec.get("voice_sample"):
         kw["voice_sample"] = spec["voice_sample"]

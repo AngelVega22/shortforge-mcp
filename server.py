@@ -192,7 +192,7 @@ def make_short(folder: str = "", script: str = "", title: str = "", style: str =
                     sample = c
                     break
         voice = os.path.join(folder, "voz.wav")
-        r = generate_voice(script, voice, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg)
+        r = generate_voice(script, voice, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg, pause=voice_pause)
         if "error" in r:
             return r
         _retune(voice, voice_pitch, voice_speed)
@@ -446,7 +446,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
                   language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
                   director_check: bool = True, sfx_volume: float = 0.15,
-                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True) -> dict:
+                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True, voice_pause: float = 0.22) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -478,7 +478,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
             if verr:
                 return verr
             vp = os.path.join(folder, "voz.wav")
-            r = generate_voice(script, vp, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg)
+            r = generate_voice(script, vp, sample, language, exaggeration=voice_exaggeration, cfg_weight=voice_cfg, pause=voice_pause)
             if "error" in r:
                 return r
             _retune(vp, voice_pitch, voice_speed)
@@ -898,11 +898,11 @@ def _pick_voice_sample(folder, sample=""):
     return "", None
 
 
-def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, polish, ex, cfg):
+def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, polish, ex, cfg, pause=0.22):
     import hashlib
     try:
         h = hashlib.sha1()
-        h.update(repr((_tts_text(text, language), language, engine_name, clean_ref, clean_level, polish, round(ex, 3), round(cfg, 3))).encode())
+        h.update(repr((_tts_text(text, language), language, engine_name, clean_ref, clean_level, polish, round(ex, 3), round(cfg, 3), round(pause, 2))).encode())
         if ref and os.path.exists(ref):
             h.update(open(ref, "rb").read())
         return os.path.join(os.path.expanduser("~"), ".shortforge", "voicecache", h.hexdigest() + ".wav")
@@ -997,10 +997,14 @@ def _split_long(piece, limit):
     return out
 
 
-def _chunks(text, limit=180):
-    """Agrupa frases en trozos de <= limit caracteres para el TTS (los textos largos se parten sin cortar palabras)."""
+def _chunks(text, limit=180, per_sentence=False):
+    """Agrupa frases en trozos de <= limit caracteres para el TTS (los textos largos se parten sin cortar palabras).
+    per_sentence=True: cada frase es su propio trozo (permite pausas dramaticas entre frases)."""
     out, cur = [], ""
     for s in _sentences(text) or [text]:
+        if per_sentence and cur:
+            out.append(cur)
+            cur = ""
         for p in _split_long(s, limit):
             if cur and len(cur) + len(p) + 1 > limit:
                 out.append(cur)
@@ -1015,16 +1019,17 @@ def _chunks(text, limit=180):
 @mcp.tool()
 def generate_voice(text: str, out: str = "", reference_voice: str = "", language: str = "es",
                    engine_name: str = "chatterbox", clean_reference: bool = True, clean_level: str = "normal",
-                   polish: bool = True, exaggeration: float = 0.5, cfg_weight: float = 0.5) -> dict:
+                   polish: bool = True, exaggeration: float = 0.5, cfg_weight: float = 0.5, pause: float = 0.22) -> dict:
     """Genera voz clonando reference_voice (5-30 s de TU voz o con permiso).
     clean_reference=True limpia antes la muestra (ruido de fondo, clics, siseo, silencios): el clon sale mas limpio.
     polish=True pule la voz generada (quita ruido de fondo y colas tipo eco entre palabras).
     exaggeration (0.25 seco/deadpan ... 0.9 exagerado) y cfg_weight (0.2 pausado ... 0.6 rapido): actuacion de la voz. Los trozos
     que empiezan con "hus" (jadeo del meme) salen siempre exagerados.
+    pause: segundos de silencio entre frases (0.22 normal; 0.6-0.8 para motivacional/pausado: cada frase se genera por separado).
     chatterbox: MIT, uso comercial OK. xtts: licencia no comercial. Sin muestra usa espeak-ng si existe."""
     out = out or os.path.join(os.getcwd(), "voz.wav")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    cache = _voice_cache_path(text, reference_voice, language, engine_name, clean_reference, clean_level, polish, exaggeration, cfg_weight)
+    cache = _voice_cache_path(text, reference_voice, language, engine_name, clean_reference, clean_level, polish, exaggeration, cfg_weight, pause)
     if cache and os.path.exists(cache):  # misma frase + misma voz + mismos ajustes: no se vuelve a generar (ahorra minutos)
         shutil.copyfile(cache, out)
         return {"out": out, "duration": engine.probe(out)["duration"], "cache": True}
@@ -1053,7 +1058,7 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                         raise
             _patch_chatterbox()
             text = _tts_text(text, language)
-            chunks = _chunks(text)
+            chunks = _chunks(text, per_sentence=pause > 0.3)
             parts = []
             for k, c in enumerate(chunks):  # por trozos: los textos largos no se cortan ni pierden la voz
                 if c[-1] not in ".!?…":
@@ -1072,7 +1077,7 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                 w = best[0]
                 nf = int(0.05 * model.sr)  # fundido de salida: nunca queda un corte seco
                 w[:, -nf:] = w[:, -nf:] * torch.linspace(1, 0, nf)
-                gap = 0.7 if k == len(chunks) - 1 else 0.22  # cola de silencio al final
+                gap = 0.7 if k == len(chunks) - 1 else pause  # cola de silencio al final / pausa entre frases
                 parts += [w, torch.zeros(1, int(gap * model.sr))]
             ta.save(out, torch.cat(parts, dim=1), model.sr)
         elif reference_voice and engine_name == "xtts":

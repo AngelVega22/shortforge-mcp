@@ -2,10 +2,10 @@
  "folder": ".",
  "specs": [
   {
-   "name": "03_frases_vgrave.mp4",
+   "name": "03_frases_vgrave_v2.mp4",
    "voice": true,
    "music": "motivacional",
-   "music_volume": 0.25,
+   "music_volume": 0.28,
    "scenes": [
     {
      "text": "Nadie ve tus madrugadas. Todos ven el resultado.",
@@ -79,7 +79,10 @@
     }
    ],
    "voice_exaggeration": 0.5,
-   "voice_sample": "voice/muestra_grave.wav"
+   "voice_sample": "voice/muestra_grave.wav",
+   "voice_pause": 0.7,
+   "voice_speed": 0.92,
+   "voice_cfg": 0.3
   }
  ]
 }

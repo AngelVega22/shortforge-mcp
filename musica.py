@@ -60,6 +60,52 @@ def _pluck(f, dur=0.9, amp=0.2):
     return w * np.exp(-t * 3.6) * amp * np.minimum(1, t / 0.004)
 
 
+def _strings(freqs, dur, amp=0.2):
+    """Cuerdas: sierra suavizada (armonicos 1-6) con ataque lento y vibrato; suena a 'orquesta' que sube."""
+    t = _t(dur)
+    w = np.zeros_like(t)
+    for f in freqs:
+        for det in (-0.006, 0.0, 0.006):
+            ph = 2 * math.pi * f * (1 + det) * t + 0.35 * np.sin(2 * math.pi * 5.2 * t)
+            for h in range(1, 7):
+                w += np.sin(ph * h) / (h ** 1.15)
+    env = np.minimum(1, t / 0.7) * np.minimum(1, (dur - t) / 0.5)
+    return w / (len(freqs) * 3) * env * amp
+
+
+def _piano_chord(freqs, dur=1.6, amp=0.2):
+    out = np.zeros(int(SR * dur))
+    for k, f in enumerate(freqs):
+        seg = _pluck(f, dur, amp / len(freqs) * 2.2)
+        out[:len(seg)] += seg
+    return out
+
+
+def _bass(f, dur=0.5, amp=0.42):
+    t = _t(dur)
+    return (np.sin(2 * math.pi * f * t) + 0.35 * np.sin(2 * math.pi * 2 * f * t)) * np.exp(-t * 2.2) * np.minimum(1, t / 0.01) * amp
+
+
+def _snare(amp=0.5):
+    t = _t(0.2)
+    r = np.random.RandomState(8)
+    return (r.uniform(-1, 1, len(t)) * 0.7 + np.sin(2 * math.pi * 190 * t) * 0.5) * np.exp(-t * 20) * amp
+
+
+def _hat(amp=0.18):
+    t = _t(0.06)
+    r = np.random.RandomState(9)
+    return np.diff(r.uniform(-1, 1, len(t) + 1)) * np.exp(-t * 90) * amp
+
+
+def _riser(dur, amp=0.25):
+    t = _t(dur)
+    r = np.random.RandomState(4)
+    n = r.uniform(-1, 1, len(t))
+    sweep = np.sin(2 * math.pi * (200 + 1800 * (t / dur) ** 2) * t)
+    return (n * 0.5 + sweep * 0.5) * (t / dur) ** 2.2 * amp
+
+
 def _kick(amp=0.8):
     t = _t(0.25)
     return np.sin(2 * math.pi * (45 + 80 * np.exp(-t * 28)) * t) * np.exp(-t * 12) * amp
@@ -96,7 +142,7 @@ def make(style, dur, path):
     elif style == "lofi":
         bpm, chords = 78, CH_MIN
     else:
-        bpm, chords = 100, CH
+        bpm, chords = 108, CH
     beat = 60 / bpm
     bar = beat * 4
     nb = int(dur / bar) + 2
@@ -105,16 +151,31 @@ def make(style, dur, path):
         r, th, fi = chords[b % 4]
         prog = min(1.0, t0 / max(dur * 0.55, 1))  # intensidad que crece
         if style == "motivacional":
-            _add(out, t0, _pad((r, th, fi), bar + 0.6, 0.20))
-            _add(out, t0, _pluck(r / 2, 1.4, 0.34))
+            # estructura: bar 0-1 intro (piano + cuerdas) | 2-3 entra bajo y bombo | 4+ DROP: bateria completa, melodia y cuerdas arriba
+            drop = 4
+            _add(out, t0, _strings((r * 2, th * 2, fi * 2), bar + 0.4, 0.16 + 0.16 * min(prog * 1.5, 1) + (0.08 if b >= drop else 0)))
+            _add(out, t0, _piano_chord((r * 2, th * 2, fi * 2), 1.9, 0.5))
+            _add(out, t0 + 2 * beat, _piano_chord((th * 2, fi * 2, r * 4), 1.7, 0.4))
             for k in range(8):  # arpegio de piano
-                f = (r * 2, th * 2, fi * 2, th * 4)[k % 4] * (2 if k >= 4 and prog > 0.4 else 1)
-                _add(out, t0 + k * beat / 2, _pluck(f, 0.8, 0.11 + 0.1 * prog))
+                f = (r * 4, th * 4, fi * 4, th * 4, r * 4, fi * 4, th * 4, fi * 8)[k]
+                _add(out, t0 + k * beat / 2, _pluck(f, 0.7, 0.10 + 0.08 * prog))
             if b >= 2:
                 for k in range(4):
-                    _add(out, t0 + k * beat, _kick(0.34 + 0.42 * prog))
-                    if k in (1, 3) and prog > 0.35:
-                        _add(out, t0 + k * beat, rs.uniform(-1, 1, int(SR * 0.1)) * np.exp(-_t(0.1) * 30) * 0.18 * prog)
+                    _add(out, t0 + k * beat, _bass(r, beat * 0.95, 0.45))
+                    _add(out, t0 + k * beat, _kick(0.55 + 0.3 * prog))
+            if b >= drop:
+                for k in (1, 3):
+                    _add(out, t0 + k * beat, _snare(0.55))
+                for k in range(8):
+                    _add(out, t0 + k * beat / 2 + (0.0 if k % 2 == 0 else 0.015), _hat(0.2 if k % 2 else 0.12))
+                mel = (fi * 4, th * 4, r * 4, th * 4)  # melodia simple y memorable (notas del acorde)
+                for k in range(4):
+                    _add(out, t0 + k * beat, _pluck(mel[(k + b) % 4] * 2, 0.9, 0.16))
+            if b == drop - 1:  # golpe de entrada: riser + redoble antes del drop
+                _add(out, t0, _riser(bar, 0.3))
+            if (b + 1) % 4 == 0 and b >= drop:  # redoble al final de cada 4 compases
+                for k in range(4):
+                    _add(out, t0 + 3 * beat + k * beat / 4, _snare(0.3 + 0.1 * k))
         elif style == "epica":
             _add(out, t0, _pad((r / 2, th / 2, fi / 2), bar + 1.0, 0.30, vib=0.3))
             _add(out, t0, _pad((r * 2, fi * 2), bar + 1.0, 0.07 + 0.12 * prog, vib=0.4))

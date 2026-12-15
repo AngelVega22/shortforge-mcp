@@ -131,7 +131,7 @@ _tracked = subprocess.run(["git", "ls-files"], capture_output=True, text=True, c
 _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for _f in _tracked:
     check(not _f.startswith("voice/"), f"no se versiona {_f}")
-    if _f.lower().endswith((".py", ".md", ".json", ".txt", ".bat", ".sh", ".pyw", ".yml")):
+    if _f.lower().endswith((".py", ".md", ".json", ".txt", ".bat", ".sh", ".pyw", ".yml")) and os.path.exists(os.path.join(_root, _f)):
         _txt = open(os.path.join(_root, _f), encoding="utf-8", errors="ignore").read()
         check(not _re.search(r"\b\d{7,9}-[0-9a-f]{24,26}\b", _txt), f"clave de API en {_f}")
 

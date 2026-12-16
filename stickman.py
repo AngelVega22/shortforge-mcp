@@ -416,6 +416,95 @@ def draw_prop(layer, p, t):
     elif k in ("qmark", "exclaim"):
         ch = "?" if k == "qmark" else "!"
         _txt(d, (x, y - 10 * SS * math.sin(lt * 5)), ch, p.get("font", 190) * z, p.get("color", (236, 40, 60)))
+    elif k == "steps":  # tarjeta de pasos numerados; `hl` resalta el paso que se explica ahora
+        items = p.get("items", [])
+        hl = p.get("hl")
+        w = 940 * SS * z
+        rowh = 175 * SS * z
+        gap = 26 * SS * z
+        tot = len(items) * rowh + (len(items) - 1) * gap
+        f = A.font(int(42 * SS * z))
+        for i, tx in enumerate(items):
+            u = _back((lt - 0.15 - i * 0.35) / 0.35)
+            if u <= 0.01:
+                continue
+            on = hl is None or hl == i
+            cy0 = y - tot / 2 + rowh / 2 + i * (rowh + gap)
+            hh = rowh / 2 * min(u, 1)
+            fillc = (255, 255, 255) if on else (226, 232, 244)
+            _rr(d, [x - w / 2, cy0 - hh, x + w / 2, cy0 + hh], 36 * SS * z, fillc, outline=(30, 110, 200) if on else (150, 160, 190), w=int(SS * (9 if on else 4)))
+            if u > 0.85:
+                r = 52 * SS * z
+                cx0 = x - w / 2 + 90 * SS * z
+                d.ellipse([cx0 - r, cy0 - r, cx0 + r, cy0 + r], fill=(30, 110, 200) if on else (150, 160, 190))
+                d.text((cx0, cy0), str(i + 1), font=A.font(int(64 * SS * z)), fill=(255, 255, 255), anchor="mm")
+                lines = tx.split("\n")
+                lh = 58 * SS * z
+                for j, ln in enumerate(lines):
+                    d.text((x - w / 2 + 175 * SS * z, cy0 + (j - (len(lines) - 1) / 2) * lh), ln, font=f, fill=INK if on else (110, 118, 140), anchor="lm")
+    elif k == "flow":  # cajas conectadas con flechas; la ultima (verde) es el resultado
+        items = p.get("items", [])
+        w, bh, ag = 860 * SS * z, 130 * SS * z, 70 * SS * z
+        f = A.font(int(48 * SS * z))
+        tot = len(items) * bh + (len(items) - 1) * ag
+        for i, tx in enumerate(items):
+            u = _back((lt - 0.15 - i * 0.7) / 0.4)
+            if u <= 0.01:
+                continue
+            cy0 = y - tot / 2 + bh / 2 + i * (bh + ag)
+            last = i == len(items) - 1
+            hh = bh / 2 * min(u, 1)
+            _rr(d, [x - w / 2, cy0 - hh, x + w / 2, cy0 + hh], 34 * SS * z, (190, 245, 160) if last else (255, 255, 255), w=int(SS * 6))
+            if u > 0.85:
+                d.text((x, cy0), tx, font=f, fill=INK, anchor="mm")
+            if i < len(items) - 1 and _clamp((lt - 0.15 - i * 0.7 - 0.35) / 0.3) > 0:
+                ay = cy0 + bh / 2 + ag / 2
+                d.line([x, ay - ag * 0.38, x, ay + ag * 0.3], fill=(30, 110, 200), width=int(SS * 12 * z))
+                d.polygon([(x - 26 * SS * z, ay + ag * 0.12), (x + 26 * SS * z, ay + ag * 0.12), (x, ay + ag * 0.46)], fill=(30, 110, 200))
+    elif k == "bars":  # grafico de barras que crece; values/labels/texts + titulo + nota
+        vals = p.get("values", [1, 2, 3])
+        labs = p.get("labels", [""] * len(vals))
+        txts = p.get("texts", [str(v) for v in vals])
+        cw, chh = 900 * SS * z, 520 * SS * z
+        base = y + chh / 2
+        if p.get("title"):
+            d.text((x, y - chh / 2 - 170 * SS * z), p["title"], font=A.font(int(58 * SS * z)), fill=(255, 255, 255), anchor="mm", stroke_width=int(8 * SS * z), stroke_fill=INK)
+        d.line([x - cw / 2, base, x + cw / 2, base], fill=INK, width=int(SS * 8))
+        n = len(vals)
+        slot = cw / n
+        bw = slot * 0.62
+        mx = max(vals)
+        for i, v in enumerate(vals):
+            u = _ease((lt - 0.3 - i * 0.4) / 0.7)
+            cx0 = x - cw / 2 + slot * (i + 0.5)
+            hgt = chh * (v / mx) * u
+            lastb = i == n - 1
+            _rr(d, [cx0 - bw / 2, base - hgt, cx0 + bw / 2, base], 14 * SS * z, (255, 200, 60) if lastb else (30, 110, 200), w=int(SS * 5))
+            d.text((cx0, base + 46 * SS * z), labs[i], font=A.font(int(42 * SS * z)), fill=(255, 255, 255), anchor="mm", stroke_width=int(6 * SS * z), stroke_fill=INK)
+            if u > 0.9:
+                d.text((cx0, base - hgt - 40 * SS * z), txts[i], font=A.font(int(50 * SS * z)), fill=(255, 255, 255), anchor="mm", stroke_width=int(8 * SS * z), stroke_fill=INK)
+        if p.get("note"):
+            d.text((x, base + 130 * SS * z), p["note"], font=A.font(int(34 * SS * z)), fill=(255, 255, 255), anchor="mm", stroke_width=int(6 * SS * z), stroke_fill=INK)
+    elif k == "badge":  # sello circular con estrella: cifra grande + subtitulo
+        r = 250 * SS * z
+        pts = []
+        for i in range(32):
+            an = i / 32 * 2 * math.pi + lt * 0.6
+            rr = r if i % 2 == 0 else r * 0.88
+            pts.append((x + rr * math.cos(an), y + rr * math.sin(an)))
+        d.polygon(pts, fill=(255, 200, 60), outline=INK, width=int(SS * 6))
+        d.text((x, y - 20 * SS * z), p.get("text", "10%"), font=A.font(int(p.get("font", 190) * SS * z)), fill=INK, anchor="mm")
+        sl = p.get("sub", "").split("\n")
+        for j, ln in enumerate(sl):
+            d.text((x, y + (105 + j * 46) * SS * z), ln, font=A.font(int(40 * SS * z)), fill=INK, anchor="mm")
+    elif k == "banner":  # franja de oferta: cifra grande a la izquierda + 3 lineas
+        w, h = 960 * SS * z, 330 * SS * z
+        _rr(d, [x - w / 2, y - h / 2, x + w / 2, y + h / 2], 44 * SS * z, (16, 62, 118), w=int(SS * 6))
+        d.text((x - w / 2 + 40 * SS * z, y), p.get("big", "20%"), font=A.font(int(150 * SS * z)), fill=(255, 214, 80), anchor="lm")
+        tx0 = x - w / 2 + 400 * SS * z
+        d.text((tx0, y - 90 * SS * z), p.get("top", ""), font=A.font(int(36 * SS * z)), fill=(150, 190, 255), anchor="lm")
+        d.text((tx0, y - 10 * SS * z), p.get("mid", ""), font=A.font(int(52 * SS * z)), fill=(255, 255, 255), anchor="lm")
+        d.text((tx0, y + 85 * SS * z), p.get("bot", ""), font=A.font(int(40 * SS * z)), fill=(200, 215, 240), anchor="lm")
     elif k == "label":  # texto grande tipo meme
         f = A.font(int(p.get("font", 120) * z * SS))
         tw = f.getbbox(p["text"], stroke_width=14 * SS)[2]

@@ -1,0 +1,335 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "E1_dejar_cobrar_whatsapp.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "dejar de cobrar sesiones por whatsapp comprobante yape plin formulario de reserva",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "crossing the chasm",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Tienes que dejar de cobrar tus sesiones por WhatsApp.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "TIENES QUE DEJAR DE...",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 520,
+        "lines": [
+         "¿Me pasas tu Yape?",
+         "Claro, ahí va"
+        ],
+        "t0": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Mira lo que pasa. Tu paciente te escribe: ¿me pasas tu Yape? Tú buscas el número, lo copias y lo envías.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "¿Me pasas tu Yape?",
+         "Busco el número...",
+         "9•• ••• •••",
+         "Listo, gracias"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "cobros",
+      "pagos"
+     ]
+    },
+    {
+     "say": "Después llega una captura. Y esa captura se pierde entre cientos de mensajes.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "[captura]",
+         "Hola, ¿cómo estás?",
+         "¿Confirmamos jueves?",
+         "¿Y mi comprobante?"
+        ],
+        "t0": 0.3
+       },
+       {
+        "kind": "qmark",
+        "x": 0.28,
+        "y": 430,
+        "t0": 1.6
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "cobros",
+      "pagos"
+     ]
+    },
+    {
+     "say": "Y a fin de mes no sabes quién pagó, quién no, ni cuánto entró de verdad.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dizzy",
+        "face": "dizzy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 420,
+        "text": "¿QUIÉN PAGÓ?",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "chart_down",
+        "x": 0.5,
+        "y": 800,
+        "t0": 0.8,
+        "size": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Ordenar los pagos tiene tres reglas. Uno: que el paciente vea cómo pagar antes de la sesión. Dos: que el comprobante quede junto a la cita. Tres: que cada sesión cobrada se sume sola a tus ingresos.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "El paciente ve cómo pagar\nantes de la sesión",
+         "El comprobante queda\njunto a la cita",
+         "Cada sesión cobrada\nse suma sola a tus ingresos"
+        ],
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Eso se logra con un formulario de reserva que traiga el pago incluido, y no con un chat.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 540,
+        "items": [
+         "El paciente reserva su hora",
+         "Elige Yape, Plin o transferencia",
+         "Adjunta su comprobante",
+         "Queda junto a su cita"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Eso es lo que hace Kuramente: en el formulario de reserva aparecen Yape, Plin o transferencia, con botón de copiar y comprobante adjunto. Y cada sesión completada queda como ingreso.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.5,
+        "y": 480,
+        "content": "site",
+        "t0": 0.3,
+        "title": "RESERVA",
+        "url": "kuramente.com",
+        "size": 1.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 620,
+        "text": "KURAMENTE",
+        "font": 150,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  }
+ ]
+}

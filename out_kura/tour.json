@@ -182,7 +182,7 @@
      ]
     },
     {
-     "say": "Tu calendario se ve por mes, semana, día o lista. Reprogramas arrastrando la cita, y bloqueas vacaciones en un clic.",
+     "say": "Tu calendario se ve por mes, semana, día o lista. Mueves la cita con el mouse, y bloqueas vacaciones en un clic.",
      "bg": {
       "proc": "city"
      },
@@ -309,7 +309,7 @@
      ]
     },
     {
-     "say": "Tus pacientes tienen su portal gratis: ven sus próximas citas, su paquete de sesiones, materiales, tareas y comprobantes.",
+     "say": "Tus pacientes tienen su propio espacio gratis: ven sus próximas citas, su paquete de sesiones, materiales, tareas y comprobantes.",
      "bg": {
       "proc": "sunrise"
      },
@@ -479,7 +479,7 @@
      ]
     },
     {
-     "say": "Y tienes formularios gratis: consentimiento informado, ficha de admisión, PHQ-9 y GAD-7.",
+     "say": "Y tienes formularios gratis: ficha de admisión, el consentimiento que firma tu paciente, y escalas de depresión y ansiedad.",
      "bg": {
       "proc": "sunrise"
      },
@@ -562,7 +562,7 @@
      ]
     },
     {
-     "say": "Todo eso es Kuramente: tus datos van cifrados, cumple la ley peruana de protección de datos, y no hay cobro automático.",
+     "say": "Todo eso lo tienes en Kuramente: tus datos van cifrados, cumple la ley peruana de protección de datos, y nada se renueva solo.",
      "bg": {
       "proc": "sunrise"
      },
@@ -594,7 +594,7 @@
         "kind": "label",
         "x": 0.5,
         "y": 700,
-        "text": "SIN TARJETA · SIN COBRO AUTOMÁTICO",
+        "text": "SIN TARJETA · SIN RENOVACIÓN AUTOMÁTICA",
         "font": 56,
         "t0": 0.8
        }
@@ -648,7 +648,8 @@
       "personaje"
      ]
     }
-   ]
+   ],
+   "repetir": true
   }
  ]
 }

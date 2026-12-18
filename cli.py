@@ -22,6 +22,11 @@ def main():
     vv = sub.add_parser("ver", help="inspecciona un video localmente: hoja de fotogramas, espectrograma, transcripcion, ruidos, LUFS (sin APIs)")
     vv.add_argument("video")
     sub.add_parser("catalogo", help="fondos, musica y libreria disponibles para reels")
+    o = sub.add_parser("opciones", help="galeria de ideas sin repetir: ganchos, trends o educativos")
+    o.add_argument("tipo", choices=["ganchos", "trends", "educativos"])
+    o.add_argument("--marca", default="", help="kuramente | bundigital (educativos y ejemplos de ganchos)")
+    o.add_argument("-n", type=int, default=6)
+    o.add_argument("--todos", action="store_true", help="incluye lo ya usado")
     v = sub.add_parser("voz", help="genera voz (clona con --ref, XTTS-v2)")
     v.add_argument("texto", help="texto, o ruta a un .txt")
     v.add_argument("--ref", default="voice/muestra.wav" if os.path.exists("voice/muestra.wav") else "")
@@ -47,6 +52,9 @@ def main():
     elif a.cmd == "ver":
         import inspeccion
         print(json.dumps(inspeccion.inspeccionar(os.path.abspath(a.video)), indent=2, ensure_ascii=False, default=str))
+    elif a.cmd == "opciones":
+        import galeria
+        print(json.dumps(galeria.opciones(a.tipo, a.marca, a.n, a.todos), indent=2, ensure_ascii=False))
     elif a.cmd == "catalogo":
         import server
         print(json.dumps(server.catalogo_reels(), indent=2, ensure_ascii=False))

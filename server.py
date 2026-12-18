@@ -676,6 +676,20 @@ def batch_videos(specs: list, folder: str = "") -> dict:
 
 
 @mcp.tool()
+def opciones_video(tipo: str = "ganchos", marca: str = "", n: int = 4, incluir_usados: bool = False) -> dict:
+    """Galeria de ideas para OFRECER al usuario antes de producir: tipo = "ganchos" (formulas como 'Tienes que dejar de...'),
+    "trends" (virales vigentes, ver galeria/galeria.json y short-tendencias) o "educativos" (temas con datos verificados por marca:
+    'kuramente' o 'bundigital'). Devuelve solo lo que AUN NO se uso (historial_contenido.json). REGLA: antes de escribir un guion,
+    presenta 3-4 de estas opciones al usuario (AskUserQuestion) y deja que elija; pregunta tambien la voz."""
+    import galeria
+    try:
+        return {"tipo": tipo, "marca": marca, "opciones": galeria.opciones(tipo, marca, n, incluir_usados),
+                "regla": "Ofrece estas opciones al usuario con AskUserQuestion (formato -> idea concreta -> voz). No elijas tu solo."}
+    except ValueError as e:
+        return {"error": str(e)}
+
+
+@mcp.tool()
 def catalogo_reels(folder: str = "") -> dict:
     """Lista lo que puedes usar en make_reel: fondos animados, estilos de musica, tu libreria (music/, stock/), estado de Pexels."""
     import layers, musica, reel as _reel

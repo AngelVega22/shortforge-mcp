@@ -252,3 +252,8 @@ El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your 
 
 ## No repetir contenido
 `historial_contenido.json` guarda cada video (formato, trend, tema, gancho, guion). `make_reel`/`batch_videos` rechazan guiones parecidos, el mismo gancho, o un trend ya usado con el mismo tema (`"repetir": true` lo permite). Cada spec lleva `formato`, `trend` y `tema`; los videos nuevos se registran solos.
+
+
+## Galeria de ideas (ganchos, trends, educativos)
+
+`galeria/galeria.json` guarda ideas para OFRECER antes de producir: formulas de gancho ("Tienes que dejar de...", "Nadie te dice que...", "El error que...", POV, etc.), trends virales vigentes (refrescados desde virlo.ai) y temas educativos por marca con su dato verificado. `opciones_video(tipo, marca)` (o `python cli.py opciones ganchos --marca kuramente`) devuelve solo lo que aun no se uso segun `historial_contenido.json`; `python galeria.py` regenera la vista legible `galeria/GALERIA.md`. El flujo es: tipo -> idea concreta -> voz, siempre preguntando al usuario.

@@ -201,6 +201,17 @@ check(historial.revisar("En este pueblo todos duermen tranquilos menos yo a las 
 check(not historial.revisar("El taller mecanico de mi tio pierde clientes porque nadie sabe sus horarios de domingo", "hus hus hus", "taller mecanico horarios", "meme"), "historial acepta tema nuevo")
 check(not historial.revisar("En este pueblo todos duermen tranquilos menos yo a las tres me escriben a que hora abren la panaderia", "hus hus hus", "panadería", "meme", "H1_pueblo_3am.mp4"), "historial ignora el re-render del mismo video")
 
+# --- galeria de ideas ---
+import galeria
+_g = galeria.cargar()
+check(len(_g["ganchos"]) >= 10 and len(_g["trends"]) >= 8 and len(_g["educativos"]) >= 10, "galeria tiene ganchos, trends y educativos")
+check(all(o["id"] != "k_bloques_fijos" for o in galeria.opciones("educativos", "kuramente", 0)), "galeria no ofrece un tema educativo ya usado")
+check(any(o["id"] == "dejar_de" and o["ejemplos"] for o in galeria.opciones("ganchos", "kuramente", 0)), "'Tienes que dejar de' se ofrece con ejemplos nuevos (familia reutilizable)")
+check(any(o["id"] == "hus_hus_hus" for o in galeria.opciones("trends", "", 0)), "hus hus hus es reutilizable")
+check(all(o["usado_en"] == [] or o.get("reutilizable") for o in galeria.opciones("trends", "", 0)), "trends de un solo uso ya publicados no se ofrecen")
+check(galeria.opciones("trends", "", 3) and len(galeria.opciones("trends", "", 3)) == 3, "opciones respeta n")
+check("Galeria de ideas" in galeria.a_markdown(), "galeria genera markdown")
+
 print(f"OK {ok} comprobaciones")
 
 import director

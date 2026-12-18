@@ -1,0 +1,706 @@
+{
+ "actualizado": "2026-12-18",
+ "nota": "Galeria de ideas para ofrecer al usuario ANTES de producir. `galeria.py` marca como usado lo que ya esta en historial_contenido.json. Tendencias: refrescar con short-tendencias desde https://virlo.ai/trends (host permitido). Ganchos: formulas de video corto curadas (Metricool, Virlo, observacion propia); adaptalas al negocio y a los datos verificados de marca.md.",
+ "ganchos": [
+  {
+   "id": "dejar_de",
+   "nombre": "Tienes que dejar de...",
+   "plantilla": "Tienes que dejar de [habito que te cuesta clientes/tiempo]",
+   "prefijos": [
+    "tienes que dejar de"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Tienes que dejar de guardar a tus pacientes en un Excel",
+     "Tienes que dejar de pasarle tus horarios a cada paciente por mensaje",
+     "Tienes que dejar de contestar las mismas dudas antes de cada primera cita",
+     "Tienes que dejar de improvisar tus publicaciones de la semana",
+     "Tienes que dejar de calcular a mano cuanto ganaste este mes",
+     "Tienes que dejar de dejar a tus pacientes sin ver sus citas"
+    ],
+    "bundigital": [
+     "Tienes que dejar de depender de un solo Instagram",
+     "Tienes que dejar de pagar hosting sin saber que incluye",
+     "Tienes que dejar de responder lo mismo cien veces por WhatsApp",
+     "Tienes que dejar de pedirle cambios a tu sobrino"
+    ]
+   },
+   "reutilizable": true
+  },
+  {
+   "id": "nadie_te_dice",
+   "nombre": "Nadie te dice que...",
+   "plantilla": "Nadie te dice que [verdad incomoda del rubro]",
+   "prefijos": [
+    "nadie te dice"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Nadie te dice que un paciente que no recibe respuesta en horas, se va"
+    ],
+    "bundigital": [
+     "Nadie te dice que tu pagina puede estar mal aunque se vea bonita"
+    ]
+   },
+   "reutilizable": true
+  },
+  {
+   "id": "el_error",
+   "nombre": "El error que cometen casi todos...",
+   "plantilla": "El error que cometen la mayoria de [publico] al [accion]",
+   "prefijos": [
+    "el error que"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "El error que cometen los psicologos al empezar su consulta privada"
+    ],
+    "bundigital": [
+     "El error de las pymes al contratar su primera pagina web"
+    ]
+   }
+  },
+  {
+   "id": "si_eres",
+   "nombre": "Si eres X y todavia...",
+   "plantilla": "Si eres [publico] y todavia [mala practica], esto es para ti",
+   "prefijos": [
+    "si eres"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Si eres psicologo y todavia agendas por WhatsApp, esto es para ti"
+    ],
+    "bundigital": [
+     "Si eres emprendedor y todavia no apareces en Google, esto es para ti"
+    ]
+   },
+   "reutilizable": true
+  },
+  {
+   "id": "tres_senales",
+   "nombre": "3 senales de que...",
+   "plantilla": "3 senales de que [problema]",
+   "prefijos": [
+    "tres senales",
+    "3 senales"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "3 senales de que tu agenda te esta costando pacientes"
+    ],
+    "bundigital": [
+     "3 senales de que tu negocio es un secreto"
+    ]
+   }
+  },
+  {
+   "id": "mito_verdad",
+   "nombre": "Mito vs verdad",
+   "plantilla": "Mito: [creencia]. Verdad: [dato]",
+   "prefijos": [
+    "mito"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Mito: necesito un sistema clinico enorme. Verdad: basta una agenda hecha para tu consulta"
+    ],
+    "bundigital": [
+     "Mito: mi negocio es muy chico para tener web"
+    ]
+   }
+  },
+  {
+   "id": "pov",
+   "nombre": "POV: ...",
+   "plantilla": "POV: [situacion reconocible del publico]",
+   "prefijos": [
+    "pov",
+    "imagina que"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "POV: tu paciente te escribe a las 11 pm"
+    ],
+    "bundigital": [
+     "POV: tu cliente te busca en Google y no apareces"
+    ]
+   },
+   "reutilizable": true
+  },
+  {
+   "id": "nadie_absolutamente",
+   "nombre": "Nadie: / Absolutamente nadie:",
+   "plantilla": "Nadie. Absolutamente nadie. [Tu, haciendo algo absurdo del rubro]",
+   "prefijos": [
+    "nadie absolutamente",
+    "nadie. absolutamente"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Absolutamente nadie: tu hoja de calculo a fin de mes"
+    ],
+    "bundigital": [
+     "Absolutamente nadie: tu web a las 3 a.m."
+    ]
+   },
+   "reutilizable": true
+  },
+  {
+   "id": "ojala",
+   "nombre": "Ojala alguien me hubiera dicho esto antes",
+   "plantilla": "Ojala alguien me hubiera dicho esto antes de [empezar/contratar/invertir]",
+   "prefijos": [
+    "ojala alguien"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Ojala alguien me hubiera dicho esto antes de abrir mi consultorio"
+    ],
+    "bundigital": [
+     "Ojala alguien me hubiera dicho esto antes de pagar mi primera pagina"
+    ]
+   }
+  },
+  {
+   "id": "cuanto_cuesta",
+   "nombre": "Cuanto te cuesta realmente...",
+   "plantilla": "Cuanto te cuesta realmente [problema que ya toleras]",
+   "prefijos": [
+    "cuanto te cuesta"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Cuanto te cuesta realmente una cita perdida en WhatsApp"
+    ],
+    "bundigital": [
+     "Cuanto te cuesta realmente no tener pagina web"
+    ]
+   }
+  },
+  {
+   "id": "antes_despues",
+   "nombre": "Antes vs ahora",
+   "plantilla": "Asi era mi [proceso] antes... y asi es ahora",
+   "prefijos": [
+    "asi era mi"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Asi agendaba mis sesiones antes... y asi ahora"
+    ],
+    "bundigital": [
+     "Asi atendia clientes antes... y asi ahora"
+    ]
+   }
+  },
+  {
+   "id": "dato_curioso",
+   "nombre": "¿Sabias que...?",
+   "plantilla": "¿Sabias que [dato verificable y sorprendente]?",
+   "prefijos": [
+    "sabias que"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "¿Sabias que puedes tener tu pagina publica lista en menos de 5 minutos?"
+    ],
+    "bundigital": [
+     "¿Sabias que Google decide con tres cosas quien sale primero?"
+    ]
+   }
+  },
+  {
+   "id": "historia_personal",
+   "nombre": "Me di cuenta cuando...",
+   "plantilla": "Me di cuenta de que [problema] cuando [momento concreto]",
+   "prefijos": [
+    "me di cuenta"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Me di cuenta de que mi agenda no servia cuando dos pacientes llegaron a la misma hora"
+    ],
+    "bundigital": [
+     "Me di cuenta de que mi web no vendia cuando nadie la visito en un mes"
+    ]
+   }
+  },
+  {
+   "id": "pregunta",
+   "nombre": "¿Por que nunca funciona...?",
+   "plantilla": "¿Por que [cosa comun] nunca funciona como esperas?",
+   "prefijos": [
+    "por que nunca"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "¿Por que los recordatorios por WhatsApp no bajan las faltas?"
+    ],
+    "bundigital": [
+     "¿Por que tu pagina bonita no te trae clientes?"
+    ]
+   }
+  },
+  {
+   "id": "si_empezara",
+   "nombre": "Si empezara de cero hoy...",
+   "plantilla": "Si tuviera que empezar mi [negocio] de cero hoy, haria esto",
+   "prefijos": [
+    "si tuviera que empezar",
+    "si empezara"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Si abriera mi consultorio hoy, empezaria por estas 3 cosas"
+    ],
+    "bundigital": [
+     "Si abriera mi negocio hoy, lo primero seria esto"
+    ]
+   }
+  },
+  {
+   "id": "en_este_pueblo",
+   "nombre": "Todos en este pueblo... menos yo (historia hus hus hus)",
+   "plantilla": "Todos en este [lugar] tienen/salen [bien]. Menos [tu personaje]: yo. Hus, hus, hus",
+   "prefijos": [
+    "todos en este"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Todos en este consultorio salen tranquilos. Menos la psicologa: yo."
+    ],
+    "bundigital": [
+     "Todos en este pueblo salen de la barberia contentos. Menos el barbero: yo."
+    ]
+   },
+   "reutilizable": true
+  }
+ ],
+ "trends": [
+  {
+   "id": "hus_hus_hus",
+   "nombre": "Hus hus hus (historia del pueblo)",
+   "alias": [
+    "hus hus hus"
+   ],
+   "estado": "clasico, funciona (el usuario dijo que dio mas likes)",
+   "descripcion": "Historia absurda que arranca con 'Todos en este pueblo...', hus, hus, hus. Se puede repetir con TEMA distinto cada vez.",
+   "adaptacion": "Un oficio distinto en cada video (barbero, psicologa, panadero...) con la marca como solucion al final.",
+   "fuente": "examples/tendencias/huss_huss_huss.md",
+   "reutilizable": true
+  },
+  {
+   "id": "pero_tambien_soy",
+   "nombre": "Pero tambien soy... (profesion + roles extra)",
+   "alias": [
+    "pero tambien soy",
+    "but i'm also",
+    "but im also"
+   ],
+   "estado": "visto en Epidemic Sound dic-2026",
+   "descripcion": "Una profesion comun + el listado de roles inesperados que cumples.",
+   "adaptacion": "Psicologo: agendador, cobrador, community manager y contador."
+  },
+  {
+   "id": "i_got_so_mad",
+   "nombre": "I got so mad (me enoje tanto que...)",
+   "alias": [
+    "i got so mad",
+    "me enoje tanto",
+    "enoje tanto"
+   ],
+   "estado": "usado",
+   "descripcion": "Escalada absurda de consecuencias de un enojo.",
+   "adaptacion": "Absurdo con router/vecino/etc.",
+   "fuente": "examples/tendencias/i_got_so_mad.md"
+  },
+  {
+   "id": "panem",
+   "nombre": "Panem today, Panem tomorrow, Panem forever",
+   "alias": [
+    "panem today",
+    "panem"
+   ],
+   "estado": "fading (-56 % semana del 18-dic)",
+   "descripcion": "Lip-sync para una situacion donde tienes que aceptar/defender algo, o apenas sobrevives.",
+   "adaptacion": "Usada con 'sobrino hoy, mañana, siempre'."
+  },
+  {
+   "id": "doomsday",
+   "nombre": "Doomsday movie interview meme",
+   "alias": [
+    "doomsday"
+   ],
+   "estado": "fresh, #1 (597 creadores/semana, virlo 18-dic-2026)",
+   "descripcion": "Audio de una entrevista donde dices 'Doomsday. Doomsday. You like that? Not really.' para una obsesion que a los demas no les importa.",
+   "adaptacion": "El psicologo/dueño obsesionado con ordenar su agenda mientras nadie mas lo entiende.",
+   "fuente": "https://virlo.ai/trends"
+  },
+  {
+   "id": "baby_faces",
+   "nombre": "Losing our baby faces together (crecer juntos)",
+   "alias": [
+    "baby faces",
+    "losing our baby faces"
+   ],
+   "estado": "rising (+100 % semana, 411 creadores)",
+   "descripcion": "Montaje que muestra como cambiaron ustedes con los años, con audio sentimental.",
+   "adaptacion": "Como crecio un consultorio/negocio: de cuaderno y WhatsApp a agenda y pagina.",
+   "fuente": "https://virlo.ai/trends"
+  },
+  {
+   "id": "glow_up",
+   "nombre": "Tell me baby do you recognize me (glow up)",
+   "alias": [
+    "glow up",
+    "do you recognize me"
+   ],
+   "estado": "fresh (388 creadores)",
+   "descripcion": "Serie de antes/despues de una transformacion con un audio especifico.",
+   "adaptacion": "Antes/despues de la agenda o de la pagina web del negocio.",
+   "fuente": "https://virlo.ai/trends"
+  },
+  {
+   "id": "eye_trend",
+   "nombre": "Eye trend acting challenge",
+   "alias": [
+    "eye trend"
+   ],
+   "estado": "fresh (217x semana)",
+   "descripcion": "Comunicar 'help me', 'he's cute', 'he's annoying' solo con los ojos.",
+   "adaptacion": "El stickman 'dice' con los ojos: 'me escribieron a las 11 pm', 'se cancelo', 'me pagaron'.",
+   "fuente": "https://virlo.ai/trends"
+  },
+  {
+   "id": "avril_slowmo",
+   "nombre": "Avril Lavigne I'm With You en camara lenta",
+   "alias": [
+    "avril"
+   ],
+   "estado": "peaking",
+   "descripcion": "Camara lenta cinematica para describir una situacion caotica/dramatica.",
+   "adaptacion": "Fin de mes con 17 pestañas de Excel, en camara lenta dramatica.",
+   "fuente": "https://virlo.ai/trends"
+  },
+  {
+   "id": "nadie_absolutamente_t",
+   "nombre": "Nadie. Absolutamente nadie. (formato clasico)",
+   "alias": [
+    "nadie absolutamente nadie"
+   ],
+   "estado": "clasico",
+   "descripcion": "Setup 'Nadie:' y remate absurdo de lo que tu haces.",
+   "adaptacion": "Habito absurdo del rubro.",
+   "reutilizable": true
+  },
+  {
+   "id": "pov_t",
+   "nombre": "POV: (formato clasico)",
+   "alias": [
+    "pov"
+   ],
+   "estado": "clasico",
+   "descripcion": "Situacion en segunda persona que el publico reconoce.",
+   "adaptacion": "Situacion tipica del consultorio/negocio.",
+   "reutilizable": true
+  },
+  {
+   "id": "tell_me_without",
+   "nombre": "Tell me without telling me (dime sin decirme)",
+   "alias": [
+    "tell me without telling me",
+    "dime sin decirme"
+   ],
+   "estado": "clasico",
+   "descripcion": "Mostrar un rasgo sin nombrarlo: 'dime que eres psicologo sin decirme que lo eres'.",
+   "adaptacion": "Tres señales visuales (un Excel, un Calendar, un cuaderno) y la solucion."
+  },
+  {
+   "id": "vlogmas_recap",
+   "nombre": "Vlogmas / resumen del año 2026",
+   "alias": [
+    "vlogmas",
+    "recap 2026"
+   ],
+   "estado": "estacional dic-2026",
+   "descripcion": "Resumen de fin de año o cuenta regresiva navideña.",
+   "adaptacion": "Resumen del año de un consultorio/negocio + oferta de Navidad (hasta el 25-dic para Kuramente)."
+  }
+ ],
+ "educativos": [
+  {
+   "id": "k_cobros_whatsapp",
+   "marca": "kuramente",
+   "nombre": "Dejar de cobrar por WhatsApp (comprobantes y Yape)",
+   "claves": [
+    "cobrar",
+    "whatsapp",
+    "comprobante",
+    "yape",
+    "plin"
+   ],
+   "dato": "Formas de pago en el formulario de reserva (Yape, Plin, transferencia) con boton de copiar y comprobante adjunto."
+  },
+  {
+   "id": "k_bloques_fijos",
+   "marca": "kuramente",
+   "nombre": "Dejar de agendar en bloques fijos (duracion libre)",
+   "claves": [
+    "bloques",
+    "fijos",
+    "duracion",
+    "calendario"
+   ],
+   "dato": "Duracion de sesion libre, en minutos exactos; calendario Mes/Semana/Dia/Lista, reprograma arrastrando."
+  },
+  {
+   "id": "k_portal_paciente",
+   "marca": "kuramente",
+   "nombre": "Portal del paciente: citas, paquete de sesiones, materiales",
+   "claves": [
+    "portal",
+    "paciente",
+    "paquete",
+    "sesiones"
+   ],
+   "dato": "Portal del paciente gratuito: ve sus citas, su paquete de sesiones, materiales y comprobantes."
+  },
+  {
+   "id": "k_importar",
+   "marca": "kuramente",
+   "nombre": "Como migrar sin miedo desde Excel/Google Calendar",
+   "claves": [
+    "importar",
+    "migrar",
+    "excel",
+    "calendar"
+   ],
+   "dato": "Importar desde Excel, Google Sheets, Google Calendar o Calendly con vista previa y deshacer por 7 dias."
+  },
+  {
+   "id": "k_finanzas",
+   "marca": "kuramente",
+   "nombre": "Saber si tu consulta es rentable (finanzas desde las citas)",
+   "claves": [
+    "finanzas",
+    "rentable",
+    "ingresos",
+    "hoja"
+   ],
+   "dato": "Finanzas derivadas de las citas completadas: cada sesion cobrada queda como ingreso."
+  },
+  {
+   "id": "k_pagina_5min",
+   "marca": "kuramente",
+   "nombre": "Tu pagina publica lista en menos de 5 minutos",
+   "claves": [
+    "pagina",
+    "publica",
+    "minutos",
+    "wizard"
+   ],
+   "dato": "Pagina publica en menos de 5 minutos con wizard paso a paso; 14 dias de prueba gratis en Starter sin tarjeta."
+  },
+  {
+   "id": "k_preguntas_prereserva",
+   "marca": "kuramente",
+   "nombre": "El asistente de pre-reserva responde dudas (tu decides)",
+   "claves": [
+    "asistente",
+    "prereserva",
+    "dudas",
+    "solicitud"
+   ],
+   "dato": "Asistente de pre-reserva en la pagina publica: responde dudas y deja una solicitud; el profesional siempre acepta o rechaza."
+  },
+  {
+   "id": "k_marketing_ia",
+   "marca": "kuramente",
+   "nombre": "Marketing con IA para tu consulta (posts, resenas, newsletter)",
+   "claves": [
+    "marketing",
+    "posts",
+    "newsletter",
+    "resenas"
+   ],
+   "dato": "Marketing con IA con la clave propia del profesional (Claude o Gemini)."
+  },
+  {
+   "id": "k_verificado",
+   "marca": "kuramente",
+   "nombre": "Insignia Verificado para psicologos colegiados",
+   "claves": [
+    "verificado",
+    "insignia",
+    "colegiados"
+   ],
+   "dato": "Insignia 'Verificado' para psicologos colegiados, revisada por un admin."
+  },
+  {
+   "id": "k_equipos",
+   "marca": "kuramente",
+   "nombre": "Plan Studio: equipos con roles y reserva por profesional",
+   "claves": [
+    "studio",
+    "equipos",
+    "roles",
+    "profesional"
+   ],
+   "dato": "Studio: equipos con roles y reserva por profesional."
+  },
+  {
+   "id": "k_referidos",
+   "marca": "kuramente",
+   "nombre": "Programa de referidos: gana el 10 % (oferta Navidad hasta el 25-dic)",
+   "claves": [
+    "referidos",
+    "gana",
+    "10",
+    "dinero"
+   ],
+   "dato": "10 % de cada pago de plan del referido, 14 dias de Starter gratis para el colega, pago al juntar S/ 30. Ver R2."
+  },
+  {
+   "id": "k_consentimiento",
+   "marca": "kuramente",
+   "nombre": "Consentimiento informado y formularios gratis (VERIFICAR en la web antes)",
+   "claves": [
+    "consentimiento",
+    "formularios",
+    "telepsicologia"
+   ],
+   "dato": "La web tiene herramientas/soluciones de formularios y consentimiento informado: confirmar datos en kuramente.com antes de guionar."
+  },
+  {
+   "id": "k_meet",
+   "marca": "kuramente",
+   "nombre": "Citas virtuales con Google Meet (VERIFICAR en la web antes)",
+   "claves": [
+    "meet",
+    "virtuales",
+    "telepsicologia"
+   ],
+   "dato": "La web tiene una solucion de citas virtuales con Google Meet: confirmar datos antes de guionar."
+  },
+  {
+   "id": "b_dominio_hosting",
+   "marca": "bundigital",
+   "nombre": "Dominio vs hosting vs pagina (direccion, terreno, casa)",
+   "claves": [
+    "dominio",
+    "hosting",
+    "pagina",
+    "direccion"
+   ],
+   "dato": "Analogia casa/terreno/direccion; el dominio debe estar a tu nombre."
+  },
+  {
+   "id": "b_google_local",
+   "marca": "bundigital",
+   "nombre": "Como decide Google quien aparece primero (relevancia, distancia, prominencia)",
+   "claves": [
+    "google",
+    "relevancia",
+    "distancia",
+    "prominencia"
+   ],
+   "dato": "Tres factores del posicionamiento local de Google."
+  },
+  {
+   "id": "b_tres_segundos",
+   "marca": "bundigital",
+   "nombre": "Tu web tiene 3 segundos",
+   "claves": [
+    "segundos",
+    "carga",
+    "web",
+    "lenta"
+   ],
+   "dato": "Una pagina lenta pierde visitas."
+  },
+  {
+   "id": "b_web_vs_saas",
+   "marca": "bundigital",
+   "nombre": "Web a medida vs SaaS: cuando conviene cada una",
+   "claves": [
+    "saas",
+    "web",
+    "medida"
+   ],
+   "dato": "Comparacion pagina vs software por suscripcion."
+  },
+  {
+   "id": "b_prompts_ia",
+   "marca": "bundigital",
+   "nombre": "Como pedirle bien a la IA (contexto, tarea, formato)",
+   "claves": [
+    "prompt",
+    "ia",
+    "contexto",
+    "formato"
+   ],
+   "dato": "Estructura contexto-tarea-formato."
+  },
+  {
+   "id": "b_negocio_chico",
+   "marca": "bundigital",
+   "nombre": "Mi negocio es muy chico para tener web (mito)",
+   "claves": [
+    "negocio",
+    "chico",
+    "web",
+    "mito"
+   ],
+   "dato": "Mito vs verdad sobre negocios pequenos."
+  },
+  {
+   "id": "b_ficha_google",
+   "marca": "bundigital",
+   "nombre": "Ficha de Google Business: lo minimo que debes llenar (VERIFICAR contenido)",
+   "claves": [
+    "ficha",
+    "google",
+    "business",
+    "mapas"
+   ],
+   "dato": "Tema nuevo: confirmar datos con fuente antes de guionar."
+  },
+  {
+   "id": "b_whatsapp_vs_web",
+   "marca": "bundigital",
+   "nombre": "WhatsApp Business vs pagina web: no compiten, se complementan (VERIFICAR)",
+   "claves": [
+    "whatsapp",
+    "business",
+    "web",
+    "catalogo"
+   ],
+   "dato": "Tema nuevo: confirmar datos con fuente antes de guionar."
+  },
+  {
+   "id": "b_mantenimiento",
+   "marca": "bundigital",
+   "nombre": "Por que tu web necesita mantenimiento (contraseñas, cambios, seguridad)",
+   "claves": [
+    "mantenimiento",
+    "contrasena",
+    "cambios",
+    "seguridad"
+   ],
+   "dato": "Visto en N2 (sobrino); ampliar con datos verificados."
+  },
+  {
+   "id": "b_cotizacion",
+   "marca": "bundigital",
+   "nombre": "Como pedir una cotizacion de pagina web sin que te estafen (VERIFICAR)",
+   "claves": [
+    "cotizacion",
+    "pagina",
+    "precio",
+    "contrato"
+   ],
+   "dato": "Tema nuevo: lista de preguntas utiles; confirmar con el usuario."
+  }
+ ]
+}

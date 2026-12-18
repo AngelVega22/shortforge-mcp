@@ -1,0 +1,150 @@
+# Galeria de ideas (generada por `python galeria.py`)
+
+Galeria de ideas para ofrecer al usuario ANTES de producir. `galeria.py` marca como usado lo que ya esta en historial_contenido.json. Tendencias: refrescar con short-tendencias desde https://virlo.ai/trends (host permitido). Ganchos: formulas de video corto curadas (Metricool, Virlo, observacion propia); adaptalas al negocio y a los datos verificados de marca.md.
+
+_Actualizada: 2026-12-18_
+
+## Ganchos
+
+- **Tienes que dejar de...** — `Tienes que dejar de [habito que te cuesta clientes/tiempo]`  _(usado en 2 video(s); reutilizable con otro tema)_
+  - kuramente: "Tienes que dejar de guardar a tus pacientes en un Excel" / "Tienes que dejar de pasarle tus horarios a cada paciente por mensaje" / "Tienes que dejar de contestar las mismas dudas antes de cada primera cita"
+  - bundigital: "Tienes que dejar de depender de un solo Instagram" / "Tienes que dejar de pagar hosting sin saber que incluye" / "Tienes que dejar de responder lo mismo cien veces por WhatsApp"
+- **Nadie te dice que...** — `Nadie te dice que [verdad incomoda del rubro]`
+  - kuramente: "Nadie te dice que un paciente que no recibe respuesta en horas, se va"
+  - bundigital: "Nadie te dice que tu pagina puede estar mal aunque se vea bonita"
+- **El error que cometen casi todos...** — `El error que cometen la mayoria de [publico] al [accion]`
+  - kuramente: "El error que cometen los psicologos al empezar su consulta privada"
+  - bundigital: "El error de las pymes al contratar su primera pagina web"
+- **Si eres X y todavia...** — `Si eres [publico] y todavia [mala practica], esto es para ti`
+  - kuramente: "Si eres psicologo y todavia agendas por WhatsApp, esto es para ti"
+  - bundigital: "Si eres emprendedor y todavia no apareces en Google, esto es para ti"
+- **3 senales de que...** — `3 senales de que [problema]`
+  - kuramente: "3 senales de que tu agenda te esta costando pacientes"
+  - bundigital: "3 senales de que tu negocio es un secreto"
+- **Mito vs verdad** — `Mito: [creencia]. Verdad: [dato]`  _(usado en 1 video(s))_
+  - kuramente: "Mito: necesito un sistema clinico enorme. Verdad: basta una agenda hecha para tu consulta"
+  - bundigital: "Mito: mi negocio es muy chico para tener web"
+- **POV: ...** — `POV: [situacion reconocible del publico]`  _(usado en 1 video(s); reutilizable con otro tema)_
+  - kuramente: "POV: tu paciente te escribe a las 11 pm"
+  - bundigital: "POV: tu cliente te busca en Google y no apareces"
+- **Nadie: / Absolutamente nadie:** — `Nadie. Absolutamente nadie. [Tu, haciendo algo absurdo del rubro]`  _(usado en 1 video(s); reutilizable con otro tema)_
+  - kuramente: "Absolutamente nadie: tu hoja de calculo a fin de mes"
+  - bundigital: "Absolutamente nadie: tu web a las 3 a.m."
+- **Ojala alguien me hubiera dicho esto antes** — `Ojala alguien me hubiera dicho esto antes de [empezar/contratar/invertir]`
+  - kuramente: "Ojala alguien me hubiera dicho esto antes de abrir mi consultorio"
+  - bundigital: "Ojala alguien me hubiera dicho esto antes de pagar mi primera pagina"
+- **Cuanto te cuesta realmente...** — `Cuanto te cuesta realmente [problema que ya toleras]`
+  - kuramente: "Cuanto te cuesta realmente una cita perdida en WhatsApp"
+  - bundigital: "Cuanto te cuesta realmente no tener pagina web"
+- **Antes vs ahora** — `Asi era mi [proceso] antes... y asi es ahora`
+  - kuramente: "Asi agendaba mis sesiones antes... y asi ahora"
+  - bundigital: "Asi atendia clientes antes... y asi ahora"
+- **¿Sabias que...?** — `¿Sabias que [dato verificable y sorprendente]?`
+  - kuramente: "¿Sabias que puedes tener tu pagina publica lista en menos de 5 minutos?"
+  - bundigital: "¿Sabias que Google decide con tres cosas quien sale primero?"
+- **Me di cuenta cuando...** — `Me di cuenta de que [problema] cuando [momento concreto]`
+  - kuramente: "Me di cuenta de que mi agenda no servia cuando dos pacientes llegaron a la misma hora"
+  - bundigital: "Me di cuenta de que mi web no vendia cuando nadie la visito en un mes"
+- **¿Por que nunca funciona...?** — `¿Por que [cosa comun] nunca funciona como esperas?`
+  - kuramente: "¿Por que los recordatorios por WhatsApp no bajan las faltas?"
+  - bundigital: "¿Por que tu pagina bonita no te trae clientes?"
+- **Si empezara de cero hoy...** — `Si tuviera que empezar mi [negocio] de cero hoy, haria esto`
+  - kuramente: "Si abriera mi consultorio hoy, empezaria por estas 3 cosas"
+  - bundigital: "Si abriera mi negocio hoy, lo primero seria esto"
+- **Todos en este pueblo... menos yo (historia hus hus hus)** — `Todos en este [lugar] tienen/salen [bien]. Menos [tu personaje]: yo. Hus, hus, hus`  _(usado en 2 video(s); reutilizable con otro tema)_
+  - kuramente: "Todos en este consultorio salen tranquilos. Menos la psicologa: yo."
+  - bundigital: "Todos en este pueblo salen de la barberia contentos. Menos el barbero: yo."
+
+## Trends
+
+- **Hus hus hus (historia del pueblo)** — clasico, funciona (el usuario dijo que dio mas likes)  _(usado en 6 video(s))_
+  - Que es: Historia absurda que arranca con 'Todos en este pueblo...', hus, hus, hus. Se puede repetir con TEMA distinto cada vez.
+  - Como adaptarlo: Un oficio distinto en cada video (barbero, psicologa, panadero...) con la marca como solucion al final.
+- **Pero tambien soy... (profesion + roles extra)** — visto en Epidemic Sound dic-2026  _(usado en 1 video(s))_
+  - Que es: Una profesion comun + el listado de roles inesperados que cumples.
+  - Como adaptarlo: Psicologo: agendador, cobrador, community manager y contador.
+- **I got so mad (me enoje tanto que...)** — usado  _(usado en 1 video(s))_
+  - Que es: Escalada absurda de consecuencias de un enojo.
+  - Como adaptarlo: Absurdo con router/vecino/etc.
+- **Panem today, Panem tomorrow, Panem forever** — fading (-56 % semana del 18-dic)  _(usado en 1 video(s))_
+  - Que es: Lip-sync para una situacion donde tienes que aceptar/defender algo, o apenas sobrevives.
+  - Como adaptarlo: Usada con 'sobrino hoy, mañana, siempre'.
+- **Doomsday movie interview meme** — fresh, #1 (597 creadores/semana, virlo 18-dic-2026)
+  - Que es: Audio de una entrevista donde dices 'Doomsday. Doomsday. You like that? Not really.' para una obsesion que a los demas no les importa.
+  - Como adaptarlo: El psicologo/dueño obsesionado con ordenar su agenda mientras nadie mas lo entiende.
+- **Losing our baby faces together (crecer juntos)** — rising (+100 % semana, 411 creadores)
+  - Que es: Montaje que muestra como cambiaron ustedes con los años, con audio sentimental.
+  - Como adaptarlo: Como crecio un consultorio/negocio: de cuaderno y WhatsApp a agenda y pagina.
+- **Tell me baby do you recognize me (glow up)** — fresh (388 creadores)
+  - Que es: Serie de antes/despues de una transformacion con un audio especifico.
+  - Como adaptarlo: Antes/despues de la agenda o de la pagina web del negocio.
+- **Eye trend acting challenge** — fresh (217x semana)
+  - Que es: Comunicar 'help me', 'he's cute', 'he's annoying' solo con los ojos.
+  - Como adaptarlo: El stickman 'dice' con los ojos: 'me escribieron a las 11 pm', 'se cancelo', 'me pagaron'.
+- **Avril Lavigne I'm With You en camara lenta** — peaking
+  - Que es: Camara lenta cinematica para describir una situacion caotica/dramatica.
+  - Como adaptarlo: Fin de mes con 17 pestañas de Excel, en camara lenta dramatica.
+- **Nadie. Absolutamente nadie. (formato clasico)** — clasico  _(usado en 1 video(s))_
+  - Que es: Setup 'Nadie:' y remate absurdo de lo que tu haces.
+  - Como adaptarlo: Habito absurdo del rubro.
+- **POV: (formato clasico)** — clasico  _(usado en 1 video(s))_
+  - Que es: Situacion en segunda persona que el publico reconoce.
+  - Como adaptarlo: Situacion tipica del consultorio/negocio.
+- **Tell me without telling me (dime sin decirme)** — clasico
+  - Que es: Mostrar un rasgo sin nombrarlo: 'dime que eres psicologo sin decirme que lo eres'.
+  - Como adaptarlo: Tres señales visuales (un Excel, un Calendar, un cuaderno) y la solucion.
+- **Vlogmas / resumen del año 2026** — estacional dic-2026
+  - Que es: Resumen de fin de año o cuenta regresiva navideña.
+  - Como adaptarlo: Resumen del año de un consultorio/negocio + oferta de Navidad (hasta el 25-dic para Kuramente).
+
+## Educativos: kuramente
+
+- **Dejar de cobrar por WhatsApp (comprobantes y Yape)**  _(ya usado: E1_dejar_cobrar_whatsapp.mp4)_
+  - Dato: Formas de pago en el formulario de reserva (Yape, Plin, transferencia) con boton de copiar y comprobante adjunto.
+- **Dejar de agendar en bloques fijos (duracion libre)**  _(ya usado: E2_dejar_bloques_fijos.mp4)_
+  - Dato: Duracion de sesion libre, en minutos exactos; calendario Mes/Semana/Dia/Lista, reprograma arrastrando.
+- **Portal del paciente: citas, paquete de sesiones, materiales**
+  - Dato: Portal del paciente gratuito: ve sus citas, su paquete de sesiones, materiales y comprobantes.
+- **Como migrar sin miedo desde Excel/Google Calendar**  _(ya usado: K3_pov_migrar.mp4)_
+  - Dato: Importar desde Excel, Google Sheets, Google Calendar o Calendly con vista previa y deshacer por 7 dias.
+- **Saber si tu consulta es rentable (finanzas desde las citas)**  _(ya usado: K2_nadie_excel.mp4)_
+  - Dato: Finanzas derivadas de las citas completadas: cada sesion cobrada queda como ingreso.
+- **Tu pagina publica lista en menos de 5 minutos**  _(ya usado: mad_01-02, K1_hus_consultorio.mp4)_
+  - Dato: Pagina publica en menos de 5 minutos con wizard paso a paso; 14 dias de prueba gratis en Starter sin tarjeta.
+- **El asistente de pre-reserva responde dudas (tu decides)**
+  - Dato: Asistente de pre-reserva en la pagina publica: responde dudas y deja una solicitud; el profesional siempre acepta o rechaza.
+- **Marketing con IA para tu consulta (posts, resenas, newsletter)**
+  - Dato: Marketing con IA con la clave propia del profesional (Claude o Gemini).
+- **Insignia Verificado para psicologos colegiados**
+  - Dato: Insignia 'Verificado' para psicologos colegiados, revisada por un admin.
+- **Plan Studio: equipos con roles y reserva por profesional**
+  - Dato: Studio: equipos con roles y reserva por profesional.
+- **Programa de referidos: gana el 10 % (oferta Navidad hasta el 25-dic)**  _(ya usado: R1_referidos_10.mp4)_
+  - Dato: 10 % de cada pago de plan del referido, 14 dias de Starter gratis para el colega, pago al juntar S/ 30. Ver R2.
+- **Consentimiento informado y formularios gratis (VERIFICAR en la web antes)**
+  - Dato: La web tiene herramientas/soluciones de formularios y consentimiento informado: confirmar datos en kuramente.com antes de guionar.
+- **Citas virtuales con Google Meet (VERIFICAR en la web antes)**
+  - Dato: La web tiene una solucion de citas virtuales con Google Meet: confirmar datos antes de guionar.
+
+## Educativos: bundigital
+
+- **Dominio vs hosting vs pagina (direccion, terreno, casa)**  _(ya usado: N3_dominio_hosting_pagina.mp4)_
+  - Dato: Analogia casa/terreno/direccion; el dominio debe estar a tu nombre.
+- **Como decide Google quien aparece primero (relevancia, distancia, prominencia)**  _(ya usado: E1_como_decide_google.mp4)_
+  - Dato: Tres factores del posicionamiento local de Google.
+- **Tu web tiene 3 segundos**  _(ya usado: E2_tres_segundos.mp4)_
+  - Dato: Una pagina lenta pierde visitas.
+- **Web a medida vs SaaS: cuando conviene cada una**
+  - Dato: Comparacion pagina vs software por suscripcion.
+- **Como pedirle bien a la IA (contexto, tarea, formato)**  _(ya usado: E4_como_pedirle_a_la_ia.mp4)_
+  - Dato: Estructura contexto-tarea-formato.
+- **Mi negocio es muy chico para tener web (mito)**  _(ya usado: demo_mito)_
+  - Dato: Mito vs verdad sobre negocios pequenos.
+- **Ficha de Google Business: lo minimo que debes llenar (VERIFICAR contenido)**
+  - Dato: Tema nuevo: confirmar datos con fuente antes de guionar.
+- **WhatsApp Business vs pagina web: no compiten, se complementan (VERIFICAR)**
+  - Dato: Tema nuevo: confirmar datos con fuente antes de guionar.
+- **Por que tu web necesita mantenimiento (contraseñas, cambios, seguridad)**  _(ya usado: N2_trend_sobrino.mp4)_
+  - Dato: Visto en N2 (sobrino); ampliar con datos verificados.
+- **Como pedir una cotizacion de pagina web sin que te estafen (VERIFICAR)**
+  - Dato: Tema nuevo: lista de preguntas utiles; confirmar con el usuario.

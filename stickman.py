@@ -737,18 +737,20 @@ def scene_fn(beat, idx, dur):
             if lt < 0:
                 continue
             pop = _back(lt / 0.35)
+            if a.get("alpha_to") is None:  # sin desvanecer: se dibuja directo (evita un lienzo RGBA de 2160x3600 por actor y cuadro)
+                draw_actor(layer, a, t, sc_in=max(pop, 0.001))
+                continue
             sub = Image.new("RGBA", layer.size, (0, 0, 0, 0))
             draw_actor(sub, a, t, sc_in=max(pop, 0.001))
-            if a.get("alpha_to") is not None:  # se desvanece (invisible)
-                u = _ease((t - a.get("fade_at", 0.8)) / 1.2)
-                al = 1 - (1 - a["alpha_to"]) * u
-                ch = sub.getchannel("A").point(lambda v: int(v * al))
-                sub.putalpha(ch)
+            u = _ease((t - a.get("fade_at", 0.8)) / 1.2)
+            al = 1 - (1 - a["alpha_to"]) * u
+            ch = sub.getchannel("A").point(lambda v: int(v * al))
+            sub.putalpha(ch)
             layer.alpha_composite(sub)
         for p in props:
             if p.get("front"):
                 draw_prop(layer, p, t)
-        lay = layer.resize((W, GROUND + 360), Image.LANCZOS)
+        lay = layer.reduce(SS)  # filtro de caja exacto (SS=2): ~8x mas rapido que LANCZOS y igual de suave
         im.alpha_composite(lay, (0, 0))
         if transparent:
             return im

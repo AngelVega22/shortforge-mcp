@@ -32,7 +32,7 @@ def hoja_fotogramas(video, out_png, n=12, cols=6):
     for i, t in enumerate(ts):
         if os.path.exists(tmp):
             os.remove(tmp)  # nunca reutilizar el fotograma anterior si ffmpeg falla (daba hojas con imagenes equivocadas)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-ss", f"{t:.2f}", "-frames:v", "1", tmp], capture_output=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1", tmp], capture_output=True)
         try:
             im = Image.open(tmp).convert("RGB").resize((tw, th))
         except Exception:

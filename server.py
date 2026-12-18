@@ -494,6 +494,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         if tw0 and "w" in tw0[0]:  # quita ruidos raros del TTS entre frases (no toca palabras reconocidas)
             try:
                 engine.mute_artifacts(vpath, tw0)
+                _whisper_seed(vpath, tw0, language)
             except Exception:
                 pass
         w0 = engine.align_words(tw0, script) if tw0 and "w" in tw0[0] else engine.estimate_words(script, vd0)
@@ -831,6 +832,21 @@ def _pick_music(cands, language="es"):
     return "", skipped
 
 
+def _whisper_seed(media, words, language="es", model="small"):
+    """Guarda en la cache de Whisper las palabras ya conocidas de `media` (p. ej. tras silenciar ruidos: mismas palabras, audio nuevo)."""
+    try:
+        import hashlib
+        import json as _json
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", media, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                             capture_output=True, check=True).stdout
+        key = hashlib.sha1(raw + f"|{language}|{model}".encode()).hexdigest()
+        cpath = os.path.join(os.path.expanduser("~"), ".shortforge", "whispercache", key + ".json")
+        os.makedirs(os.path.dirname(cpath), exist_ok=True)
+        _json.dump(words, open(cpath, "w"))
+    except Exception:
+        pass
+
+
 def transcribe_words(media: str, language: str = "es", model: str = "small") -> list:
     """Tiempos por palabra con faster-whisper (local, gratis). Si falta, se instala automaticamente."""
     try:
@@ -839,8 +855,22 @@ def transcribe_words(media: str, language: str = "es", model: str = "small") -> 
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", media, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
                              capture_output=True, check=True).stdout
         audio = np.frombuffer(raw, dtype=np.float32)
-        segs, _ = fw.WhisperModel(model, compute_type="int8").transcribe(audio, language=language, word_timestamps=True)
-        return [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for s in segs for w in s.words]
+        import hashlib
+        import json as _json
+        key = hashlib.sha1(raw + f"|{language}|{model}".encode()).hexdigest()
+        cpath = os.path.join(os.path.expanduser("~"), ".shortforge", "whispercache", key + ".json")
+        if os.path.exists(cpath):  # mismo audio: no se vuelve a transcribir (compose + inspeccion lo pedian dos veces)
+            return _json.load(open(cpath))
+        if ("w", model) not in _TTS:
+            _TTS[("w", model)] = fw.WhisperModel(model, compute_type="int8")
+        segs, _ = _TTS[("w", model)].transcribe(audio, language=language, word_timestamps=True)
+        res = [{"w": w.word.strip(), "s": round(w.start, 3), "e": round(w.end, 3)} for s in segs for w in s.words]
+        try:
+            os.makedirs(os.path.dirname(cpath), exist_ok=True)
+            _json.dump(res, open(cpath, "w"))
+        except Exception:
+            pass
+        return res
     except Exception as e:  # sin whisper se estiman los tiempos
         return [{"error": str(e)[:300]}]
 
@@ -979,6 +1009,41 @@ def _trim_silence(w, sr, db=-30.0, margin=0.05):
         i = j
     out = torch.cat([w[:, x:y] for x, y in keep] + [w[:, n * hop:]], dim=1)
     return out
+
+
+_TTS = {}
+
+
+def _tts_model():
+    """Carga Chatterbox UNA vez por proceso (en un lote de videos ahorra 30-60 s por video)."""
+    if "m" in _TTS:
+        return _TTS["m"]
+    import torch
+    from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+    devs = (["cuda"] if torch.cuda.is_available() else
+            ["mps"] if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else []) + ["cpu"]
+    model = None
+    for dev in devs:  # prueba GPU / Apple Silicon y cae a CPU si falla
+        try:
+            model = ChatterboxMultilingualTTS.from_pretrained(device=dev)
+            break
+        except Exception:
+            if dev == "cpu":
+                raise
+    _patch_chatterbox()
+    _TTS["m"] = model
+    return model
+
+
+def _chunk_cache(c, ref, language, ex, cfg):
+    import hashlib
+    h = hashlib.sha1(repr((c, language, round(ex, 3), round(cfg, 3), "chunk1")).encode())
+    try:
+        if ref and os.path.exists(ref):
+            h.update(open(ref, "rb").read())
+    except Exception:
+        pass
+    return os.path.join(os.path.expanduser("~"), ".shortforge", "voicecache", "chunks", h.hexdigest() + ".pt")
 
 
 def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, polish, ex, cfg, pause=0.22):
@@ -1129,34 +1194,36 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
             import torch
             import torchaudio as ta
             from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-            devs = (["cuda"] if torch.cuda.is_available() else
-                    ["mps"] if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else []) + ["cpu"]
-            model = None
-            for dev in devs:  # prueba GPU / Apple Silicon y cae a CPU si falla
-                try:
-                    model = ChatterboxMultilingualTTS.from_pretrained(device=dev)
-                    break
-                except Exception:
-                    if dev == "cpu":
-                        raise
-            _patch_chatterbox()
+            model = _tts_model()
             text = _tts_text(text, language)
             chunks = _chunks(text, per_sentence=pause > 0.3)
             parts = []
             for k, c in enumerate(chunks):  # por trozos: los textos largos no se cortan ni pierden la voz
                 if c[-1] not in ".!?…":
                     c += "."  # sin puntuacion final el modelo se come la ultima silaba
+                ex = 0.9 if re.match(r"\W*(?i:hus+)\b", c) else exaggeration
+                cp = _chunk_cache(c, reference_voice, language, ex, cfg_weight)
                 best = None
-                for attempt in range(6):  # reintenta con otra semilla si el final se corta o si el modelo balbucea de mas
-                    torch.manual_seed(1234 + attempt * 17)
-                    ex = 0.9 if re.match(r"\W*(?i:hus+)\b", c) else exaggeration
-                    w = model.generate(c, language_id=language, audio_prompt_path=reference_voice,
-                                       exaggeration=ex, cfg_weight=cfg_weight).reshape(1, -1).cpu()
-                    score = _voice_badness(w, model.sr, c)
-                    if best is None or score < best[1]:
-                        best = (w, score)
-                    if score < 1:
-                        break
+                if os.path.exists(cp):  # misma frase, misma voz y ajustes: solo se regenera lo que cambio
+                    try:
+                        best = (torch.load(cp), 0)
+                    except Exception:
+                        best = None
+                if best is None:
+                    for attempt in range(3):  # reintenta con otra semilla si el final se corta o si el modelo balbucea de mas
+                        torch.manual_seed(1234 + attempt * 17)
+                        w = model.generate(c, language_id=language, audio_prompt_path=reference_voice,
+                                           exaggeration=ex, cfg_weight=cfg_weight).reshape(1, -1).cpu()
+                        score = _voice_badness(w, model.sr, c)
+                        if best is None or score < best[1]:
+                            best = (w, score)
+                        if score < 1:
+                            break
+                    try:
+                        os.makedirs(os.path.dirname(cp), exist_ok=True)
+                        torch.save(best[0], cp)
+                    except Exception:
+                        pass
                 w = _trim_silence(best[0], model.sr)  # quita el silencio que deja el modelo: la pausa la controla `pause`
                 nf = int(0.05 * model.sr)  # fundido de salida: nunca queda un corte seco
                 w[:, -nf:] = w[:, -nf:] * torch.linspace(1, 0, nf)

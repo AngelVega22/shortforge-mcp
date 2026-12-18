@@ -451,7 +451,7 @@ def render(spec):
             import scenes
             # 'spawn' y no 'fork': con torch cargado (la voz) el fork dejaba los procesos colgados para siempre; y con limite de tiempo por seguridad
             with ProcessPoolExecutor(max_workers=min(4, os.cpu_count() or 2, len(jobs)), mp_context=multiprocessing.get_context("spawn")) as ex:
-                futs = {i: ex.submit(scenes.render_scene, *a) for i, a in jobs.items()}
+                futs = {i: ex.submit(scenes.render_scene, *a) for i, a in sorted(jobs.items(), key=lambda kv: -kv[1][2])}  # las mas largas primero: reparte mejor entre los 4 procesos
                 done = {i: fu.result(timeout=900) for i, fu in futs.items()}
         except Exception:
             done = {}
@@ -558,7 +558,7 @@ def render(spec):
     cmd += ["-filter_complex", fc, "-map", "[v]"]
     if final_af:
         cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
-    cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p",
+    cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "faster", "-crf", "21", "-maxrate", "6M", "-bufsize", "12M", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", out]
     run(cmd, cwd=tmp)
     return {"out": out, "duration": round(total, 2), "warnings": warnings, "audio": audio_report,

@@ -82,3 +82,9 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
 - REGLA (usuario): hay 3 voces en `voice/` (muestra.wav = la primera, muestra_grave.wav = la segunda grave, muestra_3.wav = la tercera, grabada el 15-dic). SIEMPRE preguntar con AskUserQuestion que voz usar CADA VEZ que se pide un video o tanda, aunque marca.md tenga `Voz:` (eso es solo un valor sugerido, no una respuesta). Solo se omite la pregunta si el usuario ya nombro la voz en ese mismo pedido. Nunca subir `voice/`.
 
 - DATO: el logo oficial de Kuramente se saco de https://kuramente.com/logo.png (azul, fondo transparente). Va sobre una tarjeta blanca (`out_*/logo_kuramente.png`) porque azul sobre fondo oscuro no se lee. Usalo como imagen en la escena final de todo video de Kuramente (prop `image`, w 860) en vez del texto "KURAMENTE".
+
+- OPTIMIZACION (el usuario pidio que los videos tarden menos): un re-render por cambiar UNA frase tardaba 10m50; ahora ~3m20. Que se hizo y que NO deshacer:
+  1) cache de voz POR FRASE (`~/.shortforge/voicecache/chunks`): al editar el guion solo se regenera la frase cambiada; 2) modelo Chatterbox y Whisper se cargan UNA vez por proceso;
+  3) Whisper con cache por audio (`~/.shortforge/whispercache`, se siembra tras mute_artifacts: antes transcribia 2-3 veces el mismo audio); 4) TTS con 3 reintentos (antes 6);
+  5) stickman: `layer.reduce(SS)` en vez de LANCZOS y actores dibujados directo (0.26 -> 0.11 s por cuadro); 6) escenas largas primero en el pool; 7) hoja de fotogramas con `-ss` ANTES de `-i` (20 s -> 2 s);
+  8) codificado final `faster`/crf 21. REGLA: para iterar sobre un video NO cambies parametros de voz (exaggeration, cfg, pause) ni la muestra: invalidan la cache. Un video NUEVO sigue gastando 4-6 min en la voz (CPU, 4 nucleos): no renderices dos a la vez.

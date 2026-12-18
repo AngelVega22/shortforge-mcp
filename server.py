@@ -648,7 +648,7 @@ def make_reel(spec: dict, folder: str = "") -> dict:
         import historial
         if "error" not in res:
             historial.registrar(spec.get("name", "reel"), spec.get("formato", "reel"), spec.get("trend"), spec.get("tema", ""),
-                                " ".join((s_.get("say") or s_.get("text") or "") for s_ in spec.get("scenes", [])))
+                                " ".join((s_.get("say") or s_.get("text") or "") for s_ in spec.get("scenes", [])), spec.get("estilo", "stick"))
     except Exception:
         pass
     # atribucion de la musica (CC BY): se agrega a la descripcion lista para copiar
@@ -690,17 +690,26 @@ def batch_videos(specs: list, folder: str = "") -> dict:
 
 
 @mcp.tool()
-def opciones_video(tipo: str = "ganchos", marca: str = "", n: int = 4, incluir_usados: bool = False) -> dict:
+def opciones_video(tipo: str = "ganchos", marca: str = "", n: int = 4, incluir_usados: bool = False, tema: str = "") -> dict:
     """Galeria de ideas para OFRECER al usuario antes de producir: tipo = "ganchos" (formulas como 'Tienes que dejar de...'),
-    "trends" (virales vigentes, ver galeria/galeria.json y short-tendencias) o "educativos" (temas con datos verificados por marca:
+    "trends" (virales vigentes, ver galeria/galeria.json y short-tendencias) o "animaciones" (estilos de animacion distintos al stickman, ordenados por tema y por menos usados; pasa `tema`), "educativos" (temas con datos verificados por marca:
     'kuramente' o 'bundigital'). Devuelve solo lo que AUN NO se uso (historial_contenido.json). REGLA: antes de escribir un guion,
     presenta 3-4 de estas opciones al usuario (AskUserQuestion) y deja que elija; pregunta tambien la voz."""
     import galeria
     try:
-        return {"tipo": tipo, "marca": marca, "opciones": galeria.opciones(tipo, marca, n, incluir_usados),
+        return {"tipo": tipo, "marca": marca, "opciones": galeria.opciones(tipo, marca, n, incluir_usados, tema),
                 "regla": "Ofrece estas opciones al usuario con AskUserQuestion (formato -> idea concreta -> voz). No elijas tu solo."}
     except ValueError as e:
         return {"error": str(e)}
+
+
+@mcp.tool()
+def preguntas_video(marca: str = "", tipo_idea: str = "ganchos", tema: str = "", n_video: int = 1, estilo_anterior: str = "") -> dict:
+    """Serie de preguntas para lanzar con AskUserQuestion ANTES de CADA video: idea (galeria, sin repetir) -> estilo de animacion
+    (sugerencias segun el tema y distintas al video anterior) -> que debe hacer la animacion (momentos sugeridos del estilo) -> voz/duracion/musica.
+    tipo_idea: ganchos | trends | educativos. estilo_anterior: id del estilo del video previo (se evita para variar)."""
+    import galeria
+    return galeria.preguntas(marca, tipo_idea, tema, n_video, estilo_anterior)
 
 
 @mcp.tool()

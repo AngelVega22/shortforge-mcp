@@ -10,7 +10,7 @@ import historial as H
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATH = os.path.join(HERE, "galeria", "galeria.json")
-TIPOS = ("ganchos", "trends", "educativos")
+TIPOS = ("ganchos", "trends", "educativos", "animaciones")
 
 
 def cargar():
@@ -37,10 +37,36 @@ def _usado_en(tipo, item):
     return usados
 
 
-def opciones(tipo, marca="", n=4, incluir_usados=False):
+def _estilos_usados():
+    from collections import Counter
+    return Counter((h.get("estilo") or "stick") for h in H.cargar())
+
+
+def opciones_animacion(tema="", n=4, evitar=()):
+    """Estilos de animacion ordenados por: calzan con el tema (tags) y MENOS usados hasta ahora (variedad). `evitar` = estilos recientes."""
+    usados = _estilos_usados()
+    tk = H._keys(tema)
+    sc = []
+    for it in cargar().get("animaciones", []):
+        if it["id"] in evitar:
+            continue
+        tags = {H._norm(t) for t in it.get("tags", [])}
+        sc.append((len(tk & tags) * 2 - usados.get(it["id"], 0) * 0.3, it))
+    sc.sort(key=lambda x: -x[0])
+    out = []
+    for s_, it in sc[:n]:
+        d = dict(it)
+        d["usado_en"] = usados.get(it["id"], 0)
+        out.append(d)
+    return out
+
+
+def opciones(tipo, marca="", n=4, incluir_usados=False, tema=""):
     """Ideas de la galeria (sin repetir lo ya publicado). Devuelve lista de dicts."""
     if tipo not in TIPOS:
         raise ValueError(f"tipo debe ser uno de {TIPOS}")
+    if tipo == "animaciones":
+        return opciones_animacion(tema, n or 99)
     out = []
     for it in cargar()[tipo]:
         if tipo == "educativos" and marca and it.get("marca") != marca:
@@ -67,6 +93,27 @@ def opciones(tipo, marca="", n=4, incluir_usados=False):
     return out[:n] if n else out
 
 
+def preguntas(marca="", tipo_idea="ganchos", tema="", n_video=1, estilo_anterior=""):
+    """Serie de preguntas que se lanzan ANTES de cada video (para AskUserQuestion, max 4). Idea -> animacion -> que hace la animacion -> voz/extras.
+    Las opciones de animacion priorizan el tema y NO repiten el estilo del video anterior (variedad)."""
+    idea = opciones(tipo_idea, marca, 4)
+    ideas = []
+    for o in idea:
+        label = (o.get("ejemplos") or [o.get("nombre")])[0] if tipo_idea == "ganchos" else o.get("nombre")
+        ideas.append({"label": label[:60], "description": o.get("plantilla") or o.get("descripcion") or o.get("dato", "")})
+    anim = opciones_animacion(tema, 4, evitar=(estilo_anterior,) if estilo_anterior else ())
+    animq = [{"label": a["nombre"][:60], "description": a["cuando"], "id": a["id"], "usado_en": a["usado_en"]} for a in anim]
+    moments = []
+    for a in anim[:1]:
+        moments = [{"label": m[:60], "description": m} for m in a["momentos"]]
+    return {"video": n_video, "preguntas": [
+        {"header": "Idea", "pregunta": "¿Qué idea quieres para este video?", "opciones": ideas},
+        {"header": "Animación", "pregunta": "¿Con qué estilo de animación? (variado, distinto al anterior)", "opciones": animq},
+        {"header": "Qué hace", "pregunta": "¿Qué debe HACER la animación? (depende del estilo elegido: ver `momentos` de cada estilo)", "opciones": moments or [{"label": "Que lo decida el productor", "description": "Sugerir yo el momento clave"}]},
+        {"header": "Voz y extras", "pregunta": "¿Con qué voz, duración y música?", "opciones": [{"label": "Tercera, 35 s", "description": "voice/muestra_3.wav"}, {"label": "Grave, 35 s", "description": "voice/muestra_grave.wav"}, {"label": "Primera, 35 s", "description": "voice/muestra.wav"}]}],
+        "regla": "Lanza estas preguntas con AskUserQuestion ANTES de cada video; si el usuario ya contesto algo, no lo repitas. Tras elegir el estilo, pregunta/sugiere el 'momentos' de ESE estilo."}
+
+
 def a_markdown():
     """Genera galeria/GALERIA.md legible (ganchos, trends y temas por marca, con lo ya usado marcado)."""
     G = cargar()
@@ -84,6 +131,11 @@ def a_markdown():
         L.append(f"- **{it['nombre']}** — {it.get('estado', '')}" + (f"  _(usado en {len(u)} video(s))_" if u else ""))
         L.append(f"  - Que es: {it['descripcion']}")
         L.append(f"  - Como adaptarlo: {it['adaptacion']}")
+    L += ["", "## Estilos de animacion (variar entre videos)", ""]
+    for a in G.get("animaciones", []):
+        L.append(f"- **{a['nombre']}** (`{a['id']}`) — {a['cuando']}")
+        L.append(f"  - Momentos sugeridos: " + " / ".join(a.get("momentos", [])))
+    L += ["", "Lo que falta construir: " + "; ".join(G.get("animaciones_faltan", [])), ""]
     for marca in ("kuramente", "bundigital"):
         L += ["", f"## Educativos: {marca}", ""]
         for it in G["educativos"]:

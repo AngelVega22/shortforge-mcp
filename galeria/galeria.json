@@ -768,5 +768,224 @@
   "https://virlo.ai/trends",
   "https://virlo.ai/trending/memes",
   "https://virlo.ai/hooks"
+ ],
+ "animaciones": [
+  {
+   "id": "stick",
+   "nombre": "Stickman + graficos (lo que mas hemos usado)",
+   "tags": [
+    "humor",
+    "problema",
+    "pov",
+    "historia",
+    "dialogo"
+   ],
+   "cuando": "Humor y problemas cotidianos; el personaje reacciona y senala tarjetas (chat, pasos, flujo, barras).",
+   "spec": "scene: {say, bg:{proc}, stick:{actors:[...], props:[chat|flow|steps|bars|badge|banner|shot|label]}}",
+   "variantes": [
+    "dialogo entre 2 personajes con globos",
+    "personaje chico + pantallazo grande"
+   ],
+   "momentos": [
+    "El personaje se asusta al ver el chat y senala la tarjeta",
+    "Dialogo entre dos personajes con globos de texto",
+    "El personaje salta de alegria cuando aparece la solucion"
+   ]
+  },
+  {
+   "id": "stock_cinetico",
+   "nombre": "Video de stock real + texto cinetico (sin personaje)",
+   "tags": [
+    "educativo",
+    "lista",
+    "senales",
+    "motivacional",
+    "datos",
+    "real"
+   ],
+   "cuando": "Listas ('3 senales...'), frases y datos: se ve mas 'real' y distinto al stickman. Pixabay busca el clip por palabras.",
+   "spec": "scene: {say, text:'frase con hl', hl:['palabra'], bg:{stock:'psychologist office laptop'}, text_pos:'center'}",
+   "requiere": "clave de Pixabay (ya configurada) o clips propios en stock/",
+   "momentos": [
+    "Cada palabra clave se resalta en amarillo sobre video real",
+    "Lista que va apareciendo una por una con numeros grandes",
+    "Cierre con el logo sobre un clip real de consultorio/laptop"
+   ]
+  },
+  {
+   "id": "pixel_game",
+   "nombre": "Videojuego retro (niveles y enemigos)",
+   "tags": [
+    "humor",
+    "trend",
+    "gamer",
+    "reto",
+    "problema"
+   ],
+   "cuando": "Humor: cada problema es un enemigo de un nivel ('NIVEL 1: EL PACIENTE DE LAS 11 PM'). Muy distinto visualmente.",
+   "spec": "scene: {anim:'pixel-game', spec:{title:'SUPER AGENDA', levels:[{name:'NIVEL 1-1', enemy:'WHATSAPP 11PM'},...], dur: <se ajusta a la voz>}, say}",
+   "momentos": [
+    "Cada problema es un jefe de nivel que se derrota con la solucion",
+    "Barra de vida de la agenda que baja con cada mensaje",
+    "Pantalla final 'GAME OVER' o 'NIVEL SUPERADO' con la marca"
+   ]
+  },
+  {
+   "id": "chain_reaction",
+   "nombre": "Reaccion en cadena (dominos, bola, palanca, boton)",
+   "tags": [
+    "causa",
+    "efecto",
+    "proceso",
+    "educativo",
+    "consecuencia",
+    "flujo"
+   ],
+   "cuando": "Causa-efecto: 'un mensaje sin responder -> paciente se va -> agenda vacia'. Explica procesos y consecuencias.",
+   "spec": "scene: {anim:'chain-reaction', spec:{title, steps:[{label,kind:'domino|ball|lever|button'}], result}, say}",
+   "momentos": [
+    "Una ficha cae y arrastra toda la cadena hasta el resultado malo (paciente perdido)",
+    "La cadena se detiene a la mitad cuando entra la solucion",
+    "La bola termina presionando un boton 'cita confirmada'"
+   ]
+  },
+  {
+   "id": "cross_section",
+   "nombre": "Corte transversal ('por dentro de...')",
+   "tags": [
+    "educativo",
+    "capas",
+    "funciones",
+    "explicacion",
+    "producto"
+   ],
+   "cuando": "Mostrar de que esta hecho algo en capas: 'por dentro de una consulta ordenada' (agenda, cobros, pagina, portal).",
+   "spec": "scene: {anim:'cross-section', spec:{title, subtitle, layers:[{name,note,color,share}]}, say}",
+   "momentos": [
+    "El bloque se corta y revela capas: agenda, cobros, pagina, portal",
+    "Cada capa se ilumina cuando la voz la nombra",
+    "El corte revela lo que hay 'por dentro' de un consultorio desordenado vs ordenado"
+   ]
+  },
+  {
+   "id": "papercut",
+   "nombre": "Collage de papel recortado",
+   "tags": [
+    "motivacional",
+    "metafora",
+    "calma",
+    "historia",
+    "crecer"
+   ],
+   "cuando": "Metaforas suaves y frases ('todo crece con paciencia'); estetica artesanal, tranquila.",
+   "spec": "scene: {anim:'papercut', spec:{title, captions:[..]}, say}",
+   "momentos": [
+    "Capas de papel que se abren como un libro pop-up",
+    "Una planta/ciudad de papel que crece con cada frase",
+    "Cierre tranquilo con el nombre de la marca en papel"
+   ]
+  },
+  {
+   "id": "zack_d_films",
+   "nombre": "Cortometraje con personaje 3D estilizado",
+   "tags": [
+    "historia",
+    "personaje",
+    "serie",
+    "emocion"
+   ],
+   "cuando": "Mini-historia con personaje, camara de cine y subtitulos dramaticos; ideal para series ('parte 2').",
+   "spec": "scene: {anim:'zack-d-films', spec:{title, color, personaje, scenes:[{caption, action}]}, say}",
+   "momentos": [
+    "Mini-historia en 5 planos con camara de cine",
+    "El personaje camina hacia el problema y lo resuelve",
+    "Cierre dramatico con 'parte 2' para generar seguidores"
+   ]
+  },
+  {
+   "id": "money_split",
+   "nombre": "Reparto de dinero (barras de porcentaje)",
+   "tags": [
+    "dinero",
+    "finanzas",
+    "presupuesto",
+    "porcentaje"
+   ],
+   "cuando": "Solo con numeros REALES o de ejemplo claramente rotulado (ej. como se reparte un ingreso).",
+   "spec": "scene: {anim:'money-split', spec:{total, currency, parts:[{name,pct}]}, say}",
+   "momentos": [
+    "Una barra se reparte en partes con porcentajes reales",
+    "Cada parte cae como monedas con su nombre",
+    "Cierre con el total y una pregunta para comentar"
+   ]
+  },
+  {
+   "id": "phone_mockup",
+   "nombre": "Celular con pantallazo que hace scroll + stickers",
+   "tags": [
+    "demo",
+    "tour",
+    "producto",
+    "pantallazo",
+    "app",
+    "funciones"
+   ],
+   "cuando": "Mostrar la web/app: un celular con la captura real desplazandose y emojis que saltan. Distinto al stickman, ideal para demos.",
+   "spec": "scene: {estilo:'phone', image:'web/s_calendario.png', scroll_from:0, scroll_to:0.6, extras:['📅','✅'], say}",
+   "momentos": [
+    "El celular entra girando y la captura real hace scroll",
+    "Emojis que saltan sobre la funcion que se menciona",
+    "Cambio de captura en cada funcion (recorrido de la plataforma)"
+   ]
+  },
+  {
+   "id": "arte",
+   "nombre": "Escenas ilustradas (noche, papeles, chat, reloj, recepcion, espera...)",
+   "tags": [
+    "problema",
+    "narrado",
+    "historia",
+    "ambiente",
+    "dolor"
+   ],
+   "cuando": "Narrar un problema con escenas ilustradas de fondo (sin stickman) y stickers.",
+   "spec": "scene: {estilo:'art', art:'noche|papeles|chat|reloj|recepcion|espera|fuga|importar|vista_previa|deshacer|paisaje', extras:['💬'], say}",
+   "momentos": [
+    "Escena nocturna con chat y luna para el problema de las 11 pm",
+    "Reloj o escritorio de papeles que se acumula",
+    "Transicion de escena oscura (problema) a paisaje (solucion)"
+   ]
+  },
+  {
+   "id": "infografia",
+   "nombre": "Infografia animada (pasos, flujo, barras, sellos) sin personaje",
+   "tags": [
+    "educativo",
+    "datos",
+    "pasos",
+    "comparacion",
+    "numeros"
+   ],
+   "cuando": "Datos y procesos claros; cuida que cada numero sea verdadero.",
+   "spec": "scene: {say, bg:{proc}, stick:{actors:[], props:[steps|flow|bars|badge|banner]}}",
+   "momentos": [
+    "Pasos que aparecen con numeros y se resaltan al nombrarlos",
+    "Barras que crecen con datos verificados",
+    "Flujo con flechas que termina en el resultado verde"
+   ]
+  }
+ ],
+ "animaciones_faltan": [
+  "Pizarra con trazos dibujados en vivo (draw-on)",
+  "Pantalla dividida antes/despues (wipe)",
+  "Avatar/persona real hablando (no hay modelo local gratis)",
+  "Texto-a-video generativo (requiere API de pago; descartado: 'sin APIs')",
+  "Capturas REALES de la app logueada (las debe enviar el usuario)"
+ ],
+ "preguntas_por_video": [
+  "1) Idea: gancho/trend/tema (3-4 opciones de la galeria, sin repetir).",
+  "2) Animacion: estilo (3-4 sugerencias segun el tema, distinto al video anterior) o 'otra: dime'.",
+  "3) Que debe HACER la animacion: momento clave / efecto (sugerencias concretas segun el estilo elegido).",
+  "4) Voz + duracion + musica/tono (voz siempre se pregunta; sugiere musica distinta a la ultima)."
  ]
 }

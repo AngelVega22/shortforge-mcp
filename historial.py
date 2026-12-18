@@ -69,9 +69,9 @@ def temas_usados():
     return sorted({(h.get("trend") or h.get("formato", ""), h.get("tema", "")) for h in cargar()})
 
 
-def registrar(id_, formato, trend, tema, guion):
+def registrar(id_, formato, trend, tema, guion, estilo="stick"):
     H = cargar()
     if any(h["id"] == id_ for h in H):
         H = [h for h in H if h["id"] != id_]
-    H.append({"id": id_, "formato": formato, "trend": trend, "tema": tema, "gancho": " ".join((guion or "").split()[:12]), "guion": guion})
+    H.append({"id": id_, "formato": formato, "trend": trend, "tema": tema, "gancho": " ".join((guion or "").split()[:12]), "guion": guion, "estilo": estilo})
     json.dump(H, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

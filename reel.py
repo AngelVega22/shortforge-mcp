@@ -128,6 +128,18 @@ def build(spec, folder):
         if voice and "per_word" not in beat:
             beat["per_word"] = 0.17  # con voz el texto aparece mas rapido para ir al ritmo de la locucion
         seg = {"scene": beat}
+        est = sc.get("estilo")  # variedad de animacion: cada escena puede usar otro motor
+        if sc.get("anim"):  # animacion ilustrada completa (chain-reaction, pixel-game, papercut, cross-section, money-split, zack-d-films)
+            seg = {"anim": sc["anim"], "spec": dict(sc.get("spec") or {})}
+        elif est in ("art", "phone") or sc.get("layout") in ("art", "phone"):
+            lay = sc.get("layout") or est
+            beat = {"layout": lay}
+            for k in ("art", "image", "scroll_from", "scroll_to", "extras", "text", "hl", "bg"):
+                if k in sc and k != "bg":
+                    beat[k] = sc[k]
+            if beat.get("image") and not os.path.isabs(beat["image"]):
+                beat["image"] = os.path.join(folder, beat["image"])
+            seg = {"scene": beat}
         if voice:
             say = sc.get("say") or sc.get("text")
             if not say:

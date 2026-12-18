@@ -1,0 +1,1335 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "E1_dejar_cobrar_whatsapp.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "dejar de cobrar sesiones por whatsapp comprobante yape plin formulario de reserva",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "crossing the chasm",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Tienes que dejar de cobrar tus sesiones por WhatsApp.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "TIENES QUE DEJAR DE...",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 520,
+        "lines": [
+         "¿Me pasas tu Yape?",
+         "Claro, ahí va"
+        ],
+        "t0": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Mira lo que pasa. Tu paciente te escribe: ¿me pasas tu Yape? Tú buscas el número, lo copias y lo envías.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "¿Me pasas tu Yape?",
+         "Busco el número...",
+         "9•• ••• •••",
+         "Listo, gracias"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "cobros",
+      "pagos"
+     ]
+    },
+    {
+     "say": "Después llega una captura. Y esa captura se pierde entre cientos de mensajes.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "[captura]",
+         "Hola, ¿cómo estás?",
+         "¿Confirmamos jueves?",
+         "¿Y mi comprobante?"
+        ],
+        "t0": 0.3
+       },
+       {
+        "kind": "qmark",
+        "x": 0.28,
+        "y": 430,
+        "t0": 1.6
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "cobros",
+      "pagos"
+     ]
+    },
+    {
+     "say": "Y a fin de mes no sabes quién pagó, quién no, ni cuánto entró de verdad.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dizzy",
+        "face": "dizzy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 420,
+        "text": "¿QUIÉN PAGÓ?",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "chart_down",
+        "x": 0.5,
+        "y": 800,
+        "t0": 0.8,
+        "size": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Ordenar los pagos tiene tres reglas. Uno: que el paciente vea cómo pagar antes de la sesión. Dos: que el comprobante quede junto a la cita. Tres: que cada sesión cobrada se sume sola a tus ingresos.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "El paciente ve cómo pagar\nantes de la sesión",
+         "El comprobante queda\njunto a la cita",
+         "Cada sesión cobrada\nse suma sola a tus ingresos"
+        ],
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Eso se logra con un formulario de reserva que traiga el pago incluido, y no con un chat.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 540,
+        "items": [
+         "El paciente reserva su hora",
+         "Elige Yape, Plin o transferencia",
+         "Adjunta su comprobante",
+         "Queda junto a su cita"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Eso es lo que hace Kuramente: en el formulario de reserva aparecen Yape, Plin o transferencia, con botón de copiar y comprobante adjunto. Y cada sesión completada queda como ingreso.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.5,
+        "y": 480,
+        "content": "site",
+        "t0": 0.3,
+        "title": "RESERVA",
+        "url": "kuramente.com",
+        "size": 1.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 860,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  },
+  {
+   "name": "K1_hus_consultorio.mp4",
+   "formato": "meme",
+   "trend": "hus hus hus",
+   "tema": "psicóloga citas whatsapp 11 de la noche pagina publica",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Todos en este consultorio salen tranquilos. Menos la psicóloga: yo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       },
+       {
+        "x": 0.62,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         80,
+         120,
+         255
+        ],
+        "scale": 1.1
+       },
+       {
+        "x": 0.86,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         60,
+         200,
+         120
+        ],
+        "scale": 1.1,
+        "phase": 1
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "LA PSICÓLOGA",
+        "font": 110,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Mis citas viven en WhatsApp. Once de la noche: ¿te quedan horarios?",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.68,
+        "y": 640,
+        "lines": [
+         "¿Te quedan horarios?",
+         "¿Hola? ¿Doctora?"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "Hus, hus, hus.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "pant",
+        "face": "tired",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "speedlines",
+        "x": 0.5,
+        "y": 420,
+        "t0": 0.1,
+        "text": "HUS HUS HUS",
+        "front": true,
+        "size": 0.9
+       }
+      ]
+     }
+    },
+    {
+     "say": "Le respondí a las doce. Ya se había ido con otra psicóloga.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "qmark",
+        "x": 0.28,
+        "y": 430,
+        "t0": 1.2
+       }
+      ]
+     }
+    },
+    {
+     "say": "Hasta que usé Kuramente: mi página pública muestra mis horarios y cada paciente reserva ahí.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.7,
+        "y": 820,
+        "content": "site",
+        "t0": 0.3,
+        "title": "AGENDA",
+        "url": "mipsicologa.com"
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Ahora duermo. Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 860,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  },
+  {
+   "name": "K2_nadie_excel.mp4",
+   "formato": "meme",
+   "trend": "nadie absolutamente nadie",
+   "tema": "hoja de cálculo finanzas consultorio rentable",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "carefree",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Nadie. Absolutamente nadie. Mi hoja de cálculo a fin de mes.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "NADIE:",
+        "font": 130,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 470,
+        "text": "ABSOLUTAMENTE NADIE:",
+        "font": 80,
+        "t0": 0.9
+       }
+      ]
+     }
+    },
+    {
+     "say": "Diecisiete pestañas. Y ninguna decía si mi consulta era rentable.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "chart_down",
+        "x": 0.7,
+        "y": 760,
+        "t0": 0.3,
+        "size": 0.9
+       },
+       {
+        "kind": "qmark",
+        "x": 0.28,
+        "y": 430,
+        "t0": 1.2
+       }
+      ]
+     }
+    },
+    {
+     "say": "Hacía sesiones, pagaba el alquiler, y mi cerebro decía: error.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "dizzy",
+        "face": "dizzy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "exclaim",
+        "x": 0.3,
+        "y": 420,
+        "t0": 0.5
+       }
+      ]
+     }
+    },
+    {
+     "say": "Con Kuramente, cada sesión completada queda como ingreso. Sin escribirla dos veces.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "money",
+        "x": 0.72,
+        "y": 800,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "ingreso"
+     ]
+    },
+    {
+     "say": "Por fin sé si mi consulta es rentable. Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 860,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  },
+  {
+   "name": "K3_pov_migrar.mp4",
+   "formato": "meme",
+   "trend": "POV",
+   "tema": "miedo a migrar desde Excel o Calendly historial importar",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "bossa antigua",
+   "music_volume": 0.22,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Imagina que quieres cambiar de sistema, pero tus pacientes viven en un Excel gigante.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "POV:",
+        "font": 140,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 470,
+        "text": "TU EXCEL GIGANTE",
+        "font": 80,
+        "t0": 0.9
+       }
+      ]
+     },
+     "muestra": [
+      "papeles",
+      "importar"
+     ]
+    },
+    {
+     "say": "Tu cuerpo dice: cambia. Tu cerebro dice: ¿y si lo pierdo todo?",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "qmark",
+        "x": 0.3,
+        "y": 430,
+        "t0": 0.8
+       }
+      ]
+     }
+    },
+    {
+     "say": "Se puede importar desde Excel, Google Sheets o Google Calendar, con vista previa.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.2,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.7,
+        "y": 820,
+        "content": "site",
+        "t0": 0.3,
+        "title": "IMPORTAR",
+        "url": "kuramente.com"
+       }
+      ]
+     },
+     "muestra": [
+      "importar",
+      "vista_previa"
+     ]
+    },
+    {
+     "say": "¿Y si sale mal? Con Kuramente tienes siete días para deshacerlo.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.22,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses"
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "DESHACER: 7 DÍAS",
+        "font": 90,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "deshacer"
+     ]
+    },
+    {
+     "say": "Cero drama. Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 860,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  },
+  {
+   "name": "R2_referidos_graficos.mp4",
+   "formato": "informativo",
+   "trend": "",
+   "tema": "referidos kuramente explicado con graficos pasos barras oferta",
+   "repetir": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "inspired",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "¿Y si cada colega que paga su plan, también te pagara a ti?",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "badge",
+        "x": 0.5,
+        "y": 470,
+        "text": "10%",
+        "sub": "para ti",
+        "t0": 0.3
+       },
+       {
+        "kind": "money",
+        "x": 0.5,
+        "y": 1000,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Así funciona. Primero, entras a Gana dinero, dentro de tu panel, y copias tu enlace.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Entra a «Gana dinero» en tu\npanel y copia tu enlace",
+         "Tu colega se registra y recibe\n14 días de Starter gratis",
+         "Tú ganas el 10 % de cada\npago de plan"
+        ],
+        "hl": 0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros",
+      "panel"
+     ]
+    },
+    {
+     "say": "Segundo, tu colega se registra con tu enlace y recibe catorce días de Starter gratis.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "wave",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Entra a «Gana dinero» en tu\npanel y copia tu enlace",
+         "Tu colega se registra y recibe\n14 días de Starter gratis",
+         "Tú ganas el 10 % de cada\npago de plan"
+        ],
+        "hl": 1,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros",
+      "panel"
+     ]
+    },
+    {
+     "say": "Y tercero, cuando tu colega paga su plan, tú ganas el diez por ciento de ese pago.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Entra a «Gana dinero» en tu\npanel y copia tu enlace",
+         "Tu colega se registra y recibe\n14 días de Starter gratis",
+         "Tú ganas el 10 % de cada\npago de plan"
+        ],
+        "hl": 2,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros",
+      "panel"
+     ]
+    },
+    {
+     "say": "No es una sola vez: cada vez que tu referido paga o renueva su plan, tú vuelves a ganar.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 460,
+        "items": [
+         "Tu colega paga su plan: +10 %",
+         "Renueva su plan: +10 %",
+         "Sigue pagando: +10 %"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "¿Cuánto es? Un ejemplo con plan anual Starter y la oferta de Navidad. Un referido, unos noventa y seis soles. Cinco, unos cuatrocientos ochenta. Diez, unos novecientos sesenta.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.12,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.7
+       }
+      ],
+      "props": [
+       {
+        "kind": "bars",
+        "x": 0.5,
+        "y": 600,
+        "values": [
+         95.99,
+         287.97,
+         479.95,
+         959.89
+        ],
+        "labels": [
+         "1 referido",
+         "3",
+         "5",
+         "10"
+        ],
+        "texts": [
+         "S/ 96",
+         "S/ 288",
+         "S/ 480",
+         "S/ 960"
+        ],
+        "title": "STARTER ANUAL",
+        "note": "Ejemplo referencial, sin IGV",
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Con el plan anual Studio, diez referidos son unos dos mil cuatrocientos soles.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.12,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.7
+       }
+      ],
+      "props": [
+       {
+        "kind": "bars",
+        "x": 0.5,
+        "y": 600,
+        "values": [
+         239.99,
+         719.97,
+         1199.96,
+         2399.91
+        ],
+        "labels": [
+         "1 referido",
+         "3",
+         "5",
+         "10"
+        ],
+        "texts": [
+         "S/ 240",
+         "S/ 720",
+         "S/ 1,200",
+         "S/ 2,400"
+        ],
+        "title": "STUDIO ANUAL",
+        "note": "Ejemplo referencial, sin IGV",
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Y las ganancias se pagan por Yape, Plin o transferencia, cuando juntes treinta soles.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "badge",
+        "x": 0.5,
+        "y": 470,
+        "text": "S/ 30",
+        "sub": "Yape, Plin o\ntransferencia",
+        "font": 150,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Y hasta el veinticinco de diciembre, hay veinte por ciento de descuento en todos los planes de Kuramente.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "banner",
+        "x": 0.5,
+        "y": 520,
+        "big": "20%",
+        "top": "OFERTA DE NAVIDAD",
+        "mid": "en todos los planes",
+        "bot": "Hasta el 25 de diciembre",
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "cobros"
+     ]
+    },
+    {
+     "say": "Entra a Gana dinero en kuramente puntocom, y copia tu enlace.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 860,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  }
+ ]
+}

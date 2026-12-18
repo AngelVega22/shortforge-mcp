@@ -22,6 +22,8 @@ def main():
     vv = sub.add_parser("ver", help="inspecciona un video localmente: hoja de fotogramas, espectrograma, transcripcion, ruidos, LUFS (sin APIs)")
     vv.add_argument("video")
     sub.add_parser("catalogo", help="fondos, musica y libreria disponibles para reels")
+    vv = sub.add_parser("validar", help="valida un spec de reel SIN renderizar (briefing, historial, director, stock)")
+    vv.add_argument("spec")
     o = sub.add_parser("opciones", help="galeria de ideas sin repetir: ganchos, trends o educativos")
     o.add_argument("tipo", choices=["ganchos", "trends", "educativos", "animaciones"])
     o.add_argument("--tema", default="")
@@ -53,6 +55,11 @@ def main():
     elif a.cmd == "ver":
         import inspeccion
         print(json.dumps(inspeccion.inspeccionar(os.path.abspath(a.video)), indent=2, ensure_ascii=False, default=str))
+    elif a.cmd == "validar":
+        import reel
+        d = json.load(open(a.spec, encoding="utf-8"))
+        for sp in (d.get("specs") if isinstance(d, dict) and "specs" in d else [d]):
+            print(sp.get("name"), json.dumps(reel.validar(sp, d.get("folder", ".") if isinstance(d, dict) else "."), indent=1, ensure_ascii=False)[:1500])
     elif a.cmd == "opciones":
         import galeria
         print(json.dumps(galeria.opciones(a.tipo, a.marca, a.n, a.todos, a.tema), indent=2, ensure_ascii=False))

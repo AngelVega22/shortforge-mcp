@@ -620,10 +620,17 @@ def make_reel(spec: dict, folder: str = "") -> dict:
                       "stick":{"actors":[...],"props":[...]}}]}
     Fondos animados por codigo (sin internet): waves, brain, stars, sunrise, particles, city, rain. Con clave de Pexels (set_pexels_key)
     o videos propios en stock/ se usan videos reales; si no hay, cae al animado por codigo y te lo dice en `fondos`.
-    Con voz, cada escena necesita `say` (o `text`, que se locuta). Sin voz, cada escena dura `dur`. Ver catalogo_reels()."""
+    Con voz, cada escena necesita `say` (o `text`, que se locuta). Sin voz, cada escena dura `dur`. Ver catalogo_reels().
+
+    OBLIGATORIO: `briefing` = respuestas del usuario a preguntas_video (idea, estilo de animacion, momento/que hace la animacion, voz) y `estilo`
+    (id de galeria: stick|stock_cinetico|pixel_game|chain_reaction|cross_section|papercut|zack_d_films|money_split|phone_mockup|arte|infografia).
+    Cada escena puede traer otro motor: {"anim":"chain-reaction|pixel-game|cross-section|papercut|money-split|zack-d-films","spec":{...}},
+    {"estilo":"phone","image":"web/captura.png","scroll_from":0,"scroll_to":0.5,"extras":["📅"]}, {"estilo":"art","art":"noche|papeles|chat|reloj|recepcion|espera|..."}.
+    Valida antes con validar_reel (segundos, sin renderizar). `miniatura` = especificacion de la portada (ver miniaturas.py)."""
     import reel
     folder = _folder(folder)
     try:
+        reel.exigir_briefing(spec)  # sin las preguntas previas al usuario no se produce nada
         kw, info = reel.build(spec, folder)
     except Exception as e:
         return {"error": str(e)}
@@ -646,7 +653,7 @@ def make_reel(spec: dict, folder: str = "") -> dict:
         res["aviso_portada"] = f"se dejo la portada simple: {str(e)[:120]}"
     try:  # queda en el historial: ningun video futuro puede repetirlo
         import historial
-        if "error" not in res:
+        if "error" not in res and spec.get("formato") != "test":  # los videos de prueba no cuentan como contenido usado
             historial.registrar(spec.get("name", "reel"), spec.get("formato", "reel"), spec.get("trend"), spec.get("tema", ""),
                                 " ".join((s_.get("say") or s_.get("text") or "") for s_ in spec.get("scenes", [])), spec.get("estilo", "stick"))
     except Exception:
@@ -685,8 +692,35 @@ def batch_videos(specs: list, folder: str = "") -> dict:
                         "entregar": (pub.get("ENTREGAR") or {}).get("archivos"), "error": r.get("error"), "incoherencias": r.get("incoherencias")})
         except Exception as e:
             out.append({"n": i + 1, "ok": False, "error": str(e)[:300]})
-    return {"videos": out, "ok": sum(1 for o in out if o["ok"]), "total": len(out),
-            "regla": "Envia al usuario CADA video, su portada y su _publicar.md en el chat (no solo rutas)."}
+    est = [sp.get("estilo", "stick") for sp in specs if isinstance(sp, dict) and "compose" not in sp]
+    rep = sorted({e for e in est if est.count(e) > 1})
+    res_b = {"videos": out, "ok": sum(1 for o in out if o["ok"]), "total": len(out),
+             "regla": "Envia al usuario CADA video, su portada y su _publicar.md en el chat (no solo rutas)."}
+    if rep:
+        res_b["aviso_variedad"] = f"estilos de animacion repetidos en el lote: {rep}. Cambia alguno (opciones_video('animaciones'))."
+    return res_b
+
+
+@mcp.tool()
+def validar_reel(spec: dict, folder: str = "") -> dict:
+    """Valida un spec de make_reel SIN renderizar (segundos): briefing de preguntas previas, historial (no repetir), director (lo que se dice debe verse),
+    fondos de stock (avisa si el clip es pantalla verde/silueta o cayo a fondo animado) y duracion estimada. Llamala SIEMPRE antes de make_reel/batch_videos:
+    cada rechazo del director despues de renderizar cuesta minutos."""
+    import reel
+    return reel.validar(spec, _folder(folder))
+
+
+@mcp.prompt()
+def nuevo_video(marca: str = "kuramente", cantidad: int = 1) -> str:
+    """Flujo completo para crear videos nuevos con todas las mejoras del MCP."""
+    return (f"Usa el MCP shortforge para crear {cantidad} video(s) de la marca {marca}. Por CADA video, en este orden: "
+            "1) lee APRENDIZAJES.md y historial; 2) llama preguntas_video(marca, tipo_idea, tema, n_video, estilo_anterior) y lanza esas preguntas con AskUserQuestion "
+            "(idea de la galeria -> estilo de animacion distinto al anterior -> que debe HACER la animacion, sugiriendo momentos -> voz, duracion y musica); "
+            "3) escribe el guion con el estilo elegido (gancho de problema/pregunta, valor, marca solo al final, cierre con 'sigueme' y pregunta); "
+            "4) arma el spec con briefing + estilo + miniatura y validalo con validar_reel hasta que ok=true; "
+            "5) make_reel o batch_videos (uno a la vez: la voz usa CPU); 6) inspeccionar_video (ritmo, ruidos, hoja de fotogramas con Read); "
+            "7) escribe el _publicar.md (descripcion, hashtags, pregunta para comentarios); 8) entrega SIEMPRE video + portada + _publicar.md con SendUserFile; "
+            "9) commit y push sin voz/claves. No repitas temas, ganchos ni estilos del video anterior.")
 
 
 @mcp.tool()

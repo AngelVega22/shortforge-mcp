@@ -27,7 +27,7 @@ Fuentes: https://metricool.com/viral-video-hooks/, https://metricool.com/es/hook
 - **Si eres X y todavia...** — `Si eres [publico] y todavia [mala practica], esto es para ti`  _(usado en 1 video(s); reutilizable con otro tema)_
   - kuramente: "Si eres psicologo y todavia agendas por WhatsApp, esto es para ti"
   - bundigital: "Si eres emprendedor y todavia no apareces en Google, esto es para ti"
-- **3 senales de que...** — `3 senales de que [problema]`  _(usado en 1 video(s))_
+- **3 senales de que...** — `3 senales de que [problema]`
   - kuramente: "3 senales de que tu agenda te esta costando pacientes"
   - bundigital: "3 senales de que tu negocio es un secreto"
 - **Mito vs verdad** — `Mito: [creencia]. Verdad: [dato]`  _(usado en 1 video(s))_

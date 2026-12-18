@@ -257,3 +257,7 @@ El subagente `agents/short-tendencias.md` investiga el trend vigente (Know Your 
 ## Galeria de ideas (ganchos, trends, educativos)
 
 `galeria/galeria.json` guarda ideas para OFRECER antes de producir: formulas de gancho ("Tienes que dejar de...", "Nadie te dice que...", "El error que...", POV, etc.), trends virales vigentes (refrescados desde virlo.ai) y temas educativos por marca con su dato verificado. `opciones_video(tipo, marca)` (o `python cli.py opciones ganchos --marca kuramente`) devuelve solo lo que aun no se uso segun `historial_contenido.json`; `python galeria.py` regenera la vista legible `galeria/GALERIA.md`. El flujo es: tipo -> idea concreta -> voz, siempre preguntando al usuario.
+
+
+## Crear videos nuevos (flujo del MCP)
+`make_reel` y `batch_videos` **exigen** las respuestas del usuario a las preguntas previas (`briefing`: idea, estilo de animacion, que hace la animacion, voz). El flujo guiado es el prompt `nuevo_video`: `preguntas_video` -> guion -> `validar_reel` (revisa briefing, historial, director y stock sin renderizar) -> `make_reel` -> `inspeccionar_video` -> entrega (video + portada + `_publicar.md`). Cada escena puede usar un motor distinto (stickman, `anim`: chain-reaction/pixel-game/cross-section/papercut/money-split/zack-d-films, `estilo:"phone"`, `estilo:"art"`, stock + texto cinetico); el catalogo con momentos sugeridos esta en `galeria/GALERIA.md` y `opciones_video('animaciones', tema=...)`. Cada reel genera una miniatura (`miniaturas.py`).

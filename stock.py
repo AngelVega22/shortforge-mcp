@@ -95,6 +95,9 @@ def _score_hit(hit, toks):
     tags = [t.strip().lower() for t in str(hit.get("tags", "")).split(",")]
     blob = " ".join(tags)
     sc = sum(2 for t in toks if t in tags) + sum(1 for t in toks if t in blob)
+    for bad in ("green-screen", "greenscreen", "chroma-key", "chroma", "silhouette", "cartoon", "animation", "3d render"):  # clips que no sirven de fondo
+        if bad in blob and bad not in toks:
+            sc -= 8
     d = hit.get("duration", 0)
     return sc + (0.5 if 6 <= d <= 40 else 0)
 

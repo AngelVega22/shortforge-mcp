@@ -75,3 +75,7 @@ guionista -> short-critico (humor y logica) -> short-tendencias (formula del tre
 
 ## Musica real (preferida)
 Pistas reales libres (Kevin MacLeod, CC BY 4.0) por mood: `inspired` (motivacional/emprendimiento), `heroic age` (epica), `crossing the chasm` (mente/reflexion), `dreams become real` (calma), `impact moderato` (datos), `carefree` (humor). Se usan con `"music": "inspired"`; la atribucion se agrega sola a la descripcion. La sintetizada es solo respaldo.
+
+
+## Variedad de animacion
+Cada video usa un estilo distinto al anterior (`opciones_video('animaciones')`): stickman+graficos, stock+texto cinetico, videojuego retro, reaccion en cadena, corte transversal, collage de papel, celular con pantallazo, escenas ilustradas. Pregunta al usuario que debe hacer la animacion y sugiere momentos clave. Valida con `validar_reel`; revisa clips de stock con su primer fotograma.

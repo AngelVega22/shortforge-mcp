@@ -216,3 +216,58 @@ def portada_limpia(spec, out_png, title):
     img.save(out_png)
     img.crop((0, (H - 1440) // 2, W, (H - 1440) // 2 + 1440)).save(out_png[:-4] + "_grid.png")
     return out_png
+
+
+BRIEFING_CLAVES = ("idea", "estilo", "momento", "voz")
+
+
+def exigir_briefing(spec):
+    """El MCP NO produce un video sin las respuestas previas del usuario (idea, estilo de animacion, que hace la animacion, voz).
+    spec["briefing"] = {"idea":..., "estilo": <id de galeria/animaciones>, "momento":..., "voz":..., "duracion":...}. Se omite solo con
+    "sin_briefing": true (re-render de un video ya aprobado) o formato "test". Lanza ValueError con las preguntas a hacer."""
+    if spec.get("sin_briefing") or spec.get("formato") == "test":
+        return
+    import galeria
+    b = spec.get("briefing") or {}
+    faltan = [k for k in BRIEFING_CLAVES if not str(b.get(k, "")).strip()]
+    ids = {a["id"] for a in galeria.cargar().get("animaciones", [])}
+    if not faltan and b["estilo"] not in ids:
+        faltan.append(f"estilo valido ({', '.join(sorted(ids))})")
+    if not faltan and spec.get("estilo") and spec["estilo"] != b["estilo"]:
+        faltan.append("estilo del spec distinto al elegido en el briefing")
+    if faltan:
+        q = galeria.preguntas(spec.get("marca", ""), "ganchos", spec.get("tema", ""), 1, "")
+        raise ValueError("FALTAN LAS PREGUNTAS PREVIAS al usuario: " + ", ".join(faltan) +
+                         ". Llama preguntas_video(marca, tipo_idea, tema), lanzalas con AskUserQuestion (idea -> estilo de animacion -> que hace -> voz/duracion) "
+                         "y pasa las respuestas en spec['briefing'] y spec['estilo']. Preguntas sugeridas: " +
+                         " | ".join(p["pregunta"] for p in q["preguntas"]))
+
+
+def validar(spec, folder):
+    """Valida un spec SIN renderizar (segundos): briefing, historial, director, fondos de stock (descarta clips con pantalla verde, siluetas,
+    animaciones) y duracion estimada. Devuelve {ok, problemas, avisos, fondos, palabras, duracion_estimada_s, estilo}."""
+    import director
+    out = {"ok": True, "problemas": [], "avisos": []}
+    try:
+        exigir_briefing(spec)
+    except ValueError as e:
+        out["problemas"].append(str(e))
+    try:
+        kw, info = build(spec, folder)
+    except Exception as e:
+        out["problemas"].append(str(e))
+        out["ok"] = False
+        return out
+    for p in director.check(kw["segments"]):
+        out["problemas"].append(f"escena {p['segmento']}: {p['frase'][:60]} -> {p['arreglo']}")
+    malos = ("green-screen", "greenscreen", "chroma", "silhouette", "cartoon", "animation")
+    for f in info.get("fondos", []):
+        if any(m in str(f.get("fuente", "")).lower() for m in malos):
+            out["avisos"].append(f"escena {f['escena']}: el clip de stock parece pantalla verde/silueta/animacion; cambia la busqueda ({f['fondo']})")
+        if "animado por codigo (auto)" in str(f.get("fuente", "")) and spec.get("estilo") == "stock_cinetico":
+            out["avisos"].append(f"escena {f['escena']}: pidio video real y cayo a fondo animado (sin clave/red o sin resultados)")
+    palabras = sum(len((s.get("say") or s.get("text") or "").split()) for s in spec.get("scenes", []))
+    out.update({"fondos": info.get("fondos"), "palabras": palabras, "duracion_estimada_s": round(palabras / 2.4 + 2),
+                "estilo": spec.get("estilo", "stick")})
+    out["ok"] = not out["problemas"]
+    return out

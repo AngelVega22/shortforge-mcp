@@ -222,6 +222,34 @@ _p, _g = miniaturas.crear({"lineas": [["HOLA", "w"], ["MUNDO", "y"]], "fondo": "
 from PIL import Image as _I
 check(_I.open(_p).size == (1080, 1920) and _I.open(_g).size == (1080, 1440), "miniatura genera 9:16 y 3:4")
 
+# --- briefing obligatorio y validacion sin renderizar ---
+import reel as _reel
+_sp = {"name": "x.mp4", "formato": "educativo", "tema": "prueba briefing unico xyz", "voice": False, "scenes": [{"text": "Hola mundo uno", "dur": 3}]}
+try:
+    _reel.exigir_briefing(_sp)
+    check(False, "sin briefing debe fallar")
+except ValueError as _e:
+    check("PREGUNTAS PREVIAS" in str(_e), "make_reel exige las preguntas previas (briefing)")
+_sp["briefing"] = {"idea": "a", "estilo": "chain_reaction", "momento": "b", "voz": "Tercera"}
+_sp["estilo"] = "chain_reaction"
+try:
+    _reel.exigir_briefing(_sp)
+    check(True, "briefing completo pasa")
+except ValueError:
+    check(False, "briefing completo pasa")
+_sp["briefing"]["estilo"] = "inventado"
+try:
+    _reel.exigir_briefing(_sp)
+    check(False, "estilo invalido debe fallar")
+except ValueError:
+    check(True, "estilo invalido falla")
+_v = _reel.validar({**_sp, "briefing": {"idea": "a", "estilo": "stick", "momento": "b", "voz": "x"}, "estilo": "stick", "formato": "test"}, ".")
+check(isinstance(_v, dict) and "problemas" in _v and "duracion_estimada_s" in _v, "validar_reel devuelve diagnostico sin renderizar")
+import galeria as _g
+check(len(_g.opciones("animaciones", "", 4, False, "causa efecto")) == 4 and _g.preguntas("kuramente")["preguntas"], "preguntas_video y animaciones por tema")
+import stock as _st
+check(_st._score_hit({"tags": "office, green-screen, woman", "duration": 10}, ["office", "woman"]) < _st._score_hit({"tags": "office, woman", "duration": 10}, ["office", "woman"]), "stock penaliza pantalla verde")
+
 print(f"OK {ok} comprobaciones")
 
 import director

@@ -142,6 +142,8 @@ def build(spec, folder):
         subs = voice and not any_text
     est = sum(float(s.get("dur", 4.5)) for s in scenes_in) if not voice else sum(len((s.get("say") or s.get("text") or "").split()) for s in scenes_in) / 2.3
     mus_path, mus_info = musica.resolve(spec.get("music", "motivacional"), folder, est + 6)
+    if spec.get("voice_steps"):  # opcional: voz ~25 % mas rapida a costa de algo de calidad (5-6); por defecto 10 = original
+        os.environ["SHORTFORGE_CFM_STEPS"] = str(int(spec["voice_steps"]))
     kw = dict(segments=segs, folder=folder, name=spec.get("name", "reel_01.mp4"), style=spec.get("style", "viral"),
               music=mus_path or "none", music_volume=float(spec.get("music_volume", 0.5 if not voice else 0.25)),
               cta=spec.get("cta", ""), title=spec.get("title", ""), subtitles=bool(subs),

@@ -88,3 +88,6 @@ Lee esto ANTES de escribir un guion, generar voz, renderizar o entregar. Cada ve
   3) Whisper con cache por audio (`~/.shortforge/whispercache`, se siembra tras mute_artifacts: antes transcribia 2-3 veces el mismo audio); 4) TTS con 3 reintentos (antes 6);
   5) stickman: `layer.reduce(SS)` en vez de LANCZOS y actores dibujados directo (0.26 -> 0.11 s por cuadro); 6) escenas largas primero en el pool; 7) hoja de fotogramas con `-ss` ANTES de `-i` (20 s -> 2 s);
   8) codificado final `faster`/crf 21. REGLA: para iterar sobre un video NO cambies parametros de voz (exaggeration, cfg, pause) ni la muestra: invalidan la cache. Un video NUEVO sigue gastando 4-6 min en la voz (CPU, 4 nucleos): no renderices dos a la vez.
+
+- OPCION de velocidad de voz (NO activada por defecto, la voz original no se toca sin permiso): `voice_steps` en la spec (o env SHORTFORGE_CFM_STEPS) = pasos del decodificador de Chatterbox. 10 = original; 6 = ~23 % mas rapido; 4 = ~35 %. Misma transcripcion, distancia espectral pequena, pero NO se puede juzgar a oido sin el usuario: solo activar si el usuario lo aprueba tras escuchar la comparacion.
+- TRUCO sin costo: usa EXACTAMENTE la misma frase de cierre/CTA en todos los videos de una marca (misma voz y parametros): la cache por frase la reutiliza y ahorra ~20 s por video.

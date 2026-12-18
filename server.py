@@ -1035,9 +1035,29 @@ def _tts_model():
     return model
 
 
+def _cfm_steps():
+    """Pasos del decodificador de voz (mitad del tiempo de la voz). 10 = calidad original; 5-6 = ~25 % mas rapido (opcional: SHORTFORGE_CFM_STEPS o voice_steps en la spec)."""
+    try:
+        n = int(os.environ.get("SHORTFORGE_CFM_STEPS", "10"))
+    except ValueError:
+        n = 10
+    return max(3, min(n, 10))
+
+
+def _apply_cfm_steps(model):
+    n = _cfm_steps()
+    if getattr(model.s3gen, "_orig_inference", None) is None:
+        model.s3gen._orig_inference = model.s3gen.inference
+    orig = model.s3gen._orig_inference
+    if n >= 10:
+        model.s3gen.inference = orig
+    else:
+        model.s3gen.inference = lambda *a, **k: orig(*a, **{**k, "n_cfm_timesteps": n})
+
+
 def _chunk_cache(c, ref, language, ex, cfg):
     import hashlib
-    h = hashlib.sha1(repr((c, language, round(ex, 3), round(cfg, 3), "chunk1")).encode())
+    h = hashlib.sha1(repr((c, language, round(ex, 3), round(cfg, 3), "chunk1", _cfm_steps())).encode())
     try:
         if ref and os.path.exists(ref):
             h.update(open(ref, "rb").read())
@@ -1050,7 +1070,7 @@ def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, 
     import hashlib
     try:
         h = hashlib.sha1()
-        h.update(repr((_tts_text(text, language), language, engine_name, clean_ref, clean_level, polish, round(ex, 3), round(cfg, 3), round(pause, 2), 'trim3')).encode())
+        h.update(repr((_tts_text(text, language), language, engine_name, clean_ref, clean_level, polish, round(ex, 3), round(cfg, 3), round(pause, 2), 'trim3', _cfm_steps())).encode())
         if ref and os.path.exists(ref):
             h.update(open(ref, "rb").read())
         return os.path.join(os.path.expanduser("~"), ".shortforge", "voicecache", h.hexdigest() + ".wav")
@@ -1195,6 +1215,7 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
             import torchaudio as ta
             from chatterbox.mtl_tts import ChatterboxMultilingualTTS
             model = _tts_model()
+            _apply_cfm_steps(model)
             text = _tts_text(text, language)
             chunks = _chunks(text, per_sentence=pause > 0.3)
             parts = []

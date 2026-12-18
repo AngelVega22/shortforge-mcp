@@ -212,6 +212,16 @@ check(all(o["usado_en"] == [] or o.get("reutilizable") for o in galeria.opciones
 check(galeria.opciones("trends", "", 3) and len(galeria.opciones("trends", "", 3)) == 3, "opciones respeta n")
 check("Galeria de ideas" in galeria.a_markdown(), "galeria genera markdown")
 
+# --- miniaturas ---
+import miniaturas
+_a = miniaturas.auto({"cover_title": "El error de todo psicólogo nuevo", "scenes": [{"stick": {"actors": [{"face": "dizzy"}]}}]})
+check(len(_a["lineas"]) == 3 and _a["cara"] == "think", "miniatura auto parte el titulo en 3 lineas y mapea la cara")
+import tempfile as _tf
+_o = os.path.join(_tf.mkdtemp(), "m.png")
+_p, _g = miniaturas.crear({"lineas": [["HOLA", "w"], ["MUNDO", "y"]], "fondo": "morado", "cara": "happy", "tarjeta": {"tipo": "chat", "lineas": ["a", "b"]}}, _o)
+from PIL import Image as _I
+check(_I.open(_p).size == (1080, 1920) and _I.open(_g).size == (1080, 1440), "miniatura genera 9:16 y 3:4")
+
 print(f"OK {ok} comprobaciones")
 
 import director

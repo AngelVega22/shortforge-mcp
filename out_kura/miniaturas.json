@@ -1,0 +1,176 @@
+{
+ "F1_errores_consulta_privada": {
+  "lineas": [
+   [
+    "EL ERROR DE",
+    "w"
+   ],
+   [
+    "TODO PSICÓLOGO",
+    "y"
+   ],
+   [
+    "NUEVO",
+    "w"
+   ]
+  ],
+  "fondo": "azul",
+  "cara": "shock",
+  "anteojos": false,
+  "tarjeta": {
+   "tipo": "stat",
+   "texto": "errores",
+   "valor": "3"
+  },
+  "logo": "logo_kuramente.png"
+ },
+ "F2_si_eres_psicologo_portal": {
+  "lineas": [
+   [
+    "¿CUÁNDO ERA",
+    "w"
+   ],
+   [
+    "MI CITA?",
+    "y"
+   ]
+  ],
+  "fondo": "morado",
+  "cara": "think",
+  "anteojos": false,
+  "tarjeta": {
+   "tipo": "chat",
+   "lineas": [
+    "¿Cuándo era mi cita?",
+    "¿Y mi comprobante?"
+   ]
+  },
+  "logo": "logo_kuramente.png"
+ },
+ "F3_nadie_te_dice_respuesta": {
+  "lineas": [
+   [
+    "NADIE TE DICE",
+    "w"
+   ],
+   [
+    "ESTO DE TUS",
+    "w"
+   ],
+   [
+    "PACIENTES",
+    "y"
+   ]
+  ],
+  "fondo": "rojo",
+  "cara": "shock",
+  "anteojos": false,
+  "tarjeta": {
+   "tipo": "chat",
+   "lineas": [
+    "¿Tienes horarios?",
+    "(visto)"
+   ]
+  },
+  "logo": "logo_kuramente.png"
+ },
+ "F4_doomsday_mi_agenda": {
+  "lineas": [
+   [
+    "MI AGENDA.",
+    "w"
+   ],
+   [
+    "MI AGENDA.",
+    "y"
+   ],
+   [
+    "¿TE GUSTA?",
+    "w"
+   ]
+  ],
+  "fondo": "verde",
+  "cara": "smirk",
+  "anteojos": false,
+  "flecha": true,
+  "logo": "logo_kuramente.png"
+ },
+ "F5_ojala_antes_consultorio": {
+  "lineas": [
+   [
+    "OJALÁ ME LO",
+    "w"
+   ],
+   [
+    "HUBIERAN DICHO",
+    "y"
+   ],
+   [
+    "ANTES",
+    "w"
+   ]
+  ],
+  "fondo": "naranja",
+  "cara": "sad",
+  "anteojos": false,
+  "tarjeta": {
+   "tipo": "stat",
+   "texto": "cosas",
+   "valor": "3"
+  },
+  "logo": "logo_kuramente.png"
+ },
+ "F6_dime_que_eres_psicologo": {
+  "lineas": [
+   [
+    "DIME QUE ERES",
+    "w"
+   ],
+   [
+    "PSICÓLOGO",
+    "y"
+   ],
+   [
+    "SIN DECIRLO",
+    "w"
+   ]
+  ],
+  "fondo": "morado",
+  "cara": "smirk",
+  "anteojos": false,
+  "tarjeta": {
+   "tipo": "chat",
+   "lineas": [
+    "Te mando el Yape",
+    "[captura]"
+   ]
+  },
+  "logo": "logo_kuramente.png"
+ },
+ "T1_recorrido_plataforma_kuramente": {
+  "lineas": [
+   [
+    "TODO LO QUE",
+    "w"
+   ],
+   [
+    "INCLUYE",
+    "y"
+   ],
+   [
+    "KURAMENTE",
+    "w"
+   ]
+  ],
+  "fondo": "azul",
+  "cara": "happy",
+  "anteojos": false,
+  "tarjeta": {
+   "tipo": "stat",
+   "texto": "recorrido",
+   "valor": "2 MIN",
+   "sube": false
+  },
+  "logo": "logo_kuramente.png"
+ }
+}

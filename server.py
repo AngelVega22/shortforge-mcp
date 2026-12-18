@@ -634,8 +634,14 @@ def make_reel(spec: dict, folder: str = "") -> dict:
         pub0 = res.get("publicar") or {}
         if "error" not in res and pub0.get("portada"):
             t0 = kw.get("cover_title") or ""
-            if reel.portada_limpia(spec, pub0["portada"], t0):
-                res["portada_limpia"] = True
+            try:  # miniatura que "jala el ojo" (miniaturas.py); si falla, portada limpia simple
+                import miniaturas
+                miniaturas.crear(miniaturas.auto({**spec, "cover_title": t0 or spec.get("cover_title", "")}, folder), pub0["portada"], folder)
+                res["miniatura"] = True
+            except Exception as e2:
+                res["aviso_miniatura"] = str(e2)[:120]
+                if reel.portada_limpia(spec, pub0["portada"], t0):
+                    res["portada_limpia"] = True
     except Exception as e:
         res["aviso_portada"] = f"se dejo la portada simple: {str(e)[:120]}"
     try:  # queda en el historial: ningun video futuro puede repetirlo

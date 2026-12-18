@@ -1,0 +1,279 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "E2_dejar_bloques_fijos.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "dejar de agendar sesiones en bloques fijos duracion libre calendario arrastrar",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "wallpaper",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Tienes que dejar de agendar tus sesiones en bloques fijos.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "TIENES QUE DEJAR DE...",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 470,
+        "text": "BLOQUES FIJOS",
+        "font": 120,
+        "t0": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Tu sesión no siempre dura lo mismo. Hoy se alargó, mañana fue más corta, y tu agenda no se entera.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 470,
+        "items": [
+         "Tu agenda: bloques iguales",
+         "Tu sesión real: se alargó",
+         "Resultado: citas encimadas"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Y entonces la siguiente cita empieza tarde, o te quedan huecos que ya no puedes usar.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dizzy",
+        "face": "dizzy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 400,
+        "text": "¿Y MI SIGUIENTE CITA?",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "qmark",
+        "x": 0.3,
+        "y": 600,
+        "t0": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Ordenar tu agenda tiene tres reglas. Uno: que cada sesión tenga su duración exacta. Dos: ver tu semana de un vistazo. Tres: mover una cita sin escribirle a nadie.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Cada sesión con su\nduración exacta",
+         "Tu semana completa\nde un vistazo",
+         "Mover una cita sin\nescribirle a nadie"
+        ],
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Una agenda pensada para salud mental te deja elegir la duración en minutos, y no en bloques fijos.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "window",
+        "x": 0.5,
+        "y": 470,
+        "content": "site",
+        "t0": 0.3,
+        "title": "AGENDA",
+        "url": "mi-consultorio.com",
+        "size": 1.1
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Eso es lo que hace Kuramente: la sesión dura lo que tú digas, en minutos exactos, y el calendario tiene vistas de mes, semana, día y lista, donde reprogramas arrastrando y soltando.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Duración libre,\nen minutos exactos",
+         "Vistas: mes, semana,\ndía y lista",
+         "Reprograma arrastrando\ny soltando"
+        ],
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "agenda",
+      "calendario"
+     ]
+    },
+    {
+     "say": "Prueba catorce días gratis, sin tarjeta, en kuramente puntocom.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 520,
+        "w": 860,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ],
+     "text": "kuramente.com",
+     "text_pos": "lower"
+    }
+   ]
+  }
+ ]
+}

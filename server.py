@@ -451,7 +451,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
                   language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
                   director_check: bool = True, sfx_volume: float = 0.15,
-                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True, voice_pause: float = 0.22) -> dict:
+                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True, voice_pause: float = 0.22, cover_title: str = "") -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -598,7 +598,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     extra = {"musica_usada": os.path.basename(music) if music else None}
     if skipped_music:
         extra["audios_descartados_como_musica"] = skipped_music  # tenian voz hablada
-    extra["publicar"] = _pack(out, folder, title or cta, script, cta)
+    extra["publicar"] = _pack(out, folder, cover_title or title or cta, script, cta)
     try:  # inspeccion local (sin APIs): hoja de fotogramas + espectrograma + transcripcion + ruidos; desactivar con INSPECCION=0
         if os.environ.get("INSPECCION", "1") != "0":
             import inspeccion
@@ -630,6 +630,14 @@ def make_reel(spec: dict, folder: str = "") -> dict:
     kw["director_check"] = spec.get("director_check", True)
     res = compose_video.fn(**kw) if hasattr(compose_video, "fn") else compose_video(**kw)
     res["reel"] = info
+    try:  # portada limpia con titulo grande (reemplaza el fotograma suelto)
+        pub0 = res.get("publicar") or {}
+        if "error" not in res and pub0.get("portada"):
+            t0 = kw.get("cover_title") or ""
+            if reel.portada_limpia(spec, pub0["portada"], t0):
+                res["portada_limpia"] = True
+    except Exception as e:
+        res["aviso_portada"] = f"se dejo la portada simple: {str(e)[:120]}"
     try:  # queda en el historial: ningun video futuro puede repetirlo
         import historial
         if "error" not in res:

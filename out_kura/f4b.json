@@ -1,0 +1,232 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "F4_doomsday_mi_agenda.mp4",
+   "formato": "meme",
+   "trend": "Doomsday movie interview",
+   "tema": "psicologa obsesionada con ordenar su agenda calendario arrastrar nadie entiende",
+   "cover_title": "Mi agenda. Mi agenda. ¿Te gusta?",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Me preguntaron de qué quería hablar. Y dije: mi agenda. Mi agenda. ¿Les gusta? La verdad, no mucho.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "bubble",
+        "x": 0.5,
+        "y": 420,
+        "text": "MI AGENDA.\nMI AGENDA.",
+        "font": 70,
+        "t0": 0.4
+       },
+       {
+        "kind": "bubble",
+        "x": 0.5,
+        "y": 760,
+        "text": "¿Les gusta?",
+        "font": 60,
+        "t0": 2.4,
+        "tail": 1
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Nadie entiende por qué me emociona tanto poner mis horarios en orden.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.3,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       },
+       {
+        "x": 0.75,
+        "act": "idle",
+        "face": "tired",
+        "shirt": [
+         80,
+         120,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "NADIE ENTIENDE",
+        "font": 100,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Pero cuando muevo una cita de un día a otro y todo se acomoda, siento paz.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 360,
+        "text": "PAZ INTERIOR",
+        "font": 110,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "calendario",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Eso lo hace Kuramente: reprogramas arrastrando y soltando, en un calendario con vista de mes, semana, día y lista.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Calendario visual",
+         "Mes, semana, día y lista",
+         "Arrastra y suelta\npara reprogramar"
+        ],
+        "hl": null,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "calendario",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Sígueme si tú también te emocionas ordenando tu semana. ¿Eres del equipo orden total? Cuéntamelo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "SÍGUENOS",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 480,
+        "text": "@kuramente.pe",
+        "font": 100,
+        "t0": 0.6
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    }
+   ],
+   "subtitles": true,
+   "repetir": true
+  }
+ ]
+}

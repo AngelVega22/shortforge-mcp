@@ -1,0 +1,241 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "F2_si_eres_psicologo_portal.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "si eres psicologo pacientes preguntan proxima cita portal del paciente citas paquete materiales comprobantes",
+   "cover_title": "Si eres psicólogo y tus pacientes preguntan su próxima cita",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "wallpaper",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Si eres psicólogo y tus pacientes te escriben para saber cuándo es su próxima cita, esto es para ti.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "¿CUÁNDO ERA MI CITA?",
+        "font": 95,
+        "t0": 0.3
+       },
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 560,
+        "lines": [
+         "¿Cuándo era mi cita?",
+         "¿Y mi comprobante?"
+        ],
+        "t0": 0.6
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "Y tú tienes que buscar la fecha, copiarla, y responder uno por uno.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "¿Cuándo era mi cita?",
+         "Déjame revisar...",
+         "Jueves 5 pm",
+         "¿Y cuántas sesiones me quedan?"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "Hay una forma más simple: que el paciente tenga su propio lugar donde ver todo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 470,
+        "items": [
+         "El paciente crea su cuenta gratis",
+         "Ve sus próximas citas",
+         "Ve su paquete de sesiones",
+         "Ve materiales y comprobantes"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Eso es el portal del paciente de Kuramente: gratis para tus pacientes, con Google o con un código al correo.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Cuenta gratis con Google\no con código al correo",
+         "Próximas citas y\npaquete de sesiones",
+         "Materiales, tareas y\ncomprobantes de pago"
+        ],
+        "hl": null,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "cobros",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Sígueme para más ideas para tu consulta. ¿Tus pacientes te preguntan por su cita? Cuéntamelo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "SÍGUENOS",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 480,
+        "text": "@kuramente.pe",
+        "font": 100,
+        "t0": 0.6
+       },
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 700,
+        "lines": [
+         "¿Cuándo era mi cita?"
+        ],
+        "t0": 0.9
+       }
+      ]
+     },
+     "muestra": [
+      "personaje",
+      "chat"
+     ]
+    }
+   ],
+   "subtitles": true
+  }
+ ]
+}

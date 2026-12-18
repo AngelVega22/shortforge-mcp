@@ -1,0 +1,1265 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "F1_errores_consulta_privada.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "errores al abrir consulta privada whatsapp personal cobrar por chat sin pagina seguir cuenta",
+   "cover_title": "El error de todo psicólogo nuevo",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "inspired",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "El error que cometen casi todos los psicólogos al abrir su consulta privada. Guarda este video.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "EL ERROR DE TODO",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 440,
+        "text": "PSICÓLOGO NUEVO",
+        "font": 100,
+        "t0": 0.7
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Error uno: dar tu WhatsApp personal a todos y contestar a cualquier hora.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 260,
+        "text": "ERROR 1",
+        "font": 110,
+        "t0": 0.3
+       },
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 520,
+        "items": [
+         "Error: tu WhatsApp para todo",
+         "Mejor: un solo lugar para reservar"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "Error dos: cobrar por el chat. Mandas tu número de Yape, y el comprobante se pierde entre mensajes.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dizzy",
+        "face": "dizzy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 260,
+        "text": "ERROR 2",
+        "font": 110,
+        "t0": 0.3
+       },
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 520,
+        "items": [
+         "Error: pasar el Yape por chat",
+         "Mejor: el pago visible al reservar"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros",
+      "chat",
+      "pagos"
+     ]
+    },
+    {
+     "say": "Error tres: depender solo de recomendaciones, sin una página donde te encuentren.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 260,
+        "text": "ERROR 3",
+        "font": 110,
+        "t0": 0.3
+       },
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 520,
+        "items": [
+         "Error: solo el boca a boca",
+         "Mejor: una página con tus horarios"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva"
+     ]
+    },
+    {
+     "say": "Todo eso se ordena en un solo lugar: Kuramente, hecho para psicólogos y terapeutas independientes.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 430,
+        "w": 860,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Sígueme para la parte dos, con tres errores más. ¿Cuál de estos tres cometiste tú? Cuéntamelo en los comentarios.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "SÍGUENOS",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 480,
+        "text": "@kuramente.pe",
+        "font": 100,
+        "t0": 0.6
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    }
+   ],
+   "subtitles": true,
+   "repetir": true
+  },
+  {
+   "name": "F3_nadie_te_dice_respuesta.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "nadie te dice paciente sin respuesta se va asistente de pre-reserva solicitud",
+   "cover_title": "Nadie te dice esto de tus pacientes",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "dreams become real",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Nadie te dice que un paciente que no recibe respuesta a tiempo, se va con otro.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "NADIE TE DICE...",
+        "font": 100,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Escribió a las once de la noche. Esperó. Y a la mañana ya tenía otra cita.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "¿Tienes horarios esta semana?",
+         "...",
+         "(visto)"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "No es que seas mal profesional. Es que no puedes estar disponible las veinticuatro horas.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 380,
+        "text": "NO ERES TÚ",
+        "font": 120,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Lo que sí puedes hacer: que tu página responda las dudas básicas y deje una solicitud.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 470,
+        "items": [
+         "Paciente con dudas",
+         "Tu página responde",
+         "Deja su solicitud",
+         "Tú aceptas o rechazas"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva"
+     ]
+    },
+    {
+     "say": "Kuramente tiene un asistente de pre-reserva: responde dudas y deja la solicitud, pero tú siempre decides.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Responde dudas en\ntu página pública",
+         "Deja la solicitud\nde reserva",
+         "Tú siempre aceptas\no rechazas"
+        ],
+        "hl": null,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "reserva"
+     ]
+    },
+    {
+     "say": "Sígueme para más. Y cuéntame en los comentarios cuánto tardas en contestar a un paciente nuevo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "SÍGUENOS",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 480,
+        "text": "@kuramente.pe",
+        "font": 100,
+        "t0": 0.6
+       },
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 700,
+        "lines": [
+         "¿Tienes horarios?"
+        ],
+        "t0": 0.9
+       }
+      ]
+     },
+     "muestra": [
+      "personaje",
+      "chat"
+     ]
+    }
+   ],
+   "subtitles": true
+  },
+  {
+   "name": "F4_doomsday_mi_agenda.mp4",
+   "formato": "meme",
+   "trend": "Doomsday movie interview",
+   "tema": "psicologa obsesionada con ordenar su agenda calendario arrastrar nadie entiende",
+   "cover_title": "Mi agenda. Mi agenda. ¿Te gusta?",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Me preguntaron de qué quería hablar. Y dije: mi agenda. Mi agenda. ¿Les gusta? La verdad, no mucho.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "bubble",
+        "x": 0.5,
+        "y": 420,
+        "text": "MI AGENDA.\nMI AGENDA.",
+        "font": 70,
+        "t0": 0.4
+       },
+       {
+        "kind": "bubble",
+        "x": 0.5,
+        "y": 760,
+        "text": "¿Les gusta?",
+        "font": 60,
+        "t0": 2.4,
+        "tail": 1
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Nadie entiende por qué me emociona tanto ordenar mis horarios.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.3,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       },
+       {
+        "x": 0.75,
+        "act": "idle",
+        "face": "tired",
+        "shirt": [
+         80,
+         120,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "NADIE ENTIENDE",
+        "font": 100,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "agenda"
+     ]
+    },
+    {
+     "say": "Pero cuando arrastro una cita de un día a otro y todo se acomoda, siento paz.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 360,
+        "text": "PAZ INTERIOR",
+        "font": 110,
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "calendario",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Eso lo hace Kuramente: reprogramas arrastrando y soltando, en un calendario con vista de mes, semana, día y lista.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Calendario visual",
+         "Mes, semana, día y lista",
+         "Arrastra y suelta\npara reprogramar"
+        ],
+        "hl": null,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "calendario",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Sígueme si tú también te emocionas ordenando tu semana. ¿Eres del equipo orden total? Cuéntamelo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "SÍGUENOS",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 480,
+        "text": "@kuramente.pe",
+        "font": 100,
+        "t0": 0.6
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    }
+   ],
+   "subtitles": true
+  },
+  {
+   "name": "F2_si_eres_psicologo_portal.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "si eres psicologo pacientes preguntan proxima cita portal del paciente citas paquete materiales comprobantes",
+   "cover_title": "Si eres psicólogo y tus pacientes preguntan su próxima cita",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "wallpaper",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Si eres psicólogo y tus pacientes te escriben para saber cuándo es su próxima cita, esto es para ti.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "shock",
+        "face": "shock",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "¿CUÁNDO ERA MI CITA?",
+        "font": 95,
+        "t0": 0.3
+       },
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 560,
+        "lines": [
+         "¿Cuándo era mi cita?",
+         "¿Y mi comprobante?"
+        ],
+        "t0": 0.6
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "Y tú tienes que buscar en tu agenda, copiar la fecha, y responder uno por uno.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "¿Cuándo era mi cita?",
+         "Déjame revisar...",
+         "Jueves 5 pm",
+         "¿Y cuántas sesiones me quedan?"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "noche"
+     ]
+    },
+    {
+     "say": "Hay una forma más simple: que el paciente tenga su propio lugar donde ver todo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "flow",
+        "x": 0.5,
+        "y": 470,
+        "items": [
+         "El paciente crea su cuenta gratis",
+         "Ve sus próximas citas",
+         "Ve su paquete de sesiones",
+         "Ve materiales y comprobantes"
+        ],
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Eso es el portal del paciente de Kuramente: gratis para tus pacientes, con Google o con un código al correo.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Cuenta gratis con Google\no con código al correo",
+         "Próximas citas y\npaquete de sesiones",
+         "Materiales, tareas y\ncomprobantes de pago"
+        ],
+        "hl": null,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "cobros",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Sígueme para más ideas para tu consulta. ¿Tus pacientes te preguntan por su cita? Cuéntamelo.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "SÍGUENOS",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 480,
+        "text": "@kuramente.pe",
+        "font": 100,
+        "t0": 0.6
+       },
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 700,
+        "lines": [
+         "¿Cuándo era mi cita?"
+        ],
+        "t0": 0.9
+       }
+      ]
+     },
+     "muestra": [
+      "personaje",
+      "chat"
+     ]
+    }
+   ],
+   "subtitles": true
+  },
+  {
+   "name": "F6_dime_que_eres_psicologo.mp4",
+   "formato": "meme",
+   "trend": "Tell me without telling me",
+   "tema": "dime que eres psicologo independiente sin decirmelo libreta cobros chat horarios instagram",
+   "cover_title": "Dime que eres psicólogo independiente sin decirlo",
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "carefree",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "Dime que eres psicólogo independiente, sin decirme que lo eres.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 300,
+        "text": "DIME QUE ERES PSICÓLOGO",
+        "font": 85,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 440,
+        "text": "SIN DECIRLO",
+        "font": 110,
+        "t0": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Tu agenda es una libreta, y la tinta ya se borró.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "sad",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "notebook",
+        "x": 0.5,
+        "y": 520,
+        "wet": true,
+        "lines": [
+         "Ana 5pm",
+         "Luis 6pm",
+         "¿jueves?"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "agenda",
+      "papeles"
+     ]
+    },
+    {
+     "say": "Tus cobros viven en un chat, y tus horarios te los sabes de memoria.",
+     "bg": {
+      "proc": "rain"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dizzy",
+        "face": "dizzy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "chat",
+        "x": 0.5,
+        "y": 440,
+        "lines": [
+         "Te mando el Yape",
+         "[captura]",
+         "¿Qué horas tienes?"
+        ],
+        "t0": 0.3
+       }
+      ]
+     },
+     "muestra": [
+      "chat",
+      "cobros",
+      "pagos"
+     ]
+    },
+    {
+     "say": "Y tu página web es tu perfil de Instagram.",
+     "bg": {
+      "proc": "particles"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "idle",
+        "face": "tired",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "MI PÁGINA WEB:",
+        "font": 90,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 470,
+        "text": "MI INSTAGRAM",
+        "font": 110,
+        "t0": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "Kuramente tiene todo eso en un solo lugar: agenda, página pública, pagos y finanzas para psicólogos independientes.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Agenda y calendario",
+         "Página pública",
+         "Finanzas desde tus citas"
+        ],
+        "hl": null,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "agenda",
+      "cobros",
+      "reserva"
+     ]
+    },
+    {
+     "say": "Sígueme si te sentiste identificado. Cuéntame en los comentarios cuál era tu caso.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 330,
+        "text": "SÍGUENOS",
+        "font": 120,
+        "t0": 0.3
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 480,
+        "text": "@kuramente.pe",
+        "font": 100,
+        "t0": 0.6
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    }
+   ],
+   "subtitles": true
+  }
+ ]
+}

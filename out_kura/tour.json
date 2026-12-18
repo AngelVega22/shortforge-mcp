@@ -1,0 +1,654 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "name": "T1_recorrido_plataforma_kuramente.mp4",
+   "formato": "educativo",
+   "trend": "",
+   "tema": "recorrido completo plataforma kuramente todo lo que incluye pantallazos pagina agenda finanzas portal importar studio",
+   "cover_title": "Todo lo que incluye Kuramente en 90 segundos",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "wallpaper",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.35,
+   "scenes": [
+    {
+     "say": "¿Qué incluye exactamente un sistema para psicólogos? Todo esto, en minuto y medio.",
+     "bg": {
+      "proc": "stars"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_hero.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.15
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "personaje",
+      "agenda",
+      "reserva"
+     ]
+    },
+    {
+     "say": "Empiezas con tu cuenta de Google, sin tarjeta, y tienes catorce días de Starter.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "steps",
+        "x": 0.5,
+        "y": 480,
+        "items": [
+         "Crea tu cuenta\ncon Google",
+         "Configura tu página\ny tus servicios",
+         "Comparte tu enlace\ny recibe reservas"
+        ],
+        "hl": null,
+        "t0": 0.2
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Primero, tu página pública: eliges entre cinco plantillas pensadas para salud mental, con tu propio enlace.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_pagina.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.08
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva"
+     ]
+    },
+    {
+     "say": "Tus servicios llevan la duración exacta que necesites, presencial o virtual.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_como.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Tu calendario se ve por mes, semana, día o lista. Reprogramas arrastrando la cita, y bloqueas vacaciones en un clic.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_calendario.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0.02,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "agenda",
+      "calendario"
+     ]
+    },
+    {
+     "say": "Un asistente en tu página responde dudas y reserva la cita. Tú decides si queda confirmada o solo como solicitud.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_asistente.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "chat"
+     ]
+    },
+    {
+     "say": "Cada cita completada queda como ingreso, con gastos y reportes en Excel. Por ahora es registro, no emite comprobantes electrónicos.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_finanzas.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "cobros",
+      "pagos",
+      "papeles"
+     ]
+    },
+    {
+     "say": "Tus pacientes tienen su portal gratis: ven sus próximas citas, su paquete de sesiones, materiales, tareas y comprobantes.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_portal.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "cobros",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Guardas las notas confidenciales de cada sesión, y los recordatorios salen automáticos.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_seguimiento.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "agenda",
+      "papeles"
+     ]
+    },
+    {
+     "say": "Con inteligencia artificial generas posts, respuestas a reseñas y un newsletter, con tu propia clave.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_marketing.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    },
+    {
+     "say": "¿Vienes de Excel, Google Calendar o Calendly? Importas tu historial, lo revisas antes de guardar, y lo deshaces hasta siete días después.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_historial.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.12
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "importar",
+      "vista_previa",
+      "deshacer",
+      "papeles"
+     ]
+    },
+    {
+     "say": "Y tienes formularios gratis: consentimiento informado, ficha de admisión, PHQ-9 y GAD-7.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_forms.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "papeles"
+     ]
+    },
+    {
+     "say": "Si eres un centro con equipo, el plan Studio suma profesionales, roles, y el paciente elige con quién reservar.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "type",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.55
+       }
+      ],
+      "props": [
+       {
+        "kind": "shot",
+        "path": "web/s_reserva.png",
+        "x": 0.5,
+        "y": 590,
+        "w": 640,
+        "h": 860,
+        "pan": [
+         0,
+         0.1
+        ],
+        "pan_t": 6.0,
+        "t0": 0.1
+       }
+      ]
+     },
+     "muestra": [
+      "reserva",
+      "agenda"
+     ]
+    },
+    {
+     "say": "Todo eso es Kuramente: tus datos van cifrados, cumple la ley peruana de protección de datos, y no hay cobro automático.",
+     "bg": {
+      "proc": "sunrise"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "jump",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 430,
+        "w": 860,
+        "t0": 0.2
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 700,
+        "text": "SIN TARJETA · SIN COBRO AUTOMÁTICO",
+        "font": 56,
+        "t0": 0.8
+       }
+      ]
+     },
+     "muestra": [
+      "personaje",
+      "cobros"
+     ]
+    },
+    {
+     "say": "Empieza gratis con Google en kuramente puntocom, o pide una demo. Y sígueme para más.",
+     "bg": {
+      "proc": "city"
+     },
+     "stick": {
+      "actors": [
+       {
+        "x": 0.5,
+        "act": "dance",
+        "face": "happy",
+        "shirt": [
+         255,
+         255,
+         255
+        ],
+        "hat": "glasses",
+        "scale": 0.85
+       }
+      ],
+      "props": [
+       {
+        "kind": "image",
+        "path": "logo_kuramente.png",
+        "x": 0.5,
+        "y": 430,
+        "w": 860,
+        "t0": 0.2
+       },
+       {
+        "kind": "label",
+        "x": 0.5,
+        "y": 700,
+        "text": "@kuramente.pe",
+        "font": 90,
+        "t0": 0.6
+       }
+      ]
+     },
+     "muestra": [
+      "personaje"
+     ]
+    }
+   ]
+  }
+ ]
+}

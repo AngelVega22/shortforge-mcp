@@ -13,6 +13,7 @@ spec = {
   ]}
 """
 import os
+import re
 
 import layers
 import musica
@@ -90,6 +91,15 @@ def resolve_bg(bg, folder, text=""):
     return {"proc": layers.pick_proc(q + " " + text)}, "animado por codigo (sin clave de Pixabay/Pexels o sin red)"
 
 
+def _auto_cover_title(scenes, spec):
+    """Titulo grande para la PORTADA (no se quema en el video): la portada sin texto no dice de que va el video en la cuadricula del perfil
+    (las portadas con titulo grande tuvieron mas vistas). Usa la primera frase de la primera escena, max 8 palabras."""
+    t = (scenes[0].get("say") or scenes[0].get("text") or spec.get("name", "")) if scenes else ""
+    first = re.split(r"(?<=[.!?:])\s", t.strip())[0].strip(" .!?:")
+    w = first.split()
+    return " ".join(w[:8]) + ("..." if len(w) > 8 else "")
+
+
 def build(spec, folder):
     """Convierte el spec en los argumentos de compose_video. Devuelve (kwargs, informe)."""
     scenes_in = spec.get("scenes") or []
@@ -146,7 +156,7 @@ def build(spec, folder):
         os.environ["SHORTFORGE_CFM_STEPS"] = str(int(spec["voice_steps"]))
     kw = dict(segments=segs, folder=folder, name=spec.get("name", "reel_01.mp4"), style=spec.get("style", "viral"),
               music=mus_path or "none", music_volume=float(spec.get("music_volume", 0.5 if not voice else 0.25)),
-              cta=spec.get("cta", ""), title=spec.get("title", ""), subtitles=bool(subs),
+              cta=spec.get("cta", ""), title=spec.get("title", ""), cover_title=spec.get("cover_title") or _auto_cover_title(scenes_in, spec), subtitles=bool(subs),
               voice_pitch=float(spec.get("voice_pitch", 0)), voice_speed=float(spec.get("voice_speed", 1.0)),
               voice_exaggeration=float(spec.get("voice_exaggeration", 0.5)), voice_cfg=float(spec.get("voice_cfg", 0.5)),
               voice_pause=float(spec.get("voice_pause", 0.22)),
@@ -158,3 +168,39 @@ def build(spec, folder):
     if not voice:
         kw["narrate"] = False
     return kw, {"musica": mus_info, "fondos": fuentes, "voz": voice, "subtitulos_auto": bool(subs)}
+
+
+def portada_limpia(spec, out_png, title):
+    """Portada propia (1080x1920 + _grid 3:4): fondo y personaje de la 1a escena SIN utileria + titulo grande arriba.
+    Las portadas con titulo grande tuvieron mas vistas que un fotograma suelto, y un fotograma con texto de fondo no se lee."""
+    from PIL import Image, ImageDraw
+    import animations as A
+    import publicar
+    import scenes
+    sc = spec["scenes"][0]
+    st = sc.get("stick")
+    if not st or not st.get("actors") or not title:
+        return None
+    beat = {"layout": "layers", "bg": sc["bg"], "stick": {"actors": st["actors"], "props": []}, "text": "", "dur": 6.0, "hl": []}
+    img = scenes.media_fn(beat, spec.get("style", "viral"), 0, 6.0)(1.4).convert("RGB")
+    img = Image.blend(img, Image.new("RGB", img.size, (10, 20, 45)), 0.22)
+    dr = ImageDraw.Draw(img)
+    W, H = img.size
+    size = 132
+    while size > 70:
+        f = A.font(size)
+        lines = publicar._wrap(dr, title.upper(), f, 940)
+        if len(lines) <= 3:
+            break
+        size -= 8
+    lh = int(size * 1.12)
+    y0 = 280
+    band = Image.new("RGBA", (W, len(lines) * lh + 110), (10, 20, 45, 170))
+    img.paste(band, (0, y0 - 55), band)
+    for i, ln in enumerate(lines):
+        x = (W - dr.textlength(ln, font=f)) / 2
+        dr.text((x, y0 + i * lh), ln, font=f, fill=(255, 255, 255), stroke_width=7, stroke_fill=(10, 20, 45))
+    dr.rectangle([W // 2 - 100, y0 + len(lines) * lh + 24, W // 2 + 100, y0 + len(lines) * lh + 38], fill=(255, 214, 0))
+    img.save(out_png)
+    img.crop((0, (H - 1440) // 2, W, (H - 1440) // 2 + 1440)).save(out_png[:-4] + "_grid.png")
+    return out_png

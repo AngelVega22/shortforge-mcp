@@ -604,6 +604,28 @@ def draw_prop(layer, p, t):
             f = A.font(int(p.get("font", 150) * z * SS))
             ang_x = x + 10 * SS * math.sin(lt * 50)
             d.text((ang_x, y), p["text"], font=f, fill=(255, 255, 255), anchor="mm", stroke_width=12 * SS, stroke_fill=INK)
+    elif k == "shot":  # pantallazo real con scroll lento, dentro de un marco de celular (path = captura alta)
+        key = ("shot", p["path"])
+        im = _IMG.get(key)
+        if im is None:
+            im = Image.open(p["path"]).convert("RGB")
+            _IMG[key] = im
+        wpx = int(p.get("w", 640) * z * SS)
+        hpx = int(p.get("h", 900) * z * SS)
+        scale = wpx / im.width
+        a0, a1 = p.get("pan", [0.0, 0.0])
+        u = _ease(lt / max(float(p.get("pan_t", 5.0)), 0.5))
+        top_src = int(im.height * (a0 + (a1 - a0) * u))
+        top_src = max(0, min(top_src, max(im.height - int(hpx / scale), 0)))
+        crop = im.crop((0, top_src, im.width, min(im.height, top_src + int(hpx / scale)))).resize((wpx, max(int(min(im.height - top_src, hpx / scale) * scale), 4)), Image.BILINEAR)
+        bx0, by0 = int(x - wpx / 2), int(y - hpx / 2)
+        pad = 16 * SS
+        _rr(d, [bx0 - pad, by0 - pad, bx0 + wpx + pad, by0 + hpx + pad], 46 * SS, (30, 34, 48), outline=INK, w=SS * 6)
+        mask = Image.new("L", (wpx, hpx), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, wpx - 1, hpx - 1], 34 * SS, fill=255)
+        base_im = Image.new("RGBA", (wpx, hpx), (255, 255, 255, 255))
+        base_im.paste(crop.convert("RGBA"), (0, 0))
+        layer.paste(base_im, (bx0, by0), mask)
     elif k == "image":  # tu logo / imagen (png con transparencia)
         im = _IMG.get(p["path"])
         if im is None:

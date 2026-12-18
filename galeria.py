@@ -71,6 +71,7 @@ def a_markdown():
     """Genera galeria/GALERIA.md legible (ganchos, trends y temas por marca, con lo ya usado marcado)."""
     G = cargar()
     L = ["# Galeria de ideas (generada por `python galeria.py`)", "", G.get("nota", ""), "", f"_Actualizada: {G.get('actualizado')}_", ""]
+    L += ["## Consejos para el gancho", ""] + [f"- {c}" for c in G.get("consejos_gancho", [])] + ["", "Fuentes: " + ", ".join(G.get("fuentes", [])), ""]
     L += ["## Ganchos", ""]
     for it in G["ganchos"]:
         u = _usado_en("ganchos", it)

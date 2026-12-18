@@ -275,6 +275,59 @@
     ]
    },
    "reutilizable": true
+  },
+  {
+   "id": "promesa_concreta",
+   "nombre": "Promesa concreta",
+   "plantilla": "[N] [cosas/pasos] para [resultado] en menos de [tiempo]",
+   "prefijos": [
+    "tres pasos",
+    "3 pasos",
+    "tres cosas para",
+    "3 cosas para",
+    "en menos de"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "3 pasos para tener tu pagina publica lista en menos de 5 minutos"
+    ],
+    "bundigital": [
+     "3 cosas para que tu negocio aparezca en Google este mes"
+    ]
+   }
+  },
+  {
+   "id": "nunca_volveria",
+   "nombre": "Cosas que nunca volveria a hacer",
+   "plantilla": "3 cosas que nunca volveria a [hacer/usar] en mi [consultorio/negocio]",
+   "prefijos": [
+    "tres cosas que nunca",
+    "3 cosas que nunca"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "3 cosas que nunca volveria a hacer en la agenda de mi consulta"
+    ],
+    "bundigital": [
+     "3 cosas que nunca volveria a hacer con la web de mi negocio"
+    ]
+   }
+  },
+  {
+   "id": "te_cuento",
+   "nombre": "Te cuento lo que paso cuando...",
+   "plantilla": "Te cuento lo que paso cuando [situacion concreta]",
+   "prefijos": [
+    "te cuento"
+   ],
+   "ejemplos": {
+    "kuramente": [
+     "Te cuento lo que paso cuando perdi un comprobante en el chat"
+    ],
+    "bundigital": [
+     "Te cuento lo que paso cuando mi sobrino hizo mi pagina"
+    ]
+   }
   }
  ],
  "trends": [
@@ -702,5 +755,18 @@
    ],
    "dato": "Tema nuevo: lista de preguntas utiles; confirmar con el usuario."
   }
+ ],
+ "consejos_gancho": [
+  "Los 3 primeros segundos deciden (regla de los tres segundos); el gancho debe prometer lo que viene despues (Metricool).",
+  "Tipos de hook segun Metricool: problema, dato, pregunta, promesa concreta, error comun, historia.",
+  "Segun el Estudio de Instagram 2026 de Metricool, los posts con una pregunta consiguen ~37 % mas comentarios y los que piden comentar/guardar triplican comentarios y duplican guardados: termina con una pregunta o CTA concreto cuando sea natural.",
+  "En Reels cuenta la retencion y los compartidos: adapta el gancho a la red, no copies igual en las tres."
+ ],
+ "fuentes": [
+  "https://metricool.com/viral-video-hooks/",
+  "https://metricool.com/es/hooks-para-instagram/",
+  "https://virlo.ai/trends",
+  "https://virlo.ai/trending/memes",
+  "https://virlo.ai/hooks"
  ]
 }

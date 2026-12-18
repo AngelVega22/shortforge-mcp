@@ -4,6 +4,15 @@ Galeria de ideas para ofrecer al usuario ANTES de producir. `galeria.py` marca c
 
 _Actualizada: 2026-12-18_
 
+## Consejos para el gancho
+
+- Los 3 primeros segundos deciden (regla de los tres segundos); el gancho debe prometer lo que viene despues (Metricool).
+- Tipos de hook segun Metricool: problema, dato, pregunta, promesa concreta, error comun, historia.
+- Segun el Estudio de Instagram 2026 de Metricool, los posts con una pregunta consiguen ~37 % mas comentarios y los que piden comentar/guardar triplican comentarios y duplican guardados: termina con una pregunta o CTA concreto cuando sea natural.
+- En Reels cuenta la retencion y los compartidos: adapta el gancho a la red, no copies igual en las tres.
+
+Fuentes: https://metricool.com/viral-video-hooks/, https://metricool.com/es/hooks-para-instagram/, https://virlo.ai/trends, https://virlo.ai/trending/memes, https://virlo.ai/hooks
+
 ## Ganchos
 
 - **Tienes que dejar de...** — `Tienes que dejar de [habito que te cuesta clientes/tiempo]`  _(usado en 2 video(s); reutilizable con otro tema)_
@@ -54,6 +63,15 @@ _Actualizada: 2026-12-18_
 - **Todos en este pueblo... menos yo (historia hus hus hus)** — `Todos en este [lugar] tienen/salen [bien]. Menos [tu personaje]: yo. Hus, hus, hus`  _(usado en 2 video(s); reutilizable con otro tema)_
   - kuramente: "Todos en este consultorio salen tranquilos. Menos la psicologa: yo."
   - bundigital: "Todos en este pueblo salen de la barberia contentos. Menos el barbero: yo."
+- **Promesa concreta** — `[N] [cosas/pasos] para [resultado] en menos de [tiempo]`
+  - kuramente: "3 pasos para tener tu pagina publica lista en menos de 5 minutos"
+  - bundigital: "3 cosas para que tu negocio aparezca en Google este mes"
+- **Cosas que nunca volveria a hacer** — `3 cosas que nunca volveria a [hacer/usar] en mi [consultorio/negocio]`
+  - kuramente: "3 cosas que nunca volveria a hacer en la agenda de mi consulta"
+  - bundigital: "3 cosas que nunca volveria a hacer con la web de mi negocio"
+- **Te cuento lo que paso cuando...** — `Te cuento lo que paso cuando [situacion concreta]`
+  - kuramente: "Te cuento lo que paso cuando perdi un comprobante en el chat"
+  - bundigital: "Te cuento lo que paso cuando mi sobrino hizo mi pagina"
 
 ## Trends
 

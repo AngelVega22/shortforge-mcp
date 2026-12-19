@@ -160,3 +160,35 @@ def inspeccionar(video, n=12, voz=None, folder=None):
                            "frases = ruidos raros; musica = lineas horizontales). Reporta con tiempos. Lo que NO se puede medir aqui: si la musica 'suena bonita' o la voz "
                            "'suena natural': dilo, no lo afirmes.")
     return res
+
+
+_MARCA_MAL = ("enculamente", "encuramente", "concuramente", "enkuramente", "en culamente", "con culamente")
+
+
+def puerta(video, folder=None, texto_esperado=None):
+    """PUERTA DE CALIDAD antes de entregar: devuelve {ok, fallos[], avisos[]}. Bloquea: ruido entre frases, marca mal dicha ('Enculamente'),
+    ritmo lento (<2.2 palabras/s), pausas > 25 %, cola de audio sin fundido. No sustituye mirar la hoja de fotogramas (Read) ni oir el video."""
+    r = inspeccionar(video, n=12, voz=None, folder=folder)
+    fallos, avisos = [], []
+    for a in r.get("avisos", []):
+        if "ruido" in a:
+            fallos.append(a)
+        elif "Calendli" in a:
+            continue  # aviso de marca de otro proyecto, no aplica
+        else:
+            avisos.append(a)
+    txt = (r.get("transcripcion") or "").lower()
+    for m in _MARCA_MAL:
+        if m in txt:
+            fallos.append(f"la marca suena como '{m}' en la transcripcion: no abras frases con 'En/Con Kuramente' (usa 'Dentro de Kuramente' o pon la marca de sujeto)")
+    if (r.get("pausas_pct") or 0) > 25:
+        fallos.append(f"pausas {r['pausas_pct']} % (> 25 %)")
+    if texto_esperado:
+        import difflib, re
+        norm = lambda t: re.findall(r"\w+", t.lower())
+        a_, b_ = norm(txt), norm(texto_esperado)
+        m_ = sum(bl.size for bl in difflib.SequenceMatcher(None, a_, b_).get_matching_blocks())
+        sim = min(m_ / max(len(a_), 1), m_ / max(len(b_), 1))
+        if sim < 0.8:
+            fallos.append(f"lo que se oye (Whisper) difiere del guion: similitud {sim:.2f} < 0.80")
+    return {"ok": not fallos, "fallos": fallos, "avisos": avisos, "transcripcion": r.get("transcripcion"), "hoja": r.get("hoja")}

@@ -161,6 +161,9 @@ def guion_checklist(guion, marca="Kuramente"):
     sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", txt) if s.strip()]
     nrm = H._norm(txt)
     avisos, pts = [], 100
+    for s_ in sents:  # la voz funde "En/Con Kuramente" en una sola palabra ("Enculamente")
+        if re.match(r"(?i)^(en|con)\s+kuramente\b", s_):
+            avisos.append(f"La frase empieza con '{' '.join(s_.split()[:2])}': la voz lo funde en una palabra mal dicha. Usa 'Dentro de Kuramente' o 'Usando Kuramente'."); pts -= 10
     hook = len(sents[0].split()) if sents else 0
     if hook > 14:
         avisos.append(f"El gancho tiene {hook} palabras (max 12): acortalo."); pts -= 12

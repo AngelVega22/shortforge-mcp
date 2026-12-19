@@ -280,6 +280,10 @@ check(any(1.9 < e["t"] < 2.2 for e in _rf._efectos(_x, [])), "referencia detecta
 _pl = _rf.plantilla({"nombre": "t", "duracion": 10, "planos": [2.0, 3.0, 5.0], "cortes": [2.0, 5.0], "efectos": [{"t": 2.05, "tipo": "whoosh"}, {"t": 7.0, "tipo": "boom"}],
                      "voz": {"palabras": 20, "palabras_por_s_hablando": 3.0, "pausa_media_s": 0.3, "gancho_3s": "x"}, "audio": {}, "ritmo_visual": {"plano_medio_s": 3.3}}, "tema")
 check(len(_pl["escenas"]) == 3 and _pl["sfx_eventos"] == [[7.0, "boom"]], "plantilla_referencia copia ritmo y no duplica el whoosh de los cortes")
+import galeria as _g2
+check(any("empieza con" in a for a in _g2.guion_checklist("En Kuramente armas tu pagina.", "kuramente")["avisos"]), "guion_checklist avisa 'En Kuramente' al inicio")
+import inspeccion as _in
+check(hasattr(_in, "puerta") and "enculamente" in _in._MARCA_MAL, "puerta_calidad conoce las variantes mal dichas de la marca")
 print(f"OK {ok} comprobaciones")
 
 import director

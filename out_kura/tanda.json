@@ -444,7 +444,7 @@
     },
     {
      "estilo": "blobs",
-     "say": "Prueba catorce días gratis, sin tarjeta.",
+     "say": "Pruébalo catorce días gratis, sin tarjeta.",
      "muestra": [
       "personaje"
      ],
@@ -1603,7 +1603,7 @@
        "tipo": "nota",
        "x": 0.25,
        "y": 0.55,
-       "texto": "consentimiento_v3.docx",
+       "texto": "consent_v3.docx",
        "color": [
         255,
         255,
@@ -1653,7 +1653,7 @@
        "tipo": "nota",
        "x": 0.22,
        "y": 0.4,
-       "texto": "consentimiento_final_v3.docx",
+       "texto": "consent_v3.docx",
        "color": [
         255,
         255,
@@ -1668,7 +1668,7 @@
        "tipo": "nota",
        "x": 0.78,
        "y": 0.42,
-       "texto": "consentimiento_NUEVO.docx",
+       "texto": "consent_NUEVO.docx",
        "color": [
         255,
         255,

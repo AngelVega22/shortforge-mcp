@@ -533,7 +533,7 @@ def render(spec):
         body = (mix[0] + "anull") if len(mix) == 1 else "".join(mix) + f"amix=inputs={len(mix)}:duration=longest:normalize=0"
         # voz y sidechain se rellenan con silencio (apad): el fondo y los efectos no se cortan cuando acaba la voz
         glue = "" if voice else ",acompressor=threshold=-20dB:ratio=4:attack=3:release=60:makeup=3"  # sin voz: doma los golpes del bombo para poder subir el volumen
-        afc = ";".join(ch + [f"{body},atrim=0:{total:.3f},asetpts=PTS-STARTPTS{glue}[a]"])
+        afc = ";".join(ch + [f"{body},atrim=0:{total:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={max(total - 1.0, 0):.3f}:d=0.35{glue}[a]"])
     audio_report = {"voz_lufs": voice_lufs if voice else None, "musica_fondo_lufs": round(bed, 1) if music else None,
                     "voz_sobre_musica_db": round(voice_lufs - bed, 1) if (voice and music) else None,
                     "sfx_pico_db": round(20 * math.log10(max(sfx_v * 0.9, 1e-4)), 1) if sfx_path else None}

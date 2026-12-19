@@ -344,15 +344,6 @@
   "estilo": "mundo3d"
  },
  {
-  "id": "V9_17_pestanas_excel.mp4",
-  "formato": "meme",
-  "trend": "",
-  "tema": "nadie absolutamente nadie diecisiete pestañas excel importar vista previa deshacer siete dias",
-  "gancho": "Nadie. Absolutamente nadie. Excepto tú, con diecisiete pestañas de Excel abiertas. Una",
-  "guion": "Nadie. Absolutamente nadie. Excepto tú, con diecisiete pestañas de Excel abiertas. Una por mes, otra por paciente, y ninguna encuentra nada. Con Kuramente importas ese Excel, ves una vista previa y, si algo sale mal, lo deshaces hasta siete días después. Prueba catorce días gratis, sin tarjeta.",
-  "estilo": "blobs"
- },
- {
   "id": "V10_hus_psicologa_pueblo.mp4",
   "formato": "meme",
   "trend": "",
@@ -360,51 +351,6 @@
   "gancho": "Hus, hus. En este pueblo vive una psicóloga que anota las citas",
   "guion": "Hus, hus. En este pueblo vive una psicóloga que anota las citas en un cuaderno. Hus. Dos pacientes llegan a la misma hora. Hus. Se arma el lío. Un día ella puso una página con sus horarios libres. Hus. Cada paciente elige su hora y nadie choca. Se llama Kuramente. Cuéntame: ¿tú cómo anotas tus citas?",
   "estilo": "mundo3d"
- },
- {
-  "id": "V11_papelitos.mp4",
-  "formato": "meme",
-  "trend": "",
-  "tema": "papelitos se pierden se mojan martes sin hora calendario mensual arrastrar cita",
-  "gancho": "Si eres psicólogo y todavía agendas en papelitos, tenemos un problema. Un",
-  "guion": "Si eres psicólogo y todavía agendas en papelitos, tenemos un problema. Un papel se pierde, otro se moja, otro dice martes pero no dice a qué hora. En Kuramente ves tu mes en un calendario y arrastras una cita para cambiarla de día. Cero papelitos. Pruébalo gratis catorce días.",
-  "estilo": "split"
- },
- {
-  "id": "V12_consentimiento_informado.mp4",
-  "formato": "meme",
-  "trend": "",
-  "tema": "consentimiento informado word perdido buscar imprimir formularios gratis ficha de admision paciente nuevo",
-  "gancho": "Nadie te dice que el consentimiento informado no tiene que ser un",
-  "guion": "Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora. Tienes que buscarlo, imprimirlo y rezar para que no se manche. En Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión. Guarda este video para tu próximo paciente nuevo.",
-  "estilo": "blobs"
- },
- {
-  "id": "V14_cobros_a_mano.mp4",
-  "formato": "meme",
-  "trend": "",
-  "tema": "dejar de anotar cobros a mano transferencia cuaderno se pierde no cuadra ingresos gastos excel",
-  "gancho": "Tienes que dejar de anotar tus cobros a mano. Un paciente te",
-  "guion": "Tienes que dejar de anotar tus cobros a mano. Un paciente te transfiere. Tú lo anotas en un cuaderno. El cuaderno se pierde, y a fin de mes no cuadra nada. En Kuramente registras tus ingresos y gastos en un solo lugar, y los exportas a Excel. Pruébalo catorce días gratis. Cuéntame: ¿cómo llevas tus cobros?",
-  "estilo": "split"
- },
- {
-  "id": "V15_eye_trend_consultorio.mp4",
-  "formato": "meme",
-  "trend": "",
-  "tema": "eye trend ojos once de la noche cancela sesion cuatro pagan no sabes donde anotaste",
-  "gancho": "Cuando te escriben a las once de la noche. Cuando se cancela",
-  "guion": "Cuando te escriben a las once de la noche. Cuando se cancela la sesión de las cuatro. Cuando por fin te pagan y no sabes dónde lo anotaste. Todo eso cabe en un solo lugar. Se llama Kuramente. Pruébalo gratis catorce días.",
-  "estilo": "blobs"
- },
- {
-  "id": "V16_horarios_por_whatsapp.mp4",
-  "formato": "meme",
-  "trend": "",
-  "tema": "pasar horarios uno por uno mensajes sueltos plantillas link compartir reservar solo",
-  "gancho": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno.",
-  "guion": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno. En Kuramente armas tu página pública y eliges una de cinco plantillas, sin saber de diseño. Tu paciente entra, ve tus horarios y reserva solo. Tú solo compartes un link. Pruébalo gratis catorce días y cuéntame cómo te va.",
-  "estilo": "split"
  },
  {
   "id": "V17_resumen_del_ano.mp4",
@@ -423,5 +369,68 @@
   "gancho": "Imagínate esto: son las once de la noche y un paciente nuevo",
   "guion": "Imagínate esto: son las once de la noche y un paciente nuevo te escribe. Tu celular vibra, tú dudas, y él ya se durmió. Ahora tu página tiene un chat que lo guía paso a paso para reservar su hora. Tú sigues durmiendo. Eso hace Kuramente. Cuéntame: ¿a qué hora te escriben?",
   "estilo": "pixelroom"
+ },
+ {
+  "id": "V13_falta_es_plata_perdida.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "paciente que falta sesion perdida plata que no entro citas completadas contador",
+  "gancho": "Nadie te dice que una falta es plata perdida. Si no llevas",
+  "guion": "Nadie te dice que una falta es plata perdida. Si no llevas las cuentas, ni lo notas. Kuramente suma solo las citas completadas, así ves cuánto entró de verdad y cuánto gastaste. Y lo exportas a Excel cuando tu contador lo pida. Cuéntame: ¿llevas tus cuentas?",
+  "estilo": "pixelroom"
+ },
+ {
+  "id": "V11_papelitos.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "papelitos se pierden se mojan martes sin hora calendario mensual arrastrar cita",
+  "gancho": "Si eres psicólogo y todavía agendas en papelitos, tenemos un problema. Un",
+  "guion": "Si eres psicólogo y todavía agendas en papelitos, tenemos un problema. Un papel se pierde, otro se moja, otro dice martes pero no dice a qué hora. Dentro de Kuramente ves tu mes en un calendario y arrastras una cita para cambiarla de día. Cero papelitos. Pruébalo gratis catorce días.",
+  "estilo": "split"
+ },
+ {
+  "id": "V14_cobros_a_mano.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "dejar de anotar cobros a mano transferencia cuaderno se pierde no cuadra ingresos gastos excel",
+  "gancho": "Tienes que dejar de anotar tus cobros a mano. Un paciente te",
+  "guion": "Tienes que dejar de anotar tus cobros a mano. Un paciente te transfiere. Tú lo anotas en un cuaderno. El cuaderno se pierde, y a fin de mes no cuadra nada. Dentro de Kuramente registras tus ingresos y gastos en un solo lugar, y los exportas a Excel. Pruébalo catorce días gratis. Cuéntame: ¿cómo llevas tus cobros?",
+  "estilo": "split"
+ },
+ {
+  "id": "V15_eye_trend_consultorio.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "eye trend ojos once de la noche cancela sesion cuatro pagan no sabes donde anotaste",
+  "gancho": "Cuando te escriben a las once de la noche. Cuando se cancela",
+  "guion": "Cuando te escriben a las once de la noche. Cuando se cancela la sesión de las cuatro. Cuando por fin te pagan y no sabes dónde lo anotaste. Todo eso cabe en un solo lugar. Se llama Kuramente. Pruébalo gratis catorce días.",
+  "estilo": "blobs"
+ },
+ {
+  "id": "V16_horarios_por_whatsapp.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "pasar horarios uno por uno mensajes sueltos plantillas link compartir reservar solo",
+  "gancho": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno.",
+  "guion": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno. Dentro de Kuramente armas tu página pública y eliges una de cinco plantillas, sin saber de diseño. Tu paciente entra, ve tus horarios y reserva solo. Tú solo compartes un link. Pruébalo gratis catorce días y cuéntame cómo te va.",
+  "estilo": "split"
+ },
+ {
+  "id": "V9_17_pestanas_excel.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "nadie absolutamente nadie diecisiete pestañas excel importar vista previa deshacer siete dias",
+  "gancho": "Nadie. Absolutamente nadie. Excepto tú, con diecisiete pestañas de Excel abiertas. Una",
+  "guion": "Nadie. Absolutamente nadie. Excepto tú, con diecisiete pestañas de Excel abiertas. Una por mes, otra por paciente, y ninguna encuentra nada. Usando Kuramente importas ese Excel, ves una vista previa y, si algo sale mal, lo deshaces hasta siete días después. Pruébalo catorce días gratis, sin tarjeta.",
+  "estilo": "blobs"
+ },
+ {
+  "id": "V12_consentimiento_informado.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "consentimiento informado word perdido buscar imprimir formularios gratis ficha de admision paciente nuevo",
+  "gancho": "Nadie te dice que el consentimiento informado no tiene que ser un",
+  "guion": "Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora. Tienes que buscarlo, imprimirlo y esperar que no se manche. Dentro de Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión. Guarda este video para tu próximo paciente nuevo.",
+  "estilo": "blobs"
  }
 ]

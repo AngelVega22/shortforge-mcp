@@ -285,17 +285,16 @@
      "blobs": [
       {
        "x": 0.5,
-       "y": 0.66,
+       "y": 0.6,
        "color": [
         120,
         160,
         240
        ],
        "cara": "shock",
-       "size": 380,
+       "size": 360,
        "anim": "shake",
-       "t0": 0.0,
-       "label": "tú"
+       "t0": 0.0
       }
      ],
      "items": [
@@ -370,14 +369,14 @@
      "blobs": [
       {
        "x": 0.5,
-       "y": 0.66,
+       "y": 0.6,
        "color": [
         120,
         160,
         240
        ],
        "cara": "think",
-       "size": 360,
+       "size": 340,
        "anim": "squish",
        "t0": 0.0
       }
@@ -386,7 +385,7 @@
       {
        "tipo": "nota",
        "x": 0.22,
-       "y": 0.38,
+       "y": 0.31,
        "texto": "Por mes",
        "color": [
         255,
@@ -399,7 +398,7 @@
       {
        "tipo": "nota",
        "x": 0.78,
-       "y": 0.4,
+       "y": 0.33,
        "texto": "Por paciente",
        "color": [
         255,
@@ -435,7 +434,7 @@
       "📊",
       "↩️"
      ],
-     "say": "Con Kuramente importas ese Excel, ves una vista previa y, si algo sale mal, lo deshaces hasta siete días después.",
+     "say": "Usando Kuramente importas ese Excel, ves una vista previa y, si algo sale mal, lo deshaces hasta siete días después.",
      "muestra": [
       "importar",
       "vista_previa",
@@ -445,7 +444,7 @@
     },
     {
      "estilo": "blobs",
-     "say": "Prueba catorce días gratis, sin tarjeta.",
+     "say": "Pruébalo catorce días gratis, sin tarjeta.",
      "muestra": [
       "personaje"
      ],

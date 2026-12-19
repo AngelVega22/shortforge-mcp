@@ -712,6 +712,14 @@ def validar_reel(spec: dict, folder: str = "") -> dict:
 
 
 @mcp.tool()
+def puerta_calidad(video: str, texto_esperado: str = "") -> dict:
+    """PUERTA DE CALIDAD: llamala SIEMPRE antes de entregar un video. Bloquea (ok=false) si hay ruido entre frases, la marca suena mal ('Enculamente'), pausas > 25 %%
+    o lo que se oye difiere del guion. Si falla: corrige la causa y re-renderiza solo lo afectado; no entregues."""
+    import inspeccion
+    return inspeccion.puerta(video, os.path.dirname(os.path.abspath(video)), texto_esperado or None)
+
+
+@mcp.tool()
 def analizar_referencia(video: str, nombre: str = "", umbral_corte: float = 0.1) -> dict:
     """ANALIZADOR DE VIDEOS DE REFERENCIA (local, sin APIs). Saca la ficha de un video que el usuario te pasa: cortes y ritmo visual, transcripcion con tiempos,
     palabras por segundo, pausas, gancho de los primeros 3 s, sonoridad, BPM y volumen de la musica, efectos (boom/whoosh/ding) con su tiempo, paleta por plano,

@@ -1,0 +1,285 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "briefing": {
+    "idea": "Nadie te dice: el consentimiento informado no es un Word perdido",
+    "estilo": "blobs",
+    "momento": "Notas con pasos absurdos (buscar, imprimir, rezar) y formularios gratis ya listos",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V12_consentimiento_informado.mp4",
+   "formato": "meme",
+   "trend": "",
+   "tema": "consentimiento informado word perdido buscar imprimir formularios gratis ficha de admision paciente nuevo",
+   "estilo": "blobs",
+   "marca": "kuramente",
+   "cover_title": "El consentimiento informado no es un Word perdido",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "miniatura": {
+    "lineas": [
+     [
+      "EL CONSENTIMIENTO",
+      "w"
+     ],
+     [
+      "NO ES UN WORD",
+      "y"
+     ],
+     [
+      "PERDIDO",
+      "w"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "blobs",
+     "fondo": "azul",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.72,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "think",
+       "size": 460,
+       "anim": "idle",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.25,
+       "y": 0.55,
+       "texto": "consent_v3.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0,
+       "w": 380,
+       "cae": false
+      }
+     ]
+    },
+    "tarjeta": {
+     "tipo": "stat",
+     "texto": "formularios",
+     "valor": "GRATIS"
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "blobs",
+     "say": "Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora.",
+     "muestra": [
+      "papeles",
+      "personaje"
+     ],
+     "fondo": "azul",
+     "titulo": "¿Dónde está\nese Word?",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.66,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "think",
+       "size": 360,
+       "anim": "squish",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.22,
+       "y": 0.4,
+       "texto": "consent_v3.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0.3,
+       "w": 380,
+       "h": 300
+      },
+      {
+       "tipo": "nota",
+       "x": 0.78,
+       "y": 0.42,
+       "texto": "consent_NUEVO.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": 6,
+       "t0": 0.7,
+       "w": 380,
+       "h": 300
+      }
+     ],
+     "sfx": [
+      [
+       0.0,
+       "boom"
+      ]
+     ]
+    },
+    {
+     "estilo": "blobs",
+     "say": "Tienes que buscarlo, imprimirlo y esperar que no se manche.",
+     "muestra": [
+      "papeles",
+      "personaje"
+     ],
+     "fondo": "azul",
+     "titulo": "Tu rutina",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.68,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "sad",
+       "size": 340,
+       "anim": "shake",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.2,
+       "y": 0.4,
+       "texto": "1 Buscarlo",
+       "color": [
+        255,
+        226,
+        120
+       ],
+       "rot": -7,
+       "t0": 0.2
+      },
+      {
+       "tipo": "nota",
+       "x": 0.5,
+       "y": 0.34,
+       "texto": "2 Imprimirlo",
+       "color": [
+        255,
+        170,
+        190
+       ],
+       "rot": 0,
+       "t0": 0.7
+      },
+      {
+       "tipo": "nota",
+       "x": 0.8,
+       "y": 0.4,
+       "texto": "3 Esperar",
+       "color": [
+        170,
+        230,
+        190
+       ],
+       "rot": 7,
+       "t0": 1.2
+      }
+     ]
+    },
+    {
+     "estilo": "phone",
+     "image": "web/s_forms.png",
+     "scroll_from": 0.0,
+     "scroll_to": 0.5,
+     "extras": [
+      "📝",
+      "✅"
+     ],
+     "say": "Dentro de Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión.",
+     "muestra": [
+      "formularios",
+      "consentimiento",
+      "admision"
+     ]
+    },
+    {
+     "estilo": "blobs",
+     "say": "Guarda este video para tu próximo paciente nuevo.",
+     "muestra": [
+      "personaje"
+     ],
+     "fondo": "menta",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        110,
+        200,
+        150
+       ],
+       "cara": "happy",
+       "size": 360,
+       "anim": "jump",
+       "t0": 0.0
+      }
+     ],
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 760,
+       "text": "SÍGUEME",
+       "font": 100,
+       "t0": 0.5
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 880,
+       "text": "@kuramente.pe",
+       "font": 86,
+       "t0": 0.9
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

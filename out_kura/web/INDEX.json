@@ -1,0 +1,53 @@
+{
+ "_nota": "Que ensena de verdad cada captura (tags de `muestra`). Si la voz habla de algo que la captura no muestra, usa otra captura.",
+ "capturas": {
+  "s_pagina.png": [
+   "pagina",
+   "reserva",
+   "plantillas"
+  ],
+  "s_reserva.png": [
+   "reserva",
+   "chat",
+   "agenda",
+   "asistente"
+  ],
+  "s_asistente.png": [
+   "importar",
+   "conecta"
+  ],
+  "s_calendario.png": [
+   "calendario",
+   "agenda"
+  ],
+  "s_finanzas.png": [
+   "finanzas",
+   "cobros",
+   "dinero"
+  ],
+  "s_forms.png": [
+   "formularios",
+   "consentimiento",
+   "admision"
+  ],
+  "importar.png": [
+   "importar",
+   "vista_previa",
+   "deshacer",
+   "excel"
+  ],
+  "s_portal.png": [
+   "portal"
+  ],
+  "s_marketing.png": [
+   "marketing"
+  ],
+  "s_free.png": [
+   "planes",
+   "gratis"
+  ],
+  "s_hero.png": [
+   "agenda"
+  ]
+ }
+}

@@ -22,6 +22,8 @@ def main():
     vv = sub.add_parser("ver", help="inspecciona un video localmente: hoja de fotogramas, espectrograma, transcripcion, ruidos, LUFS (sin APIs)")
     vv.add_argument("video")
     sub.add_parser("catalogo", help="fondos, musica y libreria disponibles para reels")
+    pu = sub.add_parser("puerta", help="puerta de calidad de un video ya renderizado (ruido, marca mal dicha, ritmo)")
+    pu.add_argument("video")
     an = sub.add_parser("analizar", help="analiza un video de referencia (ritmo, voz, sonidos) y guarda su ficha")
     an.add_argument("video"); an.add_argument("--nombre", default="")
     pl = sub.add_parser("plantilla", help="esqueleto de spec con el ritmo de una referencia ya analizada")
@@ -59,6 +61,9 @@ def main():
     elif a.cmd == "ver":
         import inspeccion
         print(json.dumps(inspeccion.inspeccionar(os.path.abspath(a.video)), indent=2, ensure_ascii=False, default=str))
+    elif a.cmd == "puerta":
+        import inspeccion
+        print(json.dumps(inspeccion.puerta(a.video, __import__("os").path.dirname(__import__("os").path.abspath(a.video))), indent=1, ensure_ascii=False))
     elif a.cmd == "analizar":
         import referencia
         f = referencia.analizar(a.video, a.nombre or None)

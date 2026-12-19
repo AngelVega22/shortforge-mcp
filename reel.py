@@ -1,3 +1,4 @@
+import json
 """make_reel: un reel declarativo (frases + fondos de stock/codigo + musica + voz opcional + stickman encima).
 
 spec = {
@@ -282,6 +283,20 @@ def validar(spec, folder):
         exigir_briefing(spec)
     except ValueError as e:
         out["problemas"].append(str(e))
+    try:  # inventario de capturas: la captura debe mostrar lo que la voz dice
+        idx = json.load(open(os.path.join(folder, "web", "INDEX.json"), encoding="utf-8")).get("capturas", {})
+        for i_, sc_ in enumerate(spec.get("scenes", [])):
+            im_ = os.path.basename(sc_.get("image") or "")
+            if sc_.get("estilo") == "phone" and im_ in idx:
+                falta = [m for m in (sc_.get("muestra") or []) if m not in idx[im_] and m not in ("personaje", "noche")]
+                if falta:
+                    out["problemas"].append(f"escena {i_ + 1}: la captura {im_} no muestra {falta} (segun web/INDEX.json: {idx[im_]}). Usa otra captura.")
+            elif sc_.get("estilo") == "phone" and im_ and im_ not in idx:
+                out["avisos"].append(f"escena {i_ + 1}: la captura {im_} no esta en web/INDEX.json; agregala con lo que muestra")
+    except FileNotFoundError:
+        pass
+    except Exception:
+        pass
     try:
         kw, info = build(spec, folder)
     except Exception as e:

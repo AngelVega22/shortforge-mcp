@@ -739,6 +739,16 @@ def opciones_video(tipo: str = "ganchos", marca: str = "", n: int = 4, incluir_u
 
 
 @mcp.tool()
+def plan_semana(marca: str = "kuramente", seguidores: int = 12, meta_seguidores: int = 10000, meta_vistas: int = 50000, dias: int = 7,
+                presupuesto_usd: float = 0, videos_por_dia: int = 2) -> dict:
+    """EQUIPO DE MARKETING: plan de crecimiento con veredicto de REALISMO de la meta (vistas y gasto necesarios con supuestos explicitos), pilares de contenido,
+    rutina diaria (publicar, comunidad, Insights) y pauta. Agentes: short-estratega-crecimiento, short-analista-metricas, short-copy-hooks,
+    short-community-manager, short-alianzas, short-pauta. Playbook en marketing/PLAYBOOK.md."""
+    import marketing
+    return marketing.plan_semana(marca, seguidores, meta_seguidores, meta_vistas, dias, presupuesto_usd, videos_por_dia)
+
+
+@mcp.tool()
 def brief_guion(marca: str = "kuramente", idea: str = "", estilo: str = "stick", duracion_s: int = 35) -> dict:
     """Material para ESCRIBIR BIEN el guion de un video: reglas de redaccion hablada, antipatrones de folleto, ejemplo malo/bueno, datos verificados de la marca,
     palabras objetivo. Luego escribe 3 borradores distintos, pasalos por guion_checklist y muestralos COMPLETOS al usuario para que apruebe uno antes de renderizar."""

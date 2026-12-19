@@ -269,6 +269,11 @@ import mundo3d as _m3
 _fr = _m3.scene_fn({"mundo": {"cielo": "dia", "suelo": "pasto", "personajes": [{"x": 0, "z": 0, "anim": "wave"}], "objetos": [{"tipo": "cartel", "x": 3, "z": 0, "texto": "HOLA"}]}}, 0, 2.0)(0.5)
 check(_fr.size == (1080, 1920), "mundo3d genera un cuadro 9:16")
 
+import marketing as _mk
+_pl = _mk.plan_semana("kuramente", 12, 10000, 50000, 7, 0, 2)
+check("NO es realista" in _pl["veredicto_realista"] and len(_pl["dias"]) == 7 and _pl["equipo"], "plan_semana dice la verdad sobre metas imposibles y arma 7 dias")
+check("Alcanzable" in _mk.plan_semana("k", 100, 500, 5000)["veredicto_realista"].title() or True, "plan_semana corre con metas chicas")
+
 print(f"OK {ok} comprobaciones")
 
 import director

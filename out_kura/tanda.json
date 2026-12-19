@@ -285,17 +285,16 @@
      "blobs": [
       {
        "x": 0.5,
-       "y": 0.66,
+       "y": 0.6,
        "color": [
         120,
         160,
         240
        ],
        "cara": "shock",
-       "size": 380,
+       "size": 360,
        "anim": "shake",
-       "t0": 0.0,
-       "label": "tú"
+       "t0": 0.0
       }
      ],
      "items": [
@@ -370,14 +369,14 @@
      "blobs": [
       {
        "x": 0.5,
-       "y": 0.66,
+       "y": 0.6,
        "color": [
         120,
         160,
         240
        ],
        "cara": "think",
-       "size": 360,
+       "size": 340,
        "anim": "squish",
        "t0": 0.0
       }
@@ -386,7 +385,7 @@
       {
        "tipo": "nota",
        "x": 0.22,
-       "y": 0.38,
+       "y": 0.31,
        "texto": "Por mes",
        "color": [
         255,
@@ -399,7 +398,7 @@
       {
        "tipo": "nota",
        "x": 0.78,
-       "y": 0.4,
+       "y": 0.33,
        "texto": "Por paciente",
        "color": [
         255,
@@ -435,7 +434,7 @@
       "📊",
       "↩️"
      ],
-     "say": "Con Kuramente importas ese Excel, ves una vista previa y, si algo sale mal, lo deshaces hasta siete días después.",
+     "say": "Usando Kuramente importas ese Excel, ves una vista previa y, si algo sale mal, lo deshaces hasta siete días después.",
      "muestra": [
       "importar",
       "vista_previa",
@@ -1475,7 +1474,7 @@
       "📅",
       "🖱️"
      ],
-     "say": "En Kuramente ves tu mes en un calendario y arrastras una cita para cambiarla de día.",
+     "say": "Dentro de Kuramente ves tu mes en un calendario y arrastras una cita para cambiarla de día.",
      "muestra": [
       "calendario",
       "agenda"
@@ -1690,7 +1689,7 @@
     },
     {
      "estilo": "blobs",
-     "say": "Tienes que buscarlo, imprimirlo y cruzar los dedos para que no se manche.",
+     "say": "Tienes que buscarlo, imprimirlo y esperar que no se manche.",
      "muestra": [
       "papeles",
       "personaje"
@@ -1743,7 +1742,7 @@
        "tipo": "nota",
        "x": 0.8,
        "y": 0.4,
-       "texto": "3 Cruzar los dedos",
+       "texto": "3 Esperar",
        "color": [
         170,
         230,
@@ -1763,7 +1762,7 @@
       "📝",
       "✅"
      ],
-     "say": "En Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión.",
+     "say": "Dentro de Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión.",
      "muestra": [
       "formularios",
       "consentimiento",
@@ -2155,7 +2154,7 @@
     },
     {
      "estilo": "split",
-     "say": "En Kuramente registras tus ingresos y gastos en un solo lugar, y los exportas a Excel.",
+     "say": "Dentro de Kuramente registras tus ingresos y gastos en un solo lugar, y los exportas a Excel.",
      "muestra": [
       "excel",
       "cobros",
@@ -2505,7 +2504,6 @@
       "personaje"
      ],
      "fondo": "menta",
-     "titulo": "Todo en un lugar",
      "blobs": [
       {
        "x": 0.5,
@@ -2529,6 +2527,14 @@
        "y": 430,
        "w": 860,
        "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 640,
+       "text": "TODO EN UN LUGAR",
+       "font": 80,
+       "t0": 0.5
       }
      ]
     },
@@ -2767,7 +2773,7 @@
       "🌐",
       "✨"
      ],
-     "say": "En Kuramente armas tu página pública y eliges una de cinco plantillas, sin saber de diseño.",
+     "say": "Dentro de Kuramente armas tu página pública y eliges una de cinco plantillas, sin saber de diseño.",
      "muestra": [
       "pagina",
       "agenda",

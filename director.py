@@ -11,7 +11,7 @@ REGLAS = [
     (r"\b(migr|importa|importar|traer? (tus|todo)|historial)", {"importar", "vista_previa", "deshacer"}),
     (r"\b(vista previa|confirmar|revisas?\b)", {"vista_previa", "importar"}),
     (r"\b(deshac|revert|marcha atras|siete dias|7 dias)", {"deshacer"}),
-    (r"\b(calendly|google calendar|google sheets|excel)", {"importar", "papeles", "vista_previa"}),
+    (r"\b(calendly|google calendar|google sheets|excel)", {"importar", "papeles", "vista_previa", "excel"}),
     (r"\b(noche|desvel)", {"noche", "chat", "reloj"}),
     (r"\b(madrugada)", {"noche", "chat", "reloj", "sunrise", "dawn", "amanecer", "stars"}),
     (r"\b(whatsapp|mensajes?|papelitos?|anotad|escriben?)", {"noche", "papeles", "chat"}),

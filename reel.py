@@ -167,6 +167,8 @@ def build(spec, folder):
         if sc.get("muestra"):  # el autor declara lo que la imagen ensena de verdad (p. ej. dinero/cobros en un stickman)
             extra = sc["muestra"] if isinstance(sc["muestra"], list) else [sc["muestra"]]
             seg["muestra"] = (seg.get("muestra") if isinstance(seg.get("muestra"), list) else [seg["muestra"]] if seg.get("muestra") else []) + extra
+        if sc.get("sfx"):
+            seg["sfx"] = sc["sfx"]
         segs.append(seg)
         fuentes.append({"escena": i + 1, "fondo": bg.get("proc") or os.path.basename(bg.get("video") or bg.get("image", "")), "fuente": fuente})
     subs = spec.get("subtitles")

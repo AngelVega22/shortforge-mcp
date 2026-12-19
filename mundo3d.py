@@ -89,14 +89,14 @@ class Escena:
             c = c * (1 - t) + np.array(self.fog, float) * t
         return tuple(int(max(0, min(255, v))) for v in c)
 
-    def quad(self, pts, col, n, doble=False):
+    def quad(self, pts, col, n, doble=False, sesgo=0.0):
         pr = [self.proj(p) for p in pts]
         if any(p is None for p in pr):
             return
         cen = np.mean(np.array(pts, float), axis=0)
         if not doble and float(np.dot(n, self.c - cen)) <= 0:
             return
-        d = float(np.linalg.norm(cen - self.c))
+        d = float(np.linalg.norm(cen - self.c)) - sesgo
         self.faces.append((d, "poly", ([(p[0], p[1]) for p in pr], self._shade(col, n, d))))
 
     def tex(self, pts, img, n):
@@ -362,7 +362,7 @@ def _persona(sc, p, t, dur):
     def cuad(cx, cy, w_, h_, col):
         P = lambda a, b: loc(np.array([0, 2.15, 0]) + Rh @ np.array([a, 0.5 + b, fz]))
         n = R0 @ Rh @ np.array([0, 0, 1.0])
-        sc.quad([P(cx - w_ / 2, cy + h_ / 2), P(cx + w_ / 2, cy + h_ / 2), P(cx + w_ / 2, cy - h_ / 2), P(cx - w_ / 2, cy - h_ / 2)], col, n, doble=True)
+        sc.quad([P(cx - w_ / 2, cy + h_ / 2), P(cx + w_ / 2, cy + h_ / 2), P(cx + w_ / 2, cy - h_ / 2), P(cx - w_ / 2, cy - h_ / 2)], col, n, sesgo=0.6)
     ink = (24, 20, 28)
     if cara == "shock":
         cuad(-0.22, 0.08, 0.17, 0.26, (255, 255, 255)); cuad(0.22, 0.08, 0.17, 0.26, (255, 255, 255))

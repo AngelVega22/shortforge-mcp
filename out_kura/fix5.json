@@ -1,0 +1,166 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "briefing": {
+    "idea": "Nadie te dice que una falta es plata perdida",
+    "estilo": "pixelroom",
+    "momento": "La barra TU PLATA baja con cada falta y sube cuando llevas las cuentas",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V13_falta_es_plata_perdida.mp4",
+   "formato": "meme",
+   "trend": "",
+   "tema": "paciente que falta sesion perdida plata que no entro citas completadas contador",
+   "estilo": "pixelroom",
+   "marca": "kuramente",
+   "cover_title": "Una falta es plata perdida",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "miniatura": {
+    "lineas": [
+     [
+      "UNA FALTA ES",
+      "w"
+     ],
+     [
+      "PLATA",
+      "y"
+     ],
+     [
+      "PERDIDA",
+      "w"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "pixelroom",
+     "hp": [
+      100,
+      25
+     ],
+     "hp_label": "TU PLATA",
+     "cara": "sad",
+     "noche": false,
+     "avisos": [
+      {
+       "t0": 0.0,
+       "texto": "Faltó a su cita"
+      }
+     ]
+    },
+    "tarjeta": {
+     "tipo": "stat",
+     "texto": "ejemplo",
+     "valor": "-S/ 200",
+     "sube": false
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "pixelroom",
+     "say": "Nadie te dice que una falta es plata perdida. Si no llevas las cuentas, ni lo notas.",
+     "muestra": [
+      "cobros",
+      "dinero",
+      "agenda",
+      "personaje"
+     ],
+     "hp": [
+      100,
+      55
+     ],
+     "hp_label": "TU PLATA",
+     "avisos": [
+      {
+       "t0": 0.3,
+       "texto": "Faltó a su cita"
+      },
+      {
+       "t0": 1.6,
+       "texto": "Faltó otra vez"
+      }
+     ],
+     "cara": "sad",
+     "mov": "shake",
+     "noche": false,
+     "sfx": [
+      [
+       0.0,
+       "boom"
+      ]
+     ]
+    },
+    {
+     "estilo": "phone",
+     "image": "web/s_finanzas.png",
+     "scroll_from": 0.0,
+     "scroll_to": 0.5,
+     "extras": [
+      "💰",
+      "📊"
+     ],
+     "say": "Kuramente suma solo las citas completadas, así ves cuánto entró de verdad y cuánto gastaste.",
+     "muestra": [
+      "finanzas",
+      "cobros",
+      "dinero"
+     ]
+    },
+    {
+     "estilo": "pixelroom",
+     "say": "Y lo exportas a Excel cuando tu contador lo pida. Cuéntame: ¿llevas tus cuentas?",
+     "muestra": [
+      "excel",
+      "cobros",
+      "dinero",
+      "personaje"
+     ],
+     "hp": [
+      55,
+      100
+     ],
+     "hp_label": "TU PLATA",
+     "cara": "happy",
+     "mov": "jump",
+     "noche": false,
+     "props": [
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 300,
+       "text": "EXPORTA A EXCEL",
+       "font": 80,
+       "t0": 0.1
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 420,
+       "text": "¿LLEVAS TUS CUENTAS?",
+       "font": 64,
+       "t0": 0.9
+      },
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

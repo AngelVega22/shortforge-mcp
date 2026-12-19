@@ -272,7 +272,7 @@ def pixelroom_fn(beat, idx, dur):
     avisos = beat.get("avisos", [])
     noche = beat.get("noche", True)
     cara = beat.get("cara", "neutral")
-    anim = beat.get("anim", "idle")
+    anim = beat.get("mov", "idle")  # (no "anim": esa clave la usa reel.py para las animaciones ilustradas)
     label = beat.get("hp_label", "HP")
 
     def fn(t):
@@ -309,8 +309,9 @@ def pixelroom_fn(beat, idx, dur):
             bob -= int(abs(math.sin(t * 5)) * 22)
         spr = Image.new("RGBA", (14, 22), (0, 0, 0, 0))
         _sprite(ImageDraw.Draw(spr), 0, 0, cara, 0)
-        spr = spr.resize((42, 66), Image.NEAREST)  # personaje x3: se ve de verdad
-        im.paste(spr, (sx - 14, 262 + bob), spr)
+        z = int(beat.get("zoom", 3))  # personaje x3 (x5 en miniaturas): se ve de verdad
+        spr = spr.resize((14 * z, 22 * z), Image.NEAREST)
+        im.paste(spr, (sx + 7 - 7 * z if z == 3 else 135 - 7 * z, (262 if z == 3 else 342 - 22 * z) + bob), spr)
         # avisos (sobres) que llegan
         for k, a in enumerate(avisos):
             t0 = float(a.get("t0", 0.3 + 0.5 * k))
@@ -372,34 +373,31 @@ def split_fn(beat, idx, dur):
         d = ImageDraw.Draw(out, "RGBA")
         # borde entre las dos mitades
         d.rectangle([0, 996, W, 1012], fill=(255, 214, 0))
-        # tarjeta
-        nt = len(card.get('titulo', '').split('\n')) if card.get('titulo') else 0
-        bot = max(1330, 1100 + nt * 76 + 14 + len(lineas) * 74 + 30)
-        d.rounded_rectangle([40, 1040, W - 40, bot], 46, fill=(255, 255, 255, 245), outline=INK, width=6)
+        # tarjeta compacta: todo entre y=1030 y ~1560; los subtitulos de los videos split van abajo (y~1780)
+        tit = card.get("titulo", "")
+        nt = len(tit.split("\n")) if tit else 0
+        base = 1030 + nt * 62 + 34
+        bot = max(1250, base + len(lineas) * 58 + 22)
+        d.rounded_rectangle([40, 1030, W - 40, bot], 40, fill=(255, 255, 255, 245), outline=INK, width=6)
         if card.get("numero"):
-            d.ellipse([60, 1020, 150, 1110], fill=(255, 214, 0), outline=INK, width=6)
-            d.text((105, 1065), str(card["numero"]), font=_fuente(60), fill=INK, anchor="mm")
-        u = _back((t - 0.1) / 0.45)
-        if card.get("titulo"):
-            f = _fuente(64)
-            lines = card["titulo"].split("\n")
-            for i, ln in enumerate(lines):
-                d.text((W / 2, 1100 + i * 76), ln, font=f, fill=INK, anchor="mm")
-        base = 1100 + (len(card.get("titulo", "").split("\n")) if card.get("titulo") else 0) * 76 + 14
+            d.ellipse([56, 1010, 140, 1094], fill=(255, 214, 0), outline=INK, width=6)
+            d.text((98, 1052), str(card["numero"]), font=_fuente(56), fill=INK, anchor="mm")
+        for i, ln in enumerate(tit.split("\n") if tit else []):
+            d.text((W / 2 + 20, 1070 + i * 62), ln, font=_fuente(54), fill=INK, anchor="mm")
         for i, ln in enumerate(lineas):
             t0 = 0.5 + i * 0.6
             if t < t0:
                 continue
             uu = _ease((t - t0) / 0.4)
-            f = _fuente(52)
-            d.rounded_rectangle([90, base + i * 74, W - 90, base + i * 74 + 62], 22, fill=(235, 240, 255, int(255 * uu)))
+            d.rounded_rectangle([90, base + i * 58, W - 90, base + i * 58 + 50], 18, fill=(235, 240, 255, int(255 * uu)))
             if uu > 0.5:
-                d.text((120, base + i * 74 + 31), f"{i + 1}  {ln}", font=f, fill=INK, anchor="lm")
+                d.text((116, base + i * 58 + 25), f"{i + 1}  {ln}", font=_fuente(42), fill=INK, anchor="lm")
         if img_card is not None:
-            ih = max(200, min(330, 1900 - bot - 40))
-            iw = int(img_card.width * ih / img_card.height)
-            im2 = img_card.resize((iw, ih), Image.LANCZOS)
-            out.paste(im2, ((W - iw) // 2, min(bot + 20, 1600)))
+            ih = min(300, 1730 - bot - 30)
+            if ih >= 120:
+                iw = int(img_card.width * ih / img_card.height)
+                im2 = img_card.resize((iw, ih), Image.LANCZOS)
+                out.paste(im2, ((W - iw) // 2, bot + 24))
         return _overlay_props(out, beat, t)
     return fn
 

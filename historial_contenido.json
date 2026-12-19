@@ -344,15 +344,6 @@
   "estilo": "mundo3d"
  },
  {
-  "id": "V8_paciente_11pm.mp4",
-  "formato": "humor",
-  "trend": "",
-  "tema": "paciente nuevo once de la noche celular vibra chat guia reservar hora dormir",
-  "gancho": "Imagínate esto: son las once de la noche y un paciente nuevo",
-  "guion": "Imagínate esto: son las once de la noche y un paciente nuevo te escribe. Tu celular vibra, tú dudas, y él ya se durmió. Ahora tu página tiene un chat que lo guía paso a paso para reservar su hora. Tú sigues durmiendo. Eso hace Kuramente. Cuéntame: ¿a qué hora te escriben?",
-  "estilo": "phone_mockup"
- },
- {
   "id": "V9_17_pestanas_excel.mp4",
   "formato": "meme",
   "trend": "",
@@ -396,5 +387,41 @@
   "gancho": "Tienes que dejar de anotar tus cobros a mano. Un paciente te",
   "guion": "Tienes que dejar de anotar tus cobros a mano. Un paciente te transfiere. Tú lo anotas en un cuaderno. El cuaderno se pierde, y a fin de mes no cuadra nada. En Kuramente registras tus ingresos y gastos en un solo lugar, y los exportas a Excel. Pruébalo catorce días gratis. Cuéntame: ¿cómo llevas tus cobros?",
   "estilo": "split"
+ },
+ {
+  "id": "V15_eye_trend_consultorio.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "eye trend ojos once de la noche cancela sesion cuatro pagan no sabes donde anotaste",
+  "gancho": "Cuando te escriben a las once de la noche. Cuando se cancela",
+  "guion": "Cuando te escriben a las once de la noche. Cuando se cancela la sesión de las cuatro. Cuando por fin te pagan y no sabes dónde lo anotaste. Todo eso cabe en un solo lugar. Se llama Kuramente. Pruébalo gratis catorce días.",
+  "estilo": "blobs"
+ },
+ {
+  "id": "V16_horarios_por_whatsapp.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "pasar horarios uno por uno mensajes sueltos plantillas link compartir reservar solo",
+  "gancho": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno.",
+  "guion": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno. En Kuramente armas tu página pública y eliges una de cinco plantillas, sin saber de diseño. Tu paciente entra, ve tus horarios y reserva solo. Tú solo compartes un link. Pruébalo gratis catorce días y cuéntame cómo te va.",
+  "estilo": "split"
+ },
+ {
+  "id": "V17_resumen_del_ano.mp4",
+  "formato": "meme",
+  "trend": "",
+  "tema": "resumen anual consultorio estaciones enero marzo agosto diciembre navidad oferta veinticinco",
+  "gancho": "Resumen del año de un consultorio. Enero: libreta y WhatsApp. Marzo: Excel",
+  "guion": "Resumen del año de un consultorio. Enero: libreta y WhatsApp. Marzo: Excel con diecisiete pestañas. Agosto: una página con horarios, y los pacientes reservan solos. Diciembre: todo ordenado en Kuramente, y hay oferta de Navidad hasta el veinticinco. Cuéntame: ¿cómo cierra el tuyo?",
+  "estilo": "mundo3d"
+ },
+ {
+  "id": "V8_paciente_11pm.mp4",
+  "formato": "humor",
+  "trend": "",
+  "tema": "paciente nuevo once de la noche celular vibra chat guia reservar hora dormir",
+  "gancho": "Imagínate esto: son las once de la noche y un paciente nuevo",
+  "guion": "Imagínate esto: son las once de la noche y un paciente nuevo te escribe. Tu celular vibra, tú dudas, y él ya se durmió. Ahora tu página tiene un chat que lo guía paso a paso para reservar su hora. Tú sigues durmiendo. Eso hace Kuramente. Cuéntame: ¿a qué hora te escriben?",
+  "estilo": "pixelroom"
  }
 ]

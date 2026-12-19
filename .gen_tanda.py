@@ -29,7 +29,7 @@ def spec(n,name,idea,estilo,momento,tema,cover,scenes,miniatura,music="sneaky sn
     sc=" ".join(s["say"] for s in scenes)
     specs.append({"briefing":{"idea":idea,"estilo":estilo,"momento":momento,"voz":"Tercera","duracion":"20-25 s","guion_aprobado":True,"guion_version":"tanda"},
      "name":name,"formato":formato,"trend":"","tema":tema,"estilo":estilo,"marca":"kuramente","cover_title":cover,"subtitles":True,"voice":True,
-     "voice_sample":"voice/muestra_3.wav","music":music,"music_volume":0.12,"voice_exaggeration":0.4,"voice_pause":0.3,"sfx_volume":0.22,
+     "voice_sample":"voice/muestra_3.wav","music":music,"music_volume":0.12,"voice_exaggeration":0.4,"voice_pause":0.3,"sfx_volume":0.22,**({"caption_style":{"y":1790}} if estilo=="split" else {}),
      "miniatura":{**miniatura,"logo":"logo_kuramente.png"},"scenes":scenes,"_guion":G[n]})
     assert sc.replace("  "," ").strip()==G[n].strip(), (n, sc)
 
@@ -37,11 +37,11 @@ def spec(n,name,idea,estilo,momento,tema,cover,scenes,miniatura,music="sneaky sn
 spec(2,"V8_paciente_11pm.mp4","Imagínate: te escribe un paciente a las 11 pm","pixelroom","La barra de PACIENCIA baja con cada aviso nocturno y se recarga con la página que reserva sola",
  "paciente nuevo once de la noche celular vibra chat guia reservar hora dormir","Un paciente te escribe a las 11 pm",[
  est("pixelroom","Imagínate esto: son las once de la noche y un paciente nuevo te escribe.",["noche","chat","personaje"],JAD,hp=[100,90],hp_label="PACIENCIA",avisos=[{"t0":1.2,"texto":"¿Tiene hora?"}],cara="neutral"),
- est("pixelroom","Tu celular vibra, tú dudas, y él ya se durmió.",["chat","personaje"],hp=[90,45],hp_label="PACIENCIA",avisos=[{"t0":0.2,"texto":"¿Hola?"},{"t0":1.2,"texto":"¿Doctor?"}],cara="shock",anim="shake"),
+ est("pixelroom","Tu celular vibra, tú dudas, y él ya se durmió.",["chat","personaje"],hp=[90,45],hp_label="PACIENCIA",avisos=[{"t0":0.2,"texto":"¿Hola?"},{"t0":1.2,"texto":"¿Doctor?"}],cara="shock",mov="shake"),
  phone("s_reserva.png","Ahora tu página tiene un chat que lo guía paso a paso para reservar su hora.",["chat","reserva","agenda"],["💬","✅"],0.38,0.8),
- est("pixelroom","Tú sigues durmiendo. Eso hace Kuramente.",["noche","personaje"],hp=[45,100],hp_label="PACIENCIA",cara="happy",anim="jump"),
+ est("pixelroom","Tú sigues durmiendo. Eso hace Kuramente.",["noche","personaje"],hp=[45,100],hp_label="PACIENCIA",cara="happy",mov="jump"),
  est("pixelroom","Cuéntame: ¿a qué hora te escriben?",["chat","noche","personaje"],hp=[100,100],hp_label="PACIENCIA",cara="happy",props=[logo,lab("@kuramente.pe",640,90,0.6),lab("¿A QUÉ HORA TE ESCRIBEN?",760,64,0.2)])],
- {"lineas":[["TE ESCRIBEN","w"],["A LAS 11 PM","y"]],"escena_nueva":{"layout":"pixelroom","hp":[100,35],"hp_label":"PACIENCIA","cara":"shock","avisos":[{"t0":0.0,"texto":"¿Tiene hora?"}],"anim":"idle"},"tarjeta":{"tipo":"chat","lineas":["Hola doctor,","¿tiene hora?"]}},formato="humor")
+ {"lineas":[["TE ESCRIBEN","w"],["A LAS 11 PM","y"]],"escena_nueva":{"layout":"pixelroom","hp":[100,35],"hp_label":"PACIENCIA","cara":"shock","zoom":5,"avisos":[]},"flecha":False},formato="humor")
 
 # --- 3 (blobs): 17 pestañas
 spec(3,"V9_17_pestanas_excel.mp4","Nadie. Absolutamente nadie... 17 pestañas de Excel","blobs","Notas tipo Excel que caen sobre el blob y vista previa para importar",
@@ -73,22 +73,22 @@ spec(4,"V11_papelitos.mp4","Si todavía agendas en papelitos","split","Mundo 3D 
  {"lineas":[["¿AGENDAS EN","w"],["PAPELITOS?","y"]],"escena_nueva":{"layout":"split","top":top3d("sad","idle"),"card":{"titulo":"Agendar en\npapelitos","lineas":["Se pierde","Se moja"],"numero":"!"}},"tarjeta":{"tipo":"stat","texto":"papelitos","valor":"CERO"}})
 
 # --- 5 (blobs): consentimiento informado
-G[5]="Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora. Tienes que buscarlo, imprimirlo y rezar para que no se manche. En Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión. Guarda este video para tu próximo paciente nuevo."
+G[5]="Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora. Tienes que buscarlo, imprimirlo y cruzar los dedos para que no se manche. En Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión. Guarda este video para tu próximo paciente nuevo."
 spec(5,"V12_consentimiento_informado.mp4","Nadie te dice: el consentimiento informado no es un Word perdido","blobs","Notas con pasos absurdos (buscar, imprimir, rezar) y formularios gratis ya listos",
  "consentimiento informado word perdido buscar imprimir formularios gratis ficha de admision paciente nuevo","El consentimiento informado no es un Word perdido",[
  est("blobs","Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora.",["papeles","personaje"],BOOM,fondo="azul",titulo="¿Dónde está\nese Word?",blobs=[blob(0.5,0.66,(250,190,90),"think",360,"squish")],items=[nota(0.22,0.4,"consentimiento_final_v3.docx",(255,255,255),-6,0.3,w=380,h=300),nota(0.78,0.42,"consentimiento_NUEVO.docx",(255,255,255),6,0.7,w=380,h=300)]),
- est("blobs","Tienes que buscarlo, imprimirlo y rezar para que no se manche.",["papeles","personaje"],fondo="azul",titulo="Tu rutina",blobs=[blob(0.5,0.68,(250,190,90),"sad",340,"shake")],items=[nota(0.2,0.4,"1 Buscarlo",(255,226,120),-7,0.2),nota(0.5,0.34,"2 Imprimirlo",(255,170,190),0,0.7),nota(0.8,0.4,"3 Rezar",(170,230,190),7,1.2)]),
+ est("blobs","Tienes que buscarlo, imprimirlo y cruzar los dedos para que no se manche.",["papeles","personaje"],fondo="azul",titulo="Tu rutina",blobs=[blob(0.5,0.68,(250,190,90),"sad",340,"shake")],items=[nota(0.2,0.4,"1 Buscarlo",(255,226,120),-7,0.2),nota(0.5,0.34,"2 Imprimirlo",(255,170,190),0,0.7),nota(0.8,0.4,"3 Cruzar los dedos",(170,230,190),7,1.2)]),
  phone("s_forms.png","En Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión.",["formularios","consentimiento","admision"],["📝","✅"],0.0,0.5),
  est("blobs","Guarda este video para tu próximo paciente nuevo.",["personaje"],fondo="menta",blobs=[blob(0.5,0.62,(110,200,150),"happy",360,"jump")],props=[logo,lab("SÍGUEME",760,100,0.5),lab("@kuramente.pe",880,86,0.9)])],
  {"lineas":[["EL CONSENTIMIENTO","w"],["NO ES UN WORD","y"],["PERDIDO","w"]],"escena_nueva":{"layout":"blobs","fondo":"azul","blobs":[blob(0.5,0.72,(250,190,90),"think",460,"idle")],"items":[nota(0.25,0.55,"consentimiento_v3.docx",(255,255,255),-6,0,w=380,cae=False)]},"tarjeta":{"tipo":"stat","texto":"formularios","valor":"GRATIS"}})
 
 # --- 6 (pixelroom): una falta es plata perdida
 spec(6,"V13_falta_es_plata_perdida.mp4","Nadie te dice que una falta es plata perdida","pixelroom","La barra TU PLATA baja con cada falta y sube cuando llevas las cuentas",
- "falta paciente plata perdida cuentas citas completadas ingresos gastos exportar excel contador","Una falta es plata perdida",[
- est("pixelroom","Nadie te dice que una falta es plata perdida. Si no llevas las cuentas, ni lo notas.",["cobros","dinero","agenda","personaje"],BOOM,hp=[100,55],hp_label="TU PLATA",avisos=[{"t0":0.3,"texto":"Faltó a su cita"},{"t0":1.6,"texto":"Faltó otra vez"}],cara="sad",anim="shake",noche=False),
+ "paciente que falta sesion perdida plata que no entro citas completadas contador","Una falta es plata perdida",[
+ est("pixelroom","Nadie te dice que una falta es plata perdida. Si no llevas las cuentas, ni lo notas.",["cobros","dinero","agenda","personaje"],BOOM,hp=[100,55],hp_label="TU PLATA",avisos=[{"t0":0.3,"texto":"Faltó a su cita"},{"t0":1.6,"texto":"Faltó otra vez"}],cara="sad",mov="shake",noche=False),
  phone("s_finanzas.png","Kuramente suma solo las citas completadas, así ves cuánto entró de verdad y cuánto gastaste.",["finanzas","cobros","dinero"],["💰","📊"],0.0,0.5),
- est("pixelroom","Y lo exportas a Excel cuando tu contador lo pida. Cuéntame: ¿llevas tus cuentas?",["excel","cobros","dinero","personaje"],hp=[55,100],hp_label="TU PLATA",cara="happy",anim="jump",noche=False,props=[lab("EXPORTA A EXCEL",300,80,0.1),lab("¿LLEVAS TUS CUENTAS?",420,64,0.9),logo])],
- {"lineas":[["UNA FALTA ES","w"],["PLATA","y"],["PERDIDA","w"]],"escena_nueva":{"layout":"pixelroom","hp":[100,25],"hp_label":"TU PLATA","cara":"sad","noche":False,"avisos":[{"t0":0.0,"texto":"Faltó a su cita"}]},"tarjeta":{"tipo":"stat","texto":"ejemplo","valor":"-S/ 200","sube":False}})
+ est("pixelroom","Y lo exportas a Excel cuando tu contador lo pida. Cuéntame: ¿llevas tus cuentas?",["excel","cobros","dinero","personaje"],hp=[55,100],hp_label="TU PLATA",cara="happy",mov="jump",noche=False,props=[lab("EXPORTA A EXCEL",300,80,0.1),lab("¿LLEVAS TUS CUENTAS?",420,64,0.9),logo])],
+ {"lineas":[["UNA FALTA ES","w"],["PLATA","y"],["PERDIDA","w"]],"escena_nueva":{"layout":"pixelroom","hp":[100,25],"hp_label":"TU PLATA","cara":"sad","noche":False,"zoom":5,"avisos":[{"t0":0.0,"texto":""}]},"flecha":False})
 
 # --- 8 (split): cobros a mano
 spec(8,"V14_cobros_a_mano.mp4","Tienes que dejar de anotar tus cobros a mano","split","El mundo 3D arriba con el psicólogo desesperado y abajo la tarjeta que cuenta la cadena de errores",

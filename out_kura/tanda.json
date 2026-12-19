@@ -45,21 +45,10 @@
      ],
      "hp_label": "PACIENCIA",
      "cara": "shock",
-     "avisos": [
-      {
-       "t0": 0.0,
-       "texto": "¿Tiene hora?"
-      }
-     ],
-     "anim": "idle"
+     "zoom": 5,
+     "avisos": []
     },
-    "tarjeta": {
-     "tipo": "chat",
-     "lineas": [
-      "Hola doctor,",
-      "¿tiene hora?"
-     ]
-    },
+    "flecha": false,
     "logo": "logo_kuramente.png"
    },
    "scenes": [
@@ -113,7 +102,7 @@
       }
      ],
      "cara": "shock",
-     "anim": "shake"
+     "mov": "shake"
     },
     {
      "estilo": "phone",
@@ -144,7 +133,7 @@
      ],
      "hp_label": "PACIENCIA",
      "cara": "happy",
-     "anim": "jump"
+     "mov": "jump"
     },
     {
      "estilo": "pixelroom",
@@ -1242,6 +1231,9 @@
    "voice_exaggeration": 0.4,
    "voice_pause": 0.3,
    "sfx_volume": 0.22,
+   "caption_style": {
+    "y": 1790
+   },
    "miniatura": {
     "lineas": [
      [
@@ -1698,7 +1690,7 @@
     },
     {
      "estilo": "blobs",
-     "say": "Tienes que buscarlo, imprimirlo y rezar para que no se manche.",
+     "say": "Tienes que buscarlo, imprimirlo y cruzar los dedos para que no se manche.",
      "muestra": [
       "papeles",
       "personaje"
@@ -1751,7 +1743,7 @@
        "tipo": "nota",
        "x": 0.8,
        "y": 0.4,
-       "texto": "3 Rezar",
+       "texto": "3 Cruzar los dedos",
        "color": [
         170,
         230,
@@ -1842,7 +1834,7 @@
    "name": "V13_falta_es_plata_perdida.mp4",
    "formato": "meme",
    "trend": "",
-   "tema": "falta paciente plata perdida cuentas citas completadas ingresos gastos exportar excel contador",
+   "tema": "paciente que falta sesion perdida plata que no entro citas completadas contador",
    "estilo": "pixelroom",
    "marca": "kuramente",
    "cover_title": "Una falta es plata perdida",
@@ -1878,19 +1870,15 @@
      "hp_label": "TU PLATA",
      "cara": "sad",
      "noche": false,
+     "zoom": 5,
      "avisos": [
       {
        "t0": 0.0,
-       "texto": "Faltó a su cita"
+       "texto": ""
       }
      ]
     },
-    "tarjeta": {
-     "tipo": "stat",
-     "texto": "ejemplo",
-     "valor": "-S/ 200",
-     "sube": false
-    },
+    "flecha": false,
     "logo": "logo_kuramente.png"
    },
    "scenes": [
@@ -1919,7 +1907,7 @@
       }
      ],
      "cara": "sad",
-     "anim": "shake",
+     "mov": "shake",
      "noche": false,
      "sfx": [
       [
@@ -1959,7 +1947,7 @@
      ],
      "hp_label": "TU PLATA",
      "cara": "happy",
-     "anim": "jump",
+     "mov": "jump",
      "noche": false,
      "props": [
       {
@@ -2015,6 +2003,9 @@
    "voice_exaggeration": 0.4,
    "voice_pause": 0.3,
    "sfx_volume": 0.22,
+   "caption_style": {
+    "y": 1790
+   },
    "miniatura": {
     "lineas": [
      [
@@ -2617,6 +2608,9 @@
    "voice_exaggeration": 0.4,
    "voice_pause": 0.3,
    "sfx_volume": 0.22,
+   "caption_style": {
+    "y": 1790
+   },
    "miniatura": {
     "lineas": [
      [

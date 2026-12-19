@@ -1,0 +1,354 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "briefing": {
+    "idea": "Imagínate: te escribe un paciente a las 11 pm",
+    "estilo": "pixelroom",
+    "momento": "La barra de PACIENCIA baja con cada aviso nocturno y se recarga con la página que reserva sola",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V8_paciente_11pm.mp4",
+   "formato": "humor",
+   "trend": "",
+   "tema": "paciente nuevo once de la noche celular vibra chat guia reservar hora dormir",
+   "estilo": "pixelroom",
+   "marca": "kuramente",
+   "cover_title": "Un paciente te escribe a las 11 pm",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "miniatura": {
+    "lineas": [
+     [
+      "TE ESCRIBEN",
+      "w"
+     ],
+     [
+      "A LAS 11 PM",
+      "y"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "pixelroom",
+     "hp": [
+      100,
+      35
+     ],
+     "hp_label": "PACIENCIA",
+     "cara": "shock",
+     "avisos": [
+      {
+       "t0": 0.0,
+       "texto": "¿Tiene hora?"
+      }
+     ],
+     "mov": "idle"
+    },
+    "tarjeta": {
+     "tipo": "chat",
+     "lineas": [
+      "Hola doctor,",
+      "¿tiene hora?"
+     ]
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "pixelroom",
+     "say": "Imagínate esto: son las once de la noche y un paciente nuevo te escribe.",
+     "muestra": [
+      "noche",
+      "chat",
+      "personaje"
+     ],
+     "hp": [
+      100,
+      90
+     ],
+     "hp_label": "PACIENCIA",
+     "avisos": [
+      {
+       "t0": 1.2,
+       "texto": "¿Tiene hora?"
+      }
+     ],
+     "cara": "neutral",
+     "sfx": [
+      [
+       0.0,
+       "jadeo"
+      ]
+     ]
+    },
+    {
+     "estilo": "pixelroom",
+     "say": "Tu celular vibra, tú dudas, y él ya se durmió.",
+     "muestra": [
+      "chat",
+      "personaje"
+     ],
+     "hp": [
+      90,
+      45
+     ],
+     "hp_label": "PACIENCIA",
+     "avisos": [
+      {
+       "t0": 0.2,
+       "texto": "¿Hola?"
+      },
+      {
+       "t0": 1.2,
+       "texto": "¿Doctor?"
+      }
+     ],
+     "cara": "shock",
+     "mov": "shake"
+    },
+    {
+     "estilo": "phone",
+     "image": "web/s_reserva.png",
+     "scroll_from": 0.38,
+     "scroll_to": 0.8,
+     "extras": [
+      "💬",
+      "✅"
+     ],
+     "say": "Ahora tu página tiene un chat que lo guía paso a paso para reservar su hora.",
+     "muestra": [
+      "chat",
+      "reserva",
+      "agenda"
+     ]
+    },
+    {
+     "estilo": "pixelroom",
+     "say": "Tú sigues durmiendo. Eso hace Kuramente.",
+     "muestra": [
+      "noche",
+      "personaje"
+     ],
+     "hp": [
+      45,
+      100
+     ],
+     "hp_label": "PACIENCIA",
+     "cara": "happy",
+     "mov": "jump"
+    },
+    {
+     "estilo": "pixelroom",
+     "say": "Cuéntame: ¿a qué hora te escriben?",
+     "muestra": [
+      "chat",
+      "noche",
+      "personaje"
+     ],
+     "hp": [
+      100,
+      100
+     ],
+     "hp_label": "PACIENCIA",
+     "cara": "happy",
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 640,
+       "text": "@kuramente.pe",
+       "font": 90,
+       "t0": 0.6
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 760,
+       "text": "¿A QUÉ HORA TE ESCRIBEN?",
+       "font": 64,
+       "t0": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "briefing": {
+    "idea": "Nadie te dice que una falta es plata perdida",
+    "estilo": "pixelroom",
+    "momento": "La barra TU PLATA baja con cada falta y sube cuando llevas las cuentas",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V13_falta_es_plata_perdida.mp4",
+   "formato": "meme",
+   "trend": "",
+   "tema": "falta paciente plata perdida cuentas citas completadas ingresos gastos exportar excel contador",
+   "estilo": "pixelroom",
+   "marca": "kuramente",
+   "cover_title": "Una falta es plata perdida",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "miniatura": {
+    "lineas": [
+     [
+      "UNA FALTA ES",
+      "w"
+     ],
+     [
+      "PLATA",
+      "y"
+     ],
+     [
+      "PERDIDA",
+      "w"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "pixelroom",
+     "hp": [
+      100,
+      25
+     ],
+     "hp_label": "TU PLATA",
+     "cara": "sad",
+     "noche": false,
+     "avisos": [
+      {
+       "t0": 0.0,
+       "texto": "Faltó a su cita"
+      }
+     ]
+    },
+    "tarjeta": {
+     "tipo": "stat",
+     "texto": "ejemplo",
+     "valor": "-S/ 200",
+     "sube": false
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "pixelroom",
+     "say": "Nadie te dice que una falta es plata perdida. Si no llevas las cuentas, ni lo notas.",
+     "muestra": [
+      "cobros",
+      "dinero",
+      "agenda",
+      "personaje"
+     ],
+     "hp": [
+      100,
+      55
+     ],
+     "hp_label": "TU PLATA",
+     "avisos": [
+      {
+       "t0": 0.3,
+       "texto": "Faltó a su cita"
+      },
+      {
+       "t0": 1.6,
+       "texto": "Faltó otra vez"
+      }
+     ],
+     "cara": "sad",
+     "mov": "shake",
+     "noche": false,
+     "sfx": [
+      [
+       0.0,
+       "boom"
+      ]
+     ]
+    },
+    {
+     "estilo": "phone",
+     "image": "web/s_finanzas.png",
+     "scroll_from": 0.0,
+     "scroll_to": 0.5,
+     "extras": [
+      "💰",
+      "📊"
+     ],
+     "say": "Kuramente suma solo las citas completadas, así ves cuánto entró de verdad y cuánto gastaste.",
+     "muestra": [
+      "finanzas",
+      "cobros",
+      "dinero"
+     ]
+    },
+    {
+     "estilo": "pixelroom",
+     "say": "Y lo exportas a Excel cuando tu contador lo pida. Cuéntame: ¿llevas tus cuentas?",
+     "muestra": [
+      "excel",
+      "cobros",
+      "dinero",
+      "personaje"
+     ],
+     "hp": [
+      55,
+      100
+     ],
+     "hp_label": "TU PLATA",
+     "cara": "happy",
+     "mov": "jump",
+     "noche": false,
+     "props": [
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 300,
+       "text": "EXPORTA A EXCEL",
+       "font": 80,
+       "t0": 0.1
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 420,
+       "text": "¿LLEVAS TUS CUENTAS?",
+       "font": 64,
+       "t0": 0.9
+      },
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

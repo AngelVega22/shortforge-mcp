@@ -1,0 +1,1166 @@
+{
+ "folder": ".",
+ "specs": [
+  {
+   "briefing": {
+    "idea": "Si todavía agendas en papelitos",
+    "estilo": "split",
+    "momento": "Mundo 3D arriba con el psicólogo y abajo la tarjeta que numera los problemas del papel",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V11_papelitos.mp4",
+   "formato": "meme",
+   "trend": "",
+   "tema": "papelitos se pierden se mojan martes sin hora calendario mensual arrastrar cita",
+   "estilo": "split",
+   "marca": "kuramente",
+   "cover_title": "Si agendas en papelitos, tenemos un problema",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "caption_style": {
+    "y": 1790
+   },
+   "miniatura": {
+    "lineas": [
+     [
+      "¿AGENDAS EN",
+      "w"
+     ],
+     [
+      "PAPELITOS?",
+      "y"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "split",
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "idle"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Agendar en\npapelitos",
+      "lineas": [
+       "Se pierde",
+       "Se moja"
+      ],
+      "numero": "!"
+     }
+    },
+    "tarjeta": {
+     "tipo": "stat",
+     "texto": "papelitos",
+     "valor": "CERO"
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "split",
+     "say": "Si eres psicólogo y todavía agendas en papelitos, tenemos un problema.",
+     "muestra": [
+      "papeles",
+      "agenda",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "shock",
+         "anim": "shock"
+        }
+       ],
+       "objetos": [
+        {
+         "tipo": "caja",
+         "x": -2.2,
+         "z": 0.2,
+         "size": [
+          0.9,
+          0.9,
+          0.9
+         ],
+         "color": [
+          255,
+          226,
+          120
+         ]
+        },
+        {
+         "tipo": "caja",
+         "x": 2.2,
+         "z": 0.4,
+         "size": [
+          0.9,
+          0.9,
+          0.9
+         ],
+         "color": [
+          255,
+          170,
+          190
+         ]
+        }
+       ]
+      }
+     },
+     "card": {
+      "titulo": "Agendar en\npapelitos",
+      "lineas": [
+       "Se pierde",
+       "Se moja",
+       "No dice la hora"
+      ],
+      "numero": "!"
+     },
+     "sfx": [
+      [
+       0.0,
+       "jadeo"
+      ]
+     ]
+    },
+    {
+     "estilo": "split",
+     "say": "Un papel se pierde, otro se moja, otro dice martes pero no dice a qué hora.",
+     "muestra": [
+      "papeles",
+      "agenda",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "idle"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Tu agenda de papel",
+      "lineas": [
+       "Uno se pierde",
+       "Otro se moja",
+       "Otro: ¿martes a qué hora?"
+      ],
+      "numero": "3"
+     }
+    },
+    {
+     "estilo": "phone",
+     "image": "web/s_calendario.png",
+     "scroll_from": 0.02,
+     "scroll_to": 0.45,
+     "extras": [
+      "📅",
+      "🖱️"
+     ],
+     "say": "En Kuramente ves tu mes en un calendario y arrastras una cita para cambiarla de día.",
+     "muestra": [
+      "calendario",
+      "agenda"
+     ]
+    },
+    {
+     "estilo": "split",
+     "say": "Cero papelitos. Pruébalo gratis catorce días.",
+     "muestra": [
+      "papeles",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "jump"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "CERO PAPELITOS",
+      "lineas": [
+       "14 días gratis"
+      ],
+      "imagen": "logo_kuramente.png"
+     }
+    }
+   ]
+  },
+  {
+   "briefing": {
+    "idea": "Nadie te dice: el consentimiento informado no es un Word perdido",
+    "estilo": "blobs",
+    "momento": "Notas con pasos absurdos (buscar, imprimir, rezar) y formularios gratis ya listos",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V12_consentimiento_informado.mp4",
+   "formato": "meme",
+   "trend": "",
+   "tema": "consentimiento informado word perdido buscar imprimir formularios gratis ficha de admision paciente nuevo",
+   "estilo": "blobs",
+   "marca": "kuramente",
+   "cover_title": "El consentimiento informado no es un Word perdido",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "miniatura": {
+    "lineas": [
+     [
+      "EL CONSENTIMIENTO",
+      "w"
+     ],
+     [
+      "NO ES UN WORD",
+      "y"
+     ],
+     [
+      "PERDIDO",
+      "w"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "blobs",
+     "fondo": "azul",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.72,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "think",
+       "size": 460,
+       "anim": "idle",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.25,
+       "y": 0.55,
+       "texto": "consentimiento_v3.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0,
+       "w": 380,
+       "cae": false
+      }
+     ]
+    },
+    "tarjeta": {
+     "tipo": "stat",
+     "texto": "formularios",
+     "valor": "GRATIS"
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "blobs",
+     "say": "Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora.",
+     "muestra": [
+      "papeles",
+      "personaje"
+     ],
+     "fondo": "azul",
+     "titulo": "¿Dónde está\nese Word?",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.66,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "think",
+       "size": 360,
+       "anim": "squish",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.22,
+       "y": 0.4,
+       "texto": "consentimiento_final_v3.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0.3,
+       "w": 380,
+       "h": 300
+      },
+      {
+       "tipo": "nota",
+       "x": 0.78,
+       "y": 0.42,
+       "texto": "consentimiento_NUEVO.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": 6,
+       "t0": 0.7,
+       "w": 380,
+       "h": 300
+      }
+     ],
+     "sfx": [
+      [
+       0.0,
+       "boom"
+      ]
+     ]
+    },
+    {
+     "estilo": "blobs",
+     "say": "Tienes que buscarlo, imprimirlo y cruzar los dedos para que no se manche.",
+     "muestra": [
+      "papeles",
+      "personaje"
+     ],
+     "fondo": "azul",
+     "titulo": "Tu rutina",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.68,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "sad",
+       "size": 340,
+       "anim": "shake",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.2,
+       "y": 0.4,
+       "texto": "1 Buscarlo",
+       "color": [
+        255,
+        226,
+        120
+       ],
+       "rot": -7,
+       "t0": 0.2
+      },
+      {
+       "tipo": "nota",
+       "x": 0.5,
+       "y": 0.34,
+       "texto": "2 Imprimirlo",
+       "color": [
+        255,
+        170,
+        190
+       ],
+       "rot": 0,
+       "t0": 0.7
+      },
+      {
+       "tipo": "nota",
+       "x": 0.8,
+       "y": 0.4,
+       "texto": "3 Cruzar los dedos",
+       "color": [
+        170,
+        230,
+        190
+       ],
+       "rot": 7,
+       "t0": 1.2
+      }
+     ]
+    },
+    {
+     "estilo": "phone",
+     "image": "web/s_forms.png",
+     "scroll_from": 0.0,
+     "scroll_to": 0.5,
+     "extras": [
+      "📝",
+      "✅"
+     ],
+     "say": "En Kuramente vienen formularios gratis, como el consentimiento informado y la ficha de admisión.",
+     "muestra": [
+      "formularios",
+      "consentimiento",
+      "admision"
+     ]
+    },
+    {
+     "estilo": "blobs",
+     "say": "Guarda este video para tu próximo paciente nuevo.",
+     "muestra": [
+      "personaje"
+     ],
+     "fondo": "menta",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        110,
+        200,
+        150
+       ],
+       "cara": "happy",
+       "size": 360,
+       "anim": "jump",
+       "t0": 0.0
+      }
+     ],
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 760,
+       "text": "SÍGUEME",
+       "font": 100,
+       "t0": 0.5
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 880,
+       "text": "@kuramente.pe",
+       "font": 86,
+       "t0": 0.9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "briefing": {
+    "idea": "Tienes que dejar de anotar tus cobros a mano",
+    "estilo": "split",
+    "momento": "El mundo 3D arriba con el psicólogo desesperado y abajo la tarjeta que cuenta la cadena de errores",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V14_cobros_a_mano.mp4",
+   "formato": "meme",
+   "trend": "",
+   "tema": "dejar de anotar cobros a mano transferencia cuaderno se pierde no cuadra ingresos gastos excel",
+   "estilo": "split",
+   "marca": "kuramente",
+   "cover_title": "Deja de anotar tus cobros a mano",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "caption_style": {
+    "y": 1790
+   },
+   "miniatura": {
+    "lineas": [
+     [
+      "DEJA DE ANOTAR",
+      "w"
+     ],
+     [
+      "TUS COBROS",
+      "y"
+     ],
+     [
+      "A MANO",
+      "w"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "split",
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "shock",
+         "anim": "shock"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Cobros a mano",
+      "lineas": [
+       "Te transfieren",
+       "Lo anotas",
+       "Se pierde"
+      ],
+      "numero": "!"
+     }
+    },
+    "tarjeta": {
+     "tipo": "stat",
+     "texto": "a fin de mes",
+     "valor": "NO CUADRA"
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "split",
+     "say": "Tienes que dejar de anotar tus cobros a mano. Un paciente te transfiere. Tú lo anotas en un cuaderno. El cuaderno se pierde, y a fin de mes no cuadra nada.",
+     "muestra": [
+      "cobros",
+      "papeles",
+      "dinero",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "shock",
+         "anim": "shock"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Cobros a mano",
+      "lineas": [
+       "Te transfieren",
+       "Lo anotas en un cuaderno",
+       "El cuaderno se pierde",
+       "A fin de mes no cuadra"
+      ],
+      "numero": "!"
+     },
+     "sfx": [
+      [
+       0.0,
+       "boom"
+      ]
+     ]
+    },
+    {
+     "estilo": "split",
+     "say": "En Kuramente registras tus ingresos y gastos en un solo lugar, y los exportas a Excel.",
+     "muestra": [
+      "excel",
+      "cobros",
+      "dinero",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "wave"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Un solo lugar",
+      "lineas": [
+       "Ingresos",
+       "Gastos",
+       "Exporta a Excel"
+      ],
+      "numero": "1"
+     }
+    },
+    {
+     "estilo": "split",
+     "say": "Pruébalo catorce días gratis. Cuéntame: ¿cómo llevas tus cobros?",
+     "muestra": [
+      "cobros",
+      "dinero",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "talk"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "¿CÓMO LLEVAS\nTUS COBROS?",
+      "lineas": [],
+      "imagen": "logo_kuramente.png"
+     }
+    }
+   ]
+  },
+  {
+   "briefing": {
+    "idea": "Tienes que dejar de pasar tus horarios por WhatsApp",
+    "estilo": "split",
+    "momento": "La tarjeta lista los horarios sueltos mientras el psicólogo teclea y luego la página los reemplaza",
+    "voz": "Tercera",
+    "duracion": "20-25 s",
+    "guion_aprobado": true,
+    "guion_version": "tanda"
+   },
+   "name": "V16_horarios_por_whatsapp.mp4",
+   "formato": "meme",
+   "trend": "",
+   "tema": "pasar horarios uno por uno mensajes sueltos plantillas link compartir reservar solo",
+   "estilo": "split",
+   "marca": "kuramente",
+   "cover_title": "Deja de pasar horarios por WhatsApp",
+   "subtitles": true,
+   "voice": true,
+   "voice_sample": "voice/muestra_3.wav",
+   "music": "sneaky snitch",
+   "music_volume": 0.12,
+   "voice_exaggeration": 0.4,
+   "voice_pause": 0.3,
+   "sfx_volume": 0.22,
+   "caption_style": {
+    "y": 1790
+   },
+   "miniatura": {
+    "lineas": [
+     [
+      "DEJA DE PASAR",
+      "w"
+     ],
+     [
+      "HORARIOS POR",
+      "y"
+     ],
+     [
+      "WHATSAPP",
+      "w"
+     ]
+    ],
+    "escena_nueva": {
+     "layout": "split",
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "talk"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Horarios por\nWhatsApp",
+      "lineas": [
+       "Lunes 4 pm",
+       "¿Tienes otro?"
+      ],
+      "numero": "!"
+     }
+    },
+    "tarjeta": {
+     "tipo": "chat",
+     "lineas": [
+      "Lunes 4 pm",
+      "¿Tienes otro?"
+     ]
+    },
+    "logo": "logo_kuramente.png"
+   },
+   "scenes": [
+    {
+     "estilo": "split",
+     "say": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno.",
+     "muestra": [
+      "chat",
+      "agenda",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "talk"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Horarios por\nWhatsApp",
+      "lineas": [
+       "Lunes 4 pm",
+       "Martes 10 am",
+       "Jueves 6 pm",
+       "¿Tienes otro?"
+      ],
+      "numero": "!"
+     },
+     "sfx": [
+      [
+       0.05,
+       "hus"
+      ]
+     ]
+    },
+    {
+     "estilo": "phone",
+     "image": "web/s_pagina.png",
+     "scroll_from": 0.0,
+     "scroll_to": 0.5,
+     "extras": [
+      "🌐",
+      "✨"
+     ],
+     "say": "En Kuramente armas tu página pública y eliges una de cinco plantillas, sin saber de diseño.",
+     "muestra": [
+      "pagina",
+      "agenda",
+      "reserva"
+     ]
+    },
+    {
+     "estilo": "split",
+     "say": "Tu paciente entra, ve tus horarios y reserva solo. Tú solo compartes un link. Pruébalo gratis catorce días y cuéntame cómo te va.",
+     "muestra": [
+      "reserva",
+      "agenda",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "wave"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "RESERVA SOLO\nUN SOLO LINK",
+      "lineas": [],
+      "imagen": "logo_kuramente.png"
+     }
+    }
+   ]
+  }
+ ]
+}

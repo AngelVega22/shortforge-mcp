@@ -26,7 +26,7 @@ spec={"briefing":{"idea":"El paciente fantasma: Escribiendo a las 3 am","estilo"
  "name":"V7_tienes_que_dejar_3am.mp4","formato":"historia","trend":"","tema":"paciente fantasma escribiendo madrugada susto grito habitacion dormir","estilo":"mundo3d","marca":"kuramente",
  "cover_title":"Deja de contestar a las 3 am","subtitles":True,"subs_palabra":True,"voice":True,"voice_sample":"voice/muestra_3.wav","music":"sneaky snitch","music_volume":0.12,"voice_exaggeration":0.4,"voice_pause":0.3,
  "sfx_volume":0.3,"sfx_eventos":[[3.8,"grito"]],
- "miniatura":{"lineas":[["DEJA DE","w"],["CONTESTAR","y"],["A LAS 3 AM","w"]],"escena3d":{"mundo":HAB(camara={"desde":[0.3,3.0,8.6],"hacia":[0.5,3.4,0]},personajes=[mateo(-0.2,1.6,cara="shock",escala=1.15)],objetos=cama)},"tarjeta":{"tipo":"chat","lineas":["Escribiendo...","(visto)"]},"logo":"logo_kuramente.png"},
+ "miniatura":{"lineas":[["DEJA DE","w"],["CONTESTAR","y"],["A LAS 3 AM","w"]],"escena3d":{"mundo":HAB(camara={"desde":[0.3,3.0,8.6],"hacia":[0.5,4.3,0]},personajes=[mateo(-0.2,1.6,cara="shock",escala=1.15)],objetos=cama)},"tarjeta":{"tipo":"chat","lineas":["Escribiendo...","(visto)"]},"logo":"logo_kuramente.png"},
  "scenes":S}
 json.dump({"folder":".","specs":[spec]},open("out_kura/v7.json","w"),ensure_ascii=False,indent=1)
 print(sum(len(s["say"].split()) for s in S),"palabras")

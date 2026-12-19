@@ -8,6 +8,7 @@ Punto de partida (18-dic): 12 seguidores, 21 posts, vistas por reel 37-193. Lo q
 4. Respuesta rapida a comentarios en la 1a hora.
 
 ## Equipo (agentes en agents/)
+- **Gerente de marketing:** `short-gerente-marketing` (objetivos, reparto, reunion semanal). Benchmarking: `short-benchmarking` (resultados en `marketing/BENCHMARK.md`). SEO de redes: `short-seo-social`.
 estratega-crecimiento (jefe) · analista-metricas · copy-hooks · community-manager · alianzas · pauta.
 
 ## Rutina diaria

@@ -131,6 +131,16 @@ def build(spec, folder):
         est = sc.get("estilo")  # variedad de animacion: cada escena puede usar otro motor
         if sc.get("anim"):  # animacion ilustrada completa (chain-reaction, pixel-game, papercut, cross-section, money-split, zack-d-films)
             seg = {"anim": sc["anim"], "spec": dict(sc.get("spec") or {})}
+        elif est in ("blobs", "pixelroom", "split"):
+            beat = {k: v for k, v in sc.items() if k not in ("say", "muestra", "estilo", "sfx", "text")}
+            beat["layout"] = est
+            beat["props"] = [dict(p) for p in sc.get("props", [])]
+            beat["_folder"] = folder
+            for p in beat["props"]:
+                for kk in ("path", "image"):
+                    if p.get(kk) and not os.path.isabs(p[kk]):
+                        p[kk] = os.path.join(folder, p[kk])
+            seg = {"scene": beat}
         elif est == "mundo3d" or sc.get("layout") == "mundo3d":
             beat = {"layout": "mundo3d", "mundo": sc.get("mundo", {}), "props": [dict(p) for p in sc.get("props", [])], "label": sc.get("label")}
             for p in beat["props"]:

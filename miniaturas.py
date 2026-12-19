@@ -264,10 +264,15 @@ def _logo(img, path, cy):
 
 def crear(spec, out_png, base=""):
     pal = spec.get("fondo", "azul")
-    e3d = spec.get("escena3d")
-    if e3d:  # fondo = fotograma real del mundo 3D (mismo arte que el video), sin cara de stickman
-        import mundo3d
-        fr = mundo3d.scene_fn(e3d, 0, 1.0)(1.0).convert("RGBA").resize((W * S, H * S), Image.LANCZOS)
+    e3d = spec.get("escena3d") or spec.get("escena_nueva")
+    if e3d:  # fondo = fotograma real del arte del video (mundo 3D, blobs, pixelroom, split), sin cara de stickman
+        if spec.get("escena_nueva"):
+            import estilos_nuevos
+            e3d["_folder"] = base or "."
+            fr = estilos_nuevos.scene_fn(e3d, 0, 1.0)(1.0).convert("RGBA").resize((W * S, H * S), Image.LANCZOS)
+        else:
+            import mundo3d
+            fr = mundo3d.scene_fn(e3d, 0, 1.0)(1.0).convert("RGBA").resize((W * S, H * S), Image.LANCZOS)
         sh = Image.new("RGBA", fr.size, (0, 0, 0, 0))
         sd = ImageDraw.Draw(sh)
         for yy in range(0, 1000 * S, 4):  # degradado oscuro arriba para que el titular se lea

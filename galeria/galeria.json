@@ -993,6 +993,65 @@
     "Barras que crecen con datos verificados",
     "Flujo con flechas que termina en el resultado verde"
    ]
+  },
+  {
+   "id": "blobs",
+   "nombre": "Blobs planos sobre papel crema (titulo a mano, notas, monedas)",
+   "tags": [
+    "humor",
+    "educativo",
+    "blob",
+    "papel",
+    "simple",
+    "trend"
+   ],
+   "cuando": "Explicar un problema con personajes-blob expresivos sobre papel; notas tipo post-it que caen, monedas, titulo grande subrayado. De la referencia 'zodiaco'.",
+   "momentos": [
+    "Las notas/papeles caen alrededor del blob que se asusta",
+    "Monedas que aparecen o se pierden",
+    "Blob que cambia de cara con cada frase (eye trend)"
+   ],
+   "spec": "scene: {estilo:'blobs', fondo:crema|menta|rosa|azul, titulo:'..\\n..', blobs:[{x,y,color,cara:shock|happy|sad|angry|think|smirk,anim:bounce|shake|squish|jump,size,label}], items:[{tipo:nota|moneda,x,y,texto,color,rot,t0}], props:[..], say}",
+   "usado_en": 0
+  },
+  {
+   "id": "pixelroom",
+   "nombre": "Cuarto pixel-art con barra de vida (HP) y avisos que llegan",
+   "tags": [
+    "humor",
+    "juego",
+    "pixel",
+    "hp",
+    "noche",
+    "trend"
+   ],
+   "cuando": "Situaciones que desgastan (mensajes de noche, cobros, faltas) mostradas como barra de vida que baja en un cuarto pixel-art. De la referencia 'cuarto con HP'.",
+   "momentos": [
+    "La barra de HP baja con cada aviso",
+    "Sobres que llegan volando al personaje",
+    "Barra que se recarga al final con la solucion"
+   ],
+   "spec": "scene: {estilo:'pixelroom', hp:[100,30], hp_label:'PACIENCIA', avisos:[{t0,texto}], noche:true, cara:shock|sad|happy|neutral, anim:idle|shake|jump, props:[..], say}",
+   "usado_en": 0
+  },
+  {
+   "id": "split",
+   "nombre": "Pantalla dividida: mundo 3D arriba y tarjeta educativa abajo",
+   "tags": [
+    "educativo",
+    "explicacion",
+    "3d",
+    "tarjeta",
+    "pasos"
+   ],
+   "cuando": "Explicar algo con pasos o una captura real: arriba una escena 3D de bloques y abajo una tarjeta con titulo, lineas numeradas e imagen. De la referencia '3D + tarjeta de codigo'.",
+   "momentos": [
+    "El personaje 3D reacciona mientras aparecen los pasos en la tarjeta",
+    "Captura real de la web abajo como prueba",
+    "Numero grande que marca el paso"
+   ],
+   "spec": "scene: {estilo:'split', top:{mundo:{...como mundo3d}}, card:{titulo,lineas:[..],imagen:'web/x.png',numero:'3'}, props:[..], say}",
+   "usado_en": 0
   }
  ],
  "animaciones_faltan": [

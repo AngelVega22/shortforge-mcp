@@ -4,8 +4,8 @@
   {
    "briefing": {
     "idea": "Imagínate: te escribe un paciente a las 11 pm",
-    "estilo": "phone_mockup",
-    "momento": "Susto al ver el mensaje y chat guiado que reserva solo",
+    "estilo": "pixelroom",
+    "momento": "La barra de PACIENCIA baja con cada aviso nocturno y se recarga con la página que reserva sola",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -15,7 +15,7 @@
    "formato": "humor",
    "trend": "",
    "tema": "paciente nuevo once de la noche celular vibra chat guia reservar hora dormir",
-   "estilo": "phone_mockup",
+   "estilo": "pixelroom",
    "marca": "kuramente",
    "cover_title": "Un paciente te escribe a las 11 pm",
    "subtitles": true,
@@ -37,8 +37,22 @@
       "y"
      ]
     ],
-    "fondo": "navy",
-    "cara": "shock",
+    "escena_nueva": {
+     "layout": "pixelroom",
+     "hp": [
+      100,
+      35
+     ],
+     "hp_label": "PACIENCIA",
+     "cara": "shock",
+     "avisos": [
+      {
+       "t0": 0.0,
+       "texto": "¿Tiene hora?"
+      }
+     ],
+     "anim": "idle"
+    },
     "tarjeta": {
      "tipo": "chat",
      "lineas": [
@@ -50,16 +64,25 @@
    },
    "scenes": [
     {
-     "estilo": "art",
-     "art": "noche",
-     "extras": [
-      "📱"
-     ],
+     "estilo": "pixelroom",
      "say": "Imagínate esto: son las once de la noche y un paciente nuevo te escribe.",
      "muestra": [
       "noche",
-      "chat"
+      "chat",
+      "personaje"
      ],
+     "hp": [
+      100,
+      90
+     ],
+     "hp_label": "PACIENCIA",
+     "avisos": [
+      {
+       "t0": 1.2,
+       "texto": "¿Tiene hora?"
+      }
+     ],
+     "cara": "neutral",
      "sfx": [
       [
        0.0,
@@ -68,41 +91,35 @@
      ]
     },
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "phone",
-        "face": "shock"
-       }
-      ],
-      "props": [
-       {
-        "kind": "chat",
-        "x": 0.5,
-        "y": 420,
-        "lines": [
-         "Hola doctor,",
-         "¿tiene hora?"
-        ],
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "pixelroom",
      "say": "Tu celular vibra, tú dudas, y él ya se durmió.",
      "muestra": [
       "chat",
       "personaje"
-     ]
+     ],
+     "hp": [
+      90,
+      45
+     ],
+     "hp_label": "PACIENCIA",
+     "avisos": [
+      {
+       "t0": 0.2,
+       "texto": "¿Hola?"
+      },
+      {
+       "t0": 1.2,
+       "texto": "¿Doctor?"
+      }
+     ],
+     "cara": "shock",
+     "anim": "shake"
     },
     {
      "estilo": "phone",
-     "image": "web/s_asistente.png",
-     "scroll_from": 0.0,
-     "scroll_to": 0.4,
+     "image": "web/s_reserva.png",
+     "scroll_from": 0.38,
+     "scroll_to": 0.8,
      "extras": [
       "💬",
       "✅"
@@ -115,62 +132,59 @@
      ]
     },
     {
-     "estilo": "art",
-     "art": "noche",
-     "extras": [
-      "😴"
-     ],
+     "estilo": "pixelroom",
      "say": "Tú sigues durmiendo. Eso hace Kuramente.",
      "muestra": [
-      "noche"
-     ]
+      "noche",
+      "personaje"
+     ],
+     "hp": [
+      45,
+      100
+     ],
+     "hp_label": "PACIENCIA",
+     "cara": "happy",
+     "anim": "jump"
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 1000,
-        "text": "¿A QUÉ HORA TE ESCRIBEN?",
-        "font": 70,
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "pixelroom",
      "say": "Cuéntame: ¿a qué hora te escriben?",
      "muestra": [
-      "personaje",
       "chat",
-      "noche"
+      "noche",
+      "personaje"
+     ],
+     "hp": [
+      100,
+      100
+     ],
+     "hp_label": "PACIENCIA",
+     "cara": "happy",
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 640,
+       "text": "@kuramente.pe",
+       "font": 90,
+       "t0": 0.6
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 760,
+       "text": "¿A QUÉ HORA TE ESCRIBEN?",
+       "font": 64,
+       "t0": 0.2
+      }
      ]
     }
    ]
@@ -178,8 +192,8 @@
   {
    "briefing": {
     "idea": "Nadie. Absolutamente nadie... 17 pestañas de Excel",
-    "estilo": "pixel_game",
-    "momento": "Jefes de nivel: pestañas de Excel y vista previa para importar",
+    "estilo": "blobs",
+    "momento": "Notas tipo Excel que caen sobre el blob y vista previa para importar",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -189,7 +203,7 @@
    "formato": "meme",
    "trend": "",
    "tema": "nadie absolutamente nadie diecisiete pestañas excel importar vista previa deshacer siete dias",
-   "estilo": "pixel_game",
+   "estilo": "blobs",
    "marca": "kuramente",
    "cover_title": "Nadie... excepto tú con 17 pestañas de Excel",
    "subtitles": true,
@@ -215,8 +229,54 @@
       "w"
      ]
     ],
-    "fondo": "morado",
-    "cara": "think",
+    "escena_nueva": {
+     "layout": "blobs",
+     "fondo": "crema",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.7,
+       "color": [
+        120,
+        160,
+        240
+       ],
+       "cara": "shock",
+       "size": 460,
+       "anim": "idle",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.2,
+       "y": 0.55,
+       "texto": "Excel enero",
+       "color": [
+        255,
+        226,
+        120
+       ],
+       "rot": -8,
+       "t0": 0
+      },
+      {
+       "tipo": "nota",
+       "x": 0.8,
+       "y": 0.58,
+       "texto": "Excel marzo",
+       "color": [
+        255,
+        170,
+        190
+       ],
+       "rot": 6,
+       "t0": 0,
+       "cae": false
+      }
+     ]
+    },
     "tarjeta": {
      "tipo": "stat",
      "texto": "Excel",
@@ -226,36 +286,155 @@
    },
    "scenes": [
     {
-     "anim": "pixel-game",
-     "spec": {
-      "title": "17 PESTAÑAS",
-      "cta": "",
-      "levels": [
-       {
-        "name": "NIVEL 1",
-        "enemy": "EXCEL POR MES"
-       },
-       {
-        "name": "NIVEL 2",
-        "enemy": "EXCEL POR PACIENTE"
-       },
-       {
-        "name": "NIVEL 3",
-        "enemy": "NADA SE ENCUENTRA"
-       }
-      ]
-     },
-     "say": "Nadie. Absolutamente nadie. Excepto tú, con diecisiete pestañas de Excel abiertas. Una por mes, otra por paciente, y ninguna encuentra nada.",
+     "estilo": "blobs",
+     "say": "Nadie. Absolutamente nadie. Excepto tú, con diecisiete pestañas de Excel abiertas.",
      "muestra": [
       "papeles",
-      "agenda",
       "personaje"
+     ],
+     "titulo": "17 pestañas\nde Excel",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.66,
+       "color": [
+        120,
+        160,
+        240
+       ],
+       "cara": "shock",
+       "size": 380,
+       "anim": "shake",
+       "t0": 0.0,
+       "label": "tú"
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.2,
+       "y": 0.36,
+       "texto": "Excel enero",
+       "color": [
+        255,
+        226,
+        120
+       ],
+       "rot": -8,
+       "t0": 0.3
+      },
+      {
+       "tipo": "nota",
+       "x": 0.8,
+       "y": 0.38,
+       "texto": "Excel febrero",
+       "color": [
+        255,
+        170,
+        190
+       ],
+       "rot": 6,
+       "t0": 0.6
+      },
+      {
+       "tipo": "nota",
+       "x": 0.28,
+       "y": 0.5,
+       "texto": "Excel marzo",
+       "color": [
+        170,
+        230,
+        190
+       ],
+       "rot": 4,
+       "t0": 0.9
+      },
+      {
+       "tipo": "nota",
+       "x": 0.74,
+       "y": 0.52,
+       "texto": "Excel abril",
+       "color": [
+        180,
+        200,
+        255
+       ],
+       "rot": -6,
+       "t0": 1.2
+      }
      ],
      "sfx": [
       [
        0.0,
        "boom"
       ]
+     ]
+    },
+    {
+     "estilo": "blobs",
+     "say": "Una por mes, otra por paciente, y ninguna encuentra nada.",
+     "muestra": [
+      "papeles",
+      "personaje"
+     ],
+     "titulo": "¿Dónde está\nel dato?",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.66,
+       "color": [
+        120,
+        160,
+        240
+       ],
+       "cara": "think",
+       "size": 360,
+       "anim": "squish",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.22,
+       "y": 0.38,
+       "texto": "Por mes",
+       "color": [
+        255,
+        226,
+        120
+       ],
+       "rot": -7,
+       "t0": 0.2
+      },
+      {
+       "tipo": "nota",
+       "x": 0.78,
+       "y": 0.4,
+       "texto": "Por paciente",
+       "color": [
+        255,
+        170,
+        190
+       ],
+       "rot": 7,
+       "t0": 0.6
+      },
+      {
+       "tipo": "nota",
+       "x": 0.5,
+       "y": 0.5,
+       "texto": "¿?",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": 0,
+       "t0": 1.0,
+       "w": 220,
+       "h": 200
+      }
      ]
     },
     {
@@ -276,41 +455,52 @@
      ]
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Prueba catorce días gratis, sin tarjeta.",
      "muestra": [
       "personaje"
+     ],
+     "fondo": "menta",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        110,
+        200,
+        150
+       ],
+       "cara": "happy",
+       "size": 360,
+       "anim": "jump",
+       "t0": 0.0
+      }
+     ],
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 760,
+       "text": "SÍGUEME",
+       "font": 100,
+       "t0": 0.5
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 880,
+       "text": "@kuramente.pe",
+       "font": 86,
+       "t0": 0.9
+      }
      ]
     }
    ]
@@ -1030,8 +1220,8 @@
   {
    "briefing": {
     "idea": "Si todavía agendas en papelitos",
-    "estilo": "papercut",
-    "momento": "Capas de papel: papelitos que se pierden y calendario que se arrastra",
+    "estilo": "split",
+    "momento": "Mundo 3D arriba con el psicólogo y abajo la tarjeta que numera los problemas del papel",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -1041,7 +1231,7 @@
    "formato": "meme",
    "trend": "",
    "tema": "papelitos se pierden se mojan martes sin hora calendario mensual arrastrar cita",
-   "estilo": "papercut",
+   "estilo": "split",
    "marca": "kuramente",
    "cover_title": "Si agendas en papelitos, tenemos un problema",
    "subtitles": true,
@@ -1063,8 +1253,60 @@
       "y"
      ]
     ],
-    "fondo": "amarillo",
-    "cara": "sad",
+    "escena_nueva": {
+     "layout": "split",
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "idle"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Agendar en\npapelitos",
+      "lineas": [
+       "Se pierde",
+       "Se moja"
+      ],
+      "numero": "!"
+     }
+    },
     "tarjeta": {
      "tipo": "stat",
      "texto": "papelitos",
@@ -1074,16 +1316,96 @@
    },
    "scenes": [
     {
-     "estilo": "art",
-     "art": "papeles",
-     "extras": [
-      "📝"
-     ],
+     "estilo": "split",
      "say": "Si eres psicólogo y todavía agendas en papelitos, tenemos un problema.",
      "muestra": [
       "papeles",
-      "agenda"
+      "agenda",
+      "personaje"
      ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "shock",
+         "anim": "shock"
+        }
+       ],
+       "objetos": [
+        {
+         "tipo": "caja",
+         "x": -2.2,
+         "z": 0.2,
+         "size": [
+          0.9,
+          0.9,
+          0.9
+         ],
+         "color": [
+          255,
+          226,
+          120
+         ]
+        },
+        {
+         "tipo": "caja",
+         "x": 2.2,
+         "z": 0.4,
+         "size": [
+          0.9,
+          0.9,
+          0.9
+         ],
+         "color": [
+          255,
+          170,
+          190
+         ]
+        }
+       ]
+      }
+     },
+     "card": {
+      "titulo": "Agendar en\npapelitos",
+      "lineas": [
+       "Se pierde",
+       "Se moja",
+       "No dice la hora"
+      ],
+      "numero": "!"
+     },
      "sfx": [
       [
        0.0,
@@ -1092,22 +1414,65 @@
      ]
     },
     {
-     "anim": "papercut",
-     "spec": {
-      "title": "Papelitos",
-      "captions": [
-       "Un papel se pierde",
-       "Otro se moja",
-       "Otro dice martes, ¿a qué hora?"
-      ],
-      "cta": ""
-     },
+     "estilo": "split",
      "say": "Un papel se pierde, otro se moja, otro dice martes pero no dice a qué hora.",
      "muestra": [
       "papeles",
-      "agenda"
+      "agenda",
+      "personaje"
      ],
-     "subtitles": false
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "idle"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Tu agenda de papel",
+      "lineas": [
+       "Uno se pierde",
+       "Otro se moja",
+       "Otro: ¿martes a qué hora?"
+      ],
+      "numero": "3"
+     }
     },
     {
      "estilo": "phone",
@@ -1125,59 +1490,70 @@
      ]
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 1000,
-        "text": "CERO PAPELITOS",
-        "font": 80,
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "split",
      "say": "Cero papelitos. Pruébalo gratis catorce días.",
      "muestra": [
-      "personaje",
-      "papeles"
-     ]
+      "papeles",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "jump"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "CERO PAPELITOS",
+      "lineas": [
+       "14 días gratis"
+      ],
+      "imagen": "logo_kuramente.png"
+     }
     }
    ]
   },
   {
    "briefing": {
     "idea": "Nadie te dice: el consentimiento informado no es un Word perdido",
-    "estilo": "stick",
-    "momento": "Pasos absurdos (buscar, imprimir, rezar) y formularios gratis ya listos",
+    "estilo": "blobs",
+    "momento": "Notas con pasos absurdos (buscar, imprimir, rezar) y formularios gratis ya listos",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -1187,7 +1563,7 @@
    "formato": "meme",
    "trend": "",
    "tema": "consentimiento informado word perdido buscar imprimir formularios gratis ficha de admision paciente nuevo",
-   "estilo": "stick",
+   "estilo": "blobs",
    "marca": "kuramente",
    "cover_title": "El consentimiento informado no es un Word perdido",
    "subtitles": true,
@@ -1213,8 +1589,42 @@
       "w"
      ]
     ],
-    "fondo": "azul",
-    "cara": "think",
+    "escena_nueva": {
+     "layout": "blobs",
+     "fondo": "azul",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.72,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "think",
+       "size": 460,
+       "anim": "idle",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.25,
+       "y": 0.55,
+       "texto": "consentimiento_v3.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0,
+       "w": 380,
+       "cae": false
+      }
+     ]
+    },
     "tarjeta": {
      "tipo": "stat",
      "texto": "formularios",
@@ -1224,40 +1634,60 @@
    },
    "scenes": [
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "facepalm",
-        "face": "think"
-       }
-      ],
-      "props": [
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 330,
-        "text": "¿DÓNDE ESTÁ",
-        "font": 110,
-        "t0": 0.1
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 470,
-        "text": "EL WORD?",
-        "font": 130,
-        "t0": 0.5
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Nadie te dice que el consentimiento informado no tiene que ser un Word perdido en tu computadora.",
      "muestra": [
       "papeles",
       "personaje"
+     ],
+     "fondo": "azul",
+     "titulo": "¿Dónde está\nese Word?",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.66,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "think",
+       "size": 360,
+       "anim": "squish",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.22,
+       "y": 0.4,
+       "texto": "consentimiento_final_v3.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0.3,
+       "w": 380,
+       "h": 300
+      },
+      {
+       "tipo": "nota",
+       "x": 0.78,
+       "y": 0.42,
+       "texto": "consentimiento_NUEVO.docx",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": 6,
+       "t0": 0.7,
+       "w": 380,
+       "h": 300
+      }
      ],
      "sfx": [
       [
@@ -1267,36 +1697,69 @@
      ]
     },
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "cry",
-        "face": "sad"
-       }
-      ],
-      "props": [
-       {
-        "kind": "steps",
-        "x": 0.5,
-        "y": 480,
-        "items": [
-         "Buscarlo",
-         "Imprimirlo",
-         "Rezar para que no se manche"
-        ],
-        "hl": null,
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Tienes que buscarlo, imprimirlo y rezar para que no se manche.",
      "muestra": [
       "papeles",
       "personaje"
+     ],
+     "fondo": "azul",
+     "titulo": "Tu rutina",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.68,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "sad",
+       "size": 340,
+       "anim": "shake",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.2,
+       "y": 0.4,
+       "texto": "1 Buscarlo",
+       "color": [
+        255,
+        226,
+        120
+       ],
+       "rot": -7,
+       "t0": 0.2
+      },
+      {
+       "tipo": "nota",
+       "x": 0.5,
+       "y": 0.34,
+       "texto": "2 Imprimirlo",
+       "color": [
+        255,
+        170,
+        190
+       ],
+       "rot": 0,
+       "t0": 0.7
+      },
+      {
+       "tipo": "nota",
+       "x": 0.8,
+       "y": 0.4,
+       "texto": "3 Rezar",
+       "color": [
+        170,
+        230,
+        190
+       ],
+       "rot": 7,
+       "t0": 1.2
+      }
      ]
     },
     {
@@ -1316,41 +1779,52 @@
      ]
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Guarda este video para tu próximo paciente nuevo.",
      "muestra": [
       "personaje"
+     ],
+     "fondo": "menta",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        110,
+        200,
+        150
+       ],
+       "cara": "happy",
+       "size": 360,
+       "anim": "jump",
+       "t0": 0.0
+      }
+     ],
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 760,
+       "text": "SÍGUEME",
+       "font": 100,
+       "t0": 0.5
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 880,
+       "text": "@kuramente.pe",
+       "font": 86,
+       "t0": 0.9
+      }
      ]
     }
    ]
@@ -1358,8 +1832,8 @@
   {
    "briefing": {
     "idea": "Nadie te dice que una falta es plata perdida",
-    "estilo": "money_split",
-    "momento": "Barra de ejemplo que se reparte: sesiones completadas vs faltas",
+    "estilo": "pixelroom",
+    "momento": "La barra TU PLATA baja con cada falta y sube cuando llevas las cuentas",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -1369,7 +1843,7 @@
    "formato": "meme",
    "trend": "",
    "tema": "falta paciente plata perdida cuentas citas completadas ingresos gastos exportar excel contador",
-   "estilo": "money_split",
+   "estilo": "pixelroom",
    "marca": "kuramente",
    "cover_title": "Una falta es plata perdida",
    "subtitles": true,
@@ -1395,8 +1869,22 @@
       "w"
      ]
     ],
-    "fondo": "rojo",
-    "cara": "sad",
+    "escena_nueva": {
+     "layout": "pixelroom",
+     "hp": [
+      100,
+      25
+     ],
+     "hp_label": "TU PLATA",
+     "cara": "sad",
+     "noche": false,
+     "avisos": [
+      {
+       "t0": 0.0,
+       "texto": "Faltó a su cita"
+      }
+     ]
+    },
     "tarjeta": {
      "tipo": "stat",
      "texto": "ejemplo",
@@ -1407,28 +1895,32 @@
    },
    "scenes": [
     {
-     "anim": "money-split",
-     "spec": {
-      "title": "EJEMPLO: 20 sesiones de S/ 100",
-      "total": 2000,
-      "currency": "S/ ",
-      "parts": [
-       {
-        "name": "Sesiones completadas",
-        "pct": 90
-       },
-       {
-        "name": "Faltas",
-        "pct": 10
-       }
-      ]
-     },
+     "estilo": "pixelroom",
      "say": "Nadie te dice que una falta es plata perdida. Si no llevas las cuentas, ni lo notas.",
      "muestra": [
       "cobros",
       "dinero",
-      "agenda"
+      "agenda",
+      "personaje"
      ],
+     "hp": [
+      100,
+      55
+     ],
+     "hp_label": "TU PLATA",
+     "avisos": [
+      {
+       "t0": 0.3,
+       "texto": "Faltó a su cita"
+      },
+      {
+       "t0": 1.6,
+       "texto": "Faltó otra vez"
+      }
+     ],
+     "cara": "sad",
+     "anim": "shake",
+     "noche": false,
      "sfx": [
       [
        0.0,
@@ -1453,60 +1945,47 @@
      ]
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 1000,
-        "text": "EXPORTA A EXCEL",
-        "font": 80,
-        "t0": 0.1
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 1110,
-        "text": "¿LLEVAS TUS CUENTAS?",
-        "font": 66,
-        "t0": 0.9
-       }
-      ]
-     },
+     "estilo": "pixelroom",
      "say": "Y lo exportas a Excel cuando tu contador lo pida. Cuéntame: ¿llevas tus cuentas?",
      "muestra": [
-      "personaje",
       "excel",
       "cobros",
-      "dinero"
+      "dinero",
+      "personaje"
+     ],
+     "hp": [
+      55,
+      100
+     ],
+     "hp_label": "TU PLATA",
+     "cara": "happy",
+     "anim": "jump",
+     "noche": false,
+     "props": [
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 300,
+       "text": "EXPORTA A EXCEL",
+       "font": 80,
+       "t0": 0.1
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 420,
+       "text": "¿LLEVAS TUS CUENTAS?",
+       "font": 64,
+       "t0": 0.9
+      },
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      }
      ]
     }
    ]
@@ -1514,8 +1993,8 @@
   {
    "briefing": {
     "idea": "Tienes que dejar de anotar tus cobros a mano",
-    "estilo": "chain_reaction",
-    "momento": "Fichas de dominó: transferencia, cuaderno, se pierde, no cuadra",
+    "estilo": "split",
+    "momento": "El mundo 3D arriba con el psicólogo desesperado y abajo la tarjeta que cuenta la cadena de errores",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -1525,7 +2004,7 @@
    "formato": "meme",
    "trend": "",
    "tema": "dejar de anotar cobros a mano transferencia cuaderno se pierde no cuadra ingresos gastos excel",
-   "estilo": "chain_reaction",
+   "estilo": "split",
    "marca": "kuramente",
    "cover_title": "Deja de anotar tus cobros a mano",
    "subtitles": true,
@@ -1551,8 +2030,61 @@
       "w"
      ]
     ],
-    "fondo": "verde",
-    "cara": "angry",
+    "escena_nueva": {
+     "layout": "split",
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "shock",
+         "anim": "shock"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Cobros a mano",
+      "lineas": [
+       "Te transfieren",
+       "Lo anotas",
+       "Se pierde"
+      ],
+      "numero": "!"
+     }
+    },
     "tarjeta": {
      "tipo": "stat",
      "texto": "a fin de mes",
@@ -1562,129 +2094,200 @@
    },
    "scenes": [
     {
-     "anim": "chain-reaction",
-     "spec": {
-      "title": "Cobros a mano",
-      "result": "No cuadra nada",
-      "cta": "",
-      "steps": [
-       {
-        "label": "Te transfieren",
-        "kind": "domino"
-       },
-       {
-        "label": "Lo anotas",
-        "kind": "ball"
-       },
-       {
-        "label": "Se pierde",
-        "kind": "lever"
-       }
-      ]
-     },
+     "estilo": "split",
      "say": "Tienes que dejar de anotar tus cobros a mano. Un paciente te transfiere. Tú lo anotas en un cuaderno. El cuaderno se pierde, y a fin de mes no cuadra nada.",
      "muestra": [
       "cobros",
       "papeles",
-      "dinero"
+      "dinero",
+      "personaje"
      ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "shock",
+         "anim": "shock"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Cobros a mano",
+      "lineas": [
+       "Te transfieren",
+       "Lo anotas en un cuaderno",
+       "El cuaderno se pierde",
+       "A fin de mes no cuadra"
+      ],
+      "numero": "!"
+     },
      "sfx": [
       [
        0.0,
        "boom"
       ]
-     ],
-     "subtitles": false
+     ]
     },
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.3,
-        "act": "wave",
-        "face": "happy"
-       }
-      ],
-      "props": [
-       {
-        "kind": "flow",
-        "x": 0.5,
-        "y": 560,
-        "items": [
-         "Ingresos y gastos",
-         "Un solo lugar",
-         "Exporta a Excel"
-        ],
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "split",
      "say": "En Kuramente registras tus ingresos y gastos en un solo lugar, y los exportas a Excel.",
      "muestra": [
       "excel",
       "cobros",
       "dinero",
       "personaje"
-     ]
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "wave"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Un solo lugar",
+      "lineas": [
+       "Ingresos",
+       "Gastos",
+       "Exporta a Excel"
+      ],
+      "numero": "1"
+     }
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 1000,
-        "text": "¿CÓMO LLEVAS TUS COBROS?",
-        "font": 66,
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "split",
      "say": "Pruébalo catorce días gratis. Cuéntame: ¿cómo llevas tus cobros?",
      "muestra": [
-      "personaje",
       "cobros",
-      "dinero"
-     ]
+      "dinero",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "talk"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "¿CÓMO LLEVAS\nTUS COBROS?",
+      "lineas": [],
+      "imagen": "logo_kuramente.png"
+     }
     }
    ]
   },
   {
    "briefing": {
     "idea": "Eye trend: me escribieron / se canceló / me pagaron",
-    "estilo": "stick",
-    "momento": "Los ojos del stickman cambian con cada situación (11 pm, cancelación, pago)",
+    "estilo": "blobs",
+    "momento": "Un blob con ojos enormes cambia de cara en cada situación (11 pm, cancelación, pago)",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -1694,7 +2297,7 @@
    "formato": "meme",
    "trend": "",
    "tema": "eye trend ojos once de la noche cancela sesion cuatro pagan no sabes donde anotaste",
-   "estilo": "stick",
+   "estilo": "blobs",
    "marca": "kuramente",
    "cover_title": "Cuando te escriben a las 11 pm",
    "subtitles": true,
@@ -1716,8 +2319,41 @@
       "y"
      ]
     ],
-    "fondo": "morado",
-    "cara": "shock",
+    "escena_nueva": {
+     "layout": "blobs",
+     "fondo": "azul",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.72,
+       "color": [
+        150,
+        120,
+        230
+       ],
+       "cara": "shock",
+       "size": 520,
+       "anim": "idle",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.25,
+       "y": 0.5,
+       "texto": "¿Tiene hora?",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0,
+       "cae": false
+      }
+     ]
+    },
     "tarjeta": {
      "tipo": "chat",
      "lineas": [
@@ -1729,35 +2365,44 @@
    },
    "scenes": [
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "phone",
-        "face": "shock"
-       }
-      ],
-      "props": [
-       {
-        "kind": "chat",
-        "x": 0.5,
-        "y": 420,
-        "lines": [
-         "¿Doctor, tiene hora?",
-         "(11:03 pm)"
-        ],
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Cuando te escriben a las once de la noche.",
      "muestra": [
       "noche",
       "chat",
       "personaje"
+     ],
+     "fondo": "azul",
+     "titulo": "11:03 pm",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        150,
+        120,
+        230
+       ],
+       "cara": "shock",
+       "size": 440,
+       "anim": "shake",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.25,
+       "y": 0.38,
+       "texto": "¿Tiene hora?",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -6,
+       "t0": 0.4
+      }
      ],
      "sfx": [
       [
@@ -1767,154 +2412,182 @@
      ]
     },
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "cry",
-        "face": "sad"
-       }
-      ],
-      "props": [
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 330,
-        "text": "SESIÓN DE LAS 4",
-        "font": 96,
-        "t0": 0.1
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 470,
-        "text": "CANCELADA",
-        "font": 120,
-        "t0": 0.5
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Cuando se cancela la sesión de las cuatro.",
      "muestra": [
       "agenda",
       "personaje"
+     ],
+     "fondo": "rosa",
+     "titulo": "4:00 pm",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        240,
+        130,
+        150
+       ],
+       "cara": "sad",
+       "size": 440,
+       "anim": "squish",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "nota",
+       "x": 0.75,
+       "y": 0.38,
+       "texto": "CANCELADA",
+       "color": [
+        255,
+        170,
+        170
+       ],
+       "rot": 7,
+       "t0": 0.4
+      }
      ]
     },
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "facepalm",
-        "face": "think"
-       }
-      ],
-      "props": [
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 330,
-        "text": "TE PAGARON",
-        "font": 110,
-        "t0": 0.1
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 480,
-        "text": "¿Y DÓNDE LO ANOTASTE?",
-        "font": 80,
-        "t0": 0.7
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Cuando por fin te pagan y no sabes dónde lo anotaste.",
      "muestra": [
       "cobros",
       "dinero",
       "personaje"
+     ],
+     "titulo": "¡Te pagaron!",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        250,
+        190,
+        90
+       ],
+       "cara": "think",
+       "size": 440,
+       "anim": "bounce",
+       "t0": 0.0
+      }
+     ],
+     "items": [
+      {
+       "tipo": "moneda",
+       "x": 0.2,
+       "y": 0.4,
+       "texto": "S/",
+       "t0": 0.3
+      },
+      {
+       "tipo": "moneda",
+       "x": 0.8,
+       "y": 0.45,
+       "texto": "S/",
+       "t0": 0.6
+      },
+      {
+       "tipo": "nota",
+       "x": 0.5,
+       "y": 0.84,
+       "texto": "¿dónde lo anoté?",
+       "color": [
+        255,
+        255,
+        255
+       ],
+       "rot": -3,
+       "t0": 1.0
+      }
      ]
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "wave",
-        "face": "happy"
-       }
-      ],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 640,
-        "text": "TODO EN UN LUGAR",
-        "font": 92,
-        "t0": 0.5
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Todo eso cabe en un solo lugar. Se llama Kuramente.",
      "muestra": [
       "agenda",
       "cobros",
       "personaje"
+     ],
+     "fondo": "menta",
+     "titulo": "Todo en un lugar",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        110,
+        200,
+        150
+       ],
+       "cara": "happy",
+       "size": 420,
+       "anim": "jump",
+       "t0": 0.0
+      }
+     ],
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      }
      ]
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       }
-      ]
-     },
+     "estilo": "blobs",
      "say": "Pruébalo gratis catorce días.",
      "muestra": [
       "personaje"
+     ],
+     "fondo": "menta",
+     "blobs": [
+      {
+       "x": 0.5,
+       "y": 0.62,
+       "color": [
+        110,
+        200,
+        150
+       ],
+       "cara": "happy",
+       "size": 360,
+       "anim": "jump",
+       "t0": 0.0
+      }
+     ],
+     "props": [
+      {
+       "kind": "image",
+       "path": "logo_kuramente.png",
+       "x": 0.5,
+       "y": 430,
+       "w": 860,
+       "t0": 0.2
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 760,
+       "text": "SÍGUEME",
+       "font": 100,
+       "t0": 0.5
+      },
+      {
+       "kind": "label",
+       "x": 0.5,
+       "y": 880,
+       "text": "@kuramente.pe",
+       "font": 86,
+       "t0": 0.9
+      }
      ]
     }
    ]
@@ -1922,8 +2595,8 @@
   {
    "briefing": {
     "idea": "Tienes que dejar de pasar tus horarios por WhatsApp",
-    "estilo": "phone_mockup",
-    "momento": "Chat que se llena de horarios sueltos y página pública que lo reemplaza",
+    "estilo": "split",
+    "momento": "La tarjeta lista los horarios sueltos mientras el psicólogo teclea y luego la página los reemplaza",
     "voz": "Tercera",
     "duracion": "20-25 s",
     "guion_aprobado": true,
@@ -1933,7 +2606,7 @@
    "formato": "meme",
    "trend": "",
    "tema": "pasar horarios uno por uno mensajes sueltos plantillas link compartir reservar solo",
-   "estilo": "phone_mockup",
+   "estilo": "split",
    "marca": "kuramente",
    "cover_title": "Deja de pasar horarios por WhatsApp",
    "subtitles": true,
@@ -1959,8 +2632,60 @@
       "w"
      ]
     ],
-    "fondo": "azul",
-    "cara": "angry",
+    "escena_nueva": {
+     "layout": "split",
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "talk"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Horarios por\nWhatsApp",
+      "lineas": [
+       "Lunes 4 pm",
+       "¿Tienes otro?"
+      ],
+      "numero": "!"
+     }
+    },
     "tarjeta": {
      "tipo": "chat",
      "lineas": [
@@ -1972,38 +2697,66 @@
    },
    "scenes": [
     {
-     "bg": {
-      "proc": "city"
-     },
-     "stick": {
-      "actors": [
-       {
-        "x": 0.5,
-        "act": "type",
-        "face": "tired"
-       }
-      ],
-      "props": [
-       {
-        "kind": "chat",
-        "x": 0.5,
-        "y": 360,
-        "lines": [
-         "Lunes 4 pm",
-         "Martes 10 am",
-         "Jueves 6 pm",
-         "¿Tienes otro?"
-        ],
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "split",
      "say": "Tienes que dejar de pasar tus horarios por WhatsApp uno por uno.",
      "muestra": [
       "chat",
       "agenda",
       "personaje"
      ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "sad",
+         "anim": "talk"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "Horarios por\nWhatsApp",
+      "lineas": [
+       "Lunes 4 pm",
+       "Martes 10 am",
+       "Jueves 6 pm",
+       "¿Tienes otro?"
+      ],
+      "numero": "!"
+     },
      "sfx": [
       [
        0.05,
@@ -2028,52 +2781,61 @@
      ]
     },
     {
-     "bg": {
-      "proc": "sunrise"
-     },
-     "stick": {
-      "actors": [],
-      "props": [
-       {
-        "kind": "image",
-        "path": "logo_kuramente.png",
-        "x": 0.5,
-        "y": 430,
-        "w": 860,
-        "t0": 0.2
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 700,
-        "text": "SÍGUEME",
-        "font": 110,
-        "t0": 0.6
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 840,
-        "text": "@kuramente.pe",
-        "font": 90,
-        "t0": 0.9
-       },
-       {
-        "kind": "label",
-        "x": 0.5,
-        "y": 1000,
-        "text": "RESERVA SOLO",
-        "font": 80,
-        "t0": 0.2
-       }
-      ]
-     },
+     "estilo": "split",
      "say": "Tu paciente entra, ve tus horarios y reserva solo. Tú solo compartes un link. Pruébalo gratis catorce días y cuéntame cómo te va.",
      "muestra": [
-      "personaje",
       "reserva",
-      "agenda"
-     ]
+      "agenda",
+      "personaje"
+     ],
+     "top": {
+      "mundo": {
+       "cielo": "dia",
+       "suelo": "pasto",
+       "niebla": 0.25,
+       "camara": {
+        "desde": [
+         0,
+         3.0,
+         9
+        ],
+        "hacia": [
+         0,
+         2.6,
+         0
+        ],
+        "a_desde": [
+         0,
+         3.0,
+         7.4
+        ]
+       },
+       "personajes": [
+        {
+         "x": 0,
+         "z": 0.6,
+         "camisa": [
+          70,
+          150,
+          225
+         ],
+         "pelo": [
+          60,
+          40,
+          30
+         ],
+         "cara": "happy",
+         "anim": "wave"
+        }
+       ],
+       "objetos": []
+      }
+     },
+     "card": {
+      "titulo": "RESERVA SOLO\nUN SOLO LINK",
+      "lineas": [],
+      "imagen": "logo_kuramente.png"
+     }
     }
    ]
   },

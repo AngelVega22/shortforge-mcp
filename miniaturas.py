@@ -264,7 +264,17 @@ def _logo(img, path, cy):
 
 def crear(spec, out_png, base=""):
     pal = spec.get("fondo", "azul")
-    img = _fondo(pal)
+    e3d = spec.get("escena3d")
+    if e3d:  # fondo = fotograma real del mundo 3D (mismo arte que el video), sin cara de stickman
+        import mundo3d
+        fr = mundo3d.scene_fn(e3d, 0, 1.0)(1.0).convert("RGBA").resize((W * S, H * S), Image.LANCZOS)
+        sh = Image.new("RGBA", fr.size, (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        for yy in range(0, 1000 * S, 4):  # degradado oscuro arriba para que el titular se lea
+            sd.rectangle([0, yy, W * S, yy + 4], fill=(0, 0, 0, int(95 * (1 - yy / (1000 * S)))))
+        img = Image.alpha_composite(fr, sh)
+    else:
+        img = _fondo(pal)
     # titular (zona segura del perfil: y >= 250)
     y = 300 * S
     for txt, c in spec.get("lineas", []):
@@ -273,7 +283,8 @@ def crear(spec, out_png, base=""):
     # personaje grande abajo; tarjeta y flecha encima
     r = 300
     cy = max(1200, head_bottom + 330 + 70)
-    _personaje(img, spec.get("cara", "shock"), spec.get("camisa", (255, 214, 0) if pal != "naranja" else (30, 110, 200)), spec.get("anteojos", False), W * S // 2 + 150 * S, cy * S, r * S)
+    if not e3d:
+        _personaje(img, spec.get("cara", "shock"), spec.get("camisa", (255, 214, 0) if pal != "naranja" else (30, 110, 200)), spec.get("anteojos", False), W * S // 2 + 150 * S, cy * S, r * S)
     t = spec.get("tarjeta")
     if t:
         box = (40, cy - 60, 470, cy + 250) if t.get("tipo") != "chat" else (30, cy - 40, 560, cy + 190)
@@ -290,7 +301,7 @@ def crear(spec, out_png, base=""):
     logo = spec.get("logo")
     if logo and base and not os.path.isabs(logo):
         logo = os.path.join(base, logo)
-    _logo(img, logo, 1495)
+    _logo(img, logo, 1600 if e3d else 1495)
     out = img.convert("RGB").resize((W, H), Image.LANCZOS)
     out.save(out_png)
     grid = out_png[:-4] + "_grid.png"

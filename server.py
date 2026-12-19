@@ -1190,7 +1190,12 @@ def _voz_similar(heard, text):
     if not b:
         return 1.0
     m = sum(blk.size for blk in difflib.SequenceMatcher(None, a, b).get_matching_blocks())
-    return min(m / max(len(a), 1), m / len(b))  # penaliza lo que sobra (frase repetida) y lo que falta (palabra comida)
+    sc = min(m / max(len(a), 1), m / len(b))
+    bset = set(b)
+    extras = [x for x in a[:3] + a[-3:] if x not in bset]
+    if len(a) >= 4 and len(extras) >= 2:  # balbuceo al inicio o final del trozo ("Destomo va hasta que...")
+        sc = min(sc, 0.8)
+    return sc  # penaliza lo que sobra (frase repetida) y lo que falta (palabra comida)
 
 
 def _chunk_sim(w, sr, text):

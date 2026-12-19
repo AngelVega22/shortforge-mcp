@@ -41,8 +41,89 @@
       "w"
      ]
     ],
-    "fondo": "rojo",
-    "cara": "shock",
+    "escena3d": {
+     "mundo": {
+      "cielo": "noche",
+      "suelo": "calle",
+      "lluvia": true,
+      "niebla": 0.5,
+      "camara": {
+       "desde": [
+        0.3,
+        3.0,
+        8.6
+       ],
+       "hacia": [
+        0.7,
+        3.6,
+        0
+       ]
+      },
+      "personajes": [
+       {
+        "x": -0.1,
+        "z": 1.6,
+        "camisa": [
+         70,
+         150,
+         225
+        ],
+        "pelo": [
+         60,
+         40,
+         30
+        ],
+        "escala": 1.15,
+        "cara": "shock"
+       }
+      ],
+      "objetos": [
+       {
+        "tipo": "cartel",
+        "x": 3.4,
+        "z": -0.2,
+        "texto": "PROHIBIDO\nCONTESTAR\nWHATSAPP",
+        "sub": "DESPUÉS DE LAS 9 · ORDEN N.º 1984",
+        "gira": -12
+       },
+       {
+        "tipo": "edificio",
+        "x": -9,
+        "z": -14,
+        "size": [
+         9,
+         17,
+         6
+        ]
+       },
+       {
+        "tipo": "edificio",
+        "x": 7,
+        "z": -17,
+        "size": [
+         9,
+         21,
+         6
+        ],
+        "color": [
+         70,
+         50,
+         80
+        ]
+       },
+       {
+        "tipo": "farol",
+        "x": -4,
+        "z": -2
+       },
+       {
+        "tipo": "farol",
+        "x": 9,
+        "z": -3
+       }
+      ]
+     }
+    },
     "tarjeta": {
      "tipo": "chat",
      "lineas": [
@@ -194,7 +275,7 @@
     },
     {
      "estilo": "mundo3d",
-     "say": "Lo firmó el alcalde. Hay hasta un cartel.",
+     "say": "El alcalde lo firmó. Hasta puso un cartel.",
      "muestra": [
       "personaje"
      ],
@@ -495,8 +576,8 @@
       "camara": {
        "desde": [
         0.3,
-        2.3,
-        4.6
+        2.5,
+        6.2
        ],
        "hacia": [
         0,
@@ -670,7 +751,7 @@
     },
     {
      "estilo": "mundo3d",
-     "say": "Y no contesta. A la mañana, el paciente ya reservó con otro.",
+     "say": "Y no contesta. A la mañana, el paciente ya reservó con otro psicólogo.",
      "muestra": [
       "reserva",
       "personaje"
@@ -800,7 +881,7 @@
     },
     {
      "estilo": "mundo3d",
-     "say": "Hasta que Mateo puso una página con sus horarios. Ahora el paciente elige solo, y nadie rompe la ley.",
+     "say": "Entonces Mateo puso una página con sus horarios. Ahora el paciente elige solo, y nadie rompe la ley.",
      "muestra": [
       "reserva",
       "agenda"

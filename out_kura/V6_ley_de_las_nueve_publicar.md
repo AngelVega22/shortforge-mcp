@@ -4,7 +4,7 @@
 
 En este pueblo está prohibido contestar WhatsApp después de las nueve.
 
-Lo firmó el alcalde. Hay hasta un cartel. A las once y cuarenta y siete, a Mateo, el psicólogo, le escribe un paciente nuevo: Doctor, ¿tiene hora?
+El alcalde lo firmó. Hasta puso un cartel. A las once y cuarenta y siete, a Mateo, el psicólogo, le escribe un paciente nuevo: Doctor, ¿tiene hora?
 
 Y cuéntame: ¿a qué hora te escriben a ti?
 

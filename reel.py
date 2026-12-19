@@ -187,6 +187,8 @@ def build(spec, folder):
         kw["caption_style"] = {"words_per_line": 1, "size": 150, "y": 1330, **(spec.get("caption_style") or {})}
     elif spec.get("caption_style"):
         kw["caption_style"] = spec["caption_style"]
+    if spec.get("sfx_eventos"):  # [[segundos, "grito"|"jadeo"|"hus"|"boom"|...]] mezclados con el volumen sfx_volume
+        kw["sfx_events"] = [tuple(e) for e in spec["sfx_eventos"]]
     if spec.get("voice_sample"):
         kw["voice_sample"] = spec["voice_sample"]
     if spec.get("voice_file"):

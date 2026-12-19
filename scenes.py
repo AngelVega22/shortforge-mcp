@@ -588,6 +588,25 @@ def sfx_wave(name):
     elif name == "boom":
         t = np.arange(int(SR * 0.5)) / SR
         w = np.sin(2 * math.pi * (95 * np.exp(-t * 4) + 30) * t) * np.exp(-t * 7) * 1.0
+    elif name == "grito":  # grito de susto sintetizado (sin APIs): tono que sube y baja, vibrato, formantes de 'a' y distorsion
+        n = int(SR * 1.05)
+        t = np.arange(n) / SR
+        f0 = 480 + 520 * np.sin(np.pi * np.minimum(t / 0.55, 1.0)) ** 0.8 - 160 * np.clip((t - 0.55) / 0.5, 0, 1)
+        f0 = f0 + 28 * np.sin(2 * math.pi * 6.5 * t) * np.clip(t / 0.3, 0, 1)
+        ph = 2 * math.pi * np.cumsum(f0) / SR
+        w = np.zeros(n)
+        for h in range(1, 16):
+            fh = f0 * h
+            form = 1.0 * np.exp(-((fh - 850) / 350) ** 2) + 0.7 * np.exp(-((fh - 1350) / 450) ** 2) + 0.35 * np.exp(-((fh - 2900) / 700) ** 2)
+            w += np.sin(h * ph) * form / h ** 0.35
+        w = w / max(1e-6, np.abs(w).max())
+        w += 0.22 * _lp(rs.uniform(-1, 1, n), np.full(n, 0.5)) * np.clip(f0 / 1000, 0.3, 1)  # aire/aspereza
+        env = np.minimum(t / 0.03, 1.0) * np.exp(-np.clip(t - 0.6, 0, None) * 5.0)
+        w = np.tanh(w * 2.4) * env
+    elif name == "jadeo":  # inhalacion rapida de susto
+        n = int(SR * 0.32)
+        env = np.sin(np.linspace(0, math.pi, n)) ** 0.8
+        w = _lp(rs.uniform(-1, 1, n), np.linspace(0.08, 0.35, n)) * env * 3.0
     else:
         w = A.tone(800, 0.05)
     _SFX[name] = w

@@ -451,7 +451,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
                   language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
                   director_check: bool = True, sfx_volume: float = 0.15,
-                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True, voice_pause: float = 0.22, cover_title: str = "", caption_style: dict = None) -> dict:
+                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True, voice_pause: float = 0.22, cover_title: str = "", caption_style: dict = None, sfx_events: list = None) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -591,7 +591,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
     out = os.path.join(folder, name)
     res = engine.render({"clips": tl, "transition": preset["transition"], "transition_dur": tdur,
                          "voice": voice if has_voice else None, "script": script if subtitles else None, "words": words if subtitles else None,
-                         "music": music or None, "music_volume": music_volume, "sfx_volume": sfx_volume, "sfx_events": sfx_ev, "texts": texts,
+                         "music": music or None, "music_volume": music_volume, "sfx_volume": sfx_volume, "sfx_events": sfx_ev + [tuple(e) for e in (sfx_events or [])], "texts": texts,
                          "caption_style": cap, "out": out})
     _mark(out)
     d = res["duration"]

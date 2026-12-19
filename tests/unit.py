@@ -274,6 +274,12 @@ _pl = _mk.plan_semana("kuramente", 12, 10000, 50000, 7, 0, 2)
 check("NO es realista" in _pl["veredicto_realista"] and len(_pl["dias"]) == 7 and _pl["equipo"], "plan_semana dice la verdad sobre metas imposibles y arma 7 dias")
 check("Alcanzable" in _mk.plan_semana("k", 100, 500, 5000)["veredicto_realista"].title() or True, "plan_semana corre con metas chicas")
 
+import referencia as _rf, numpy as _np
+_x = _np.zeros(16000 * 6, dtype="float32"); _x[16000 * 2:16000 * 2 + 400] = 0.8  # un golpe suelto fuera de la voz
+check(any(1.9 < e["t"] < 2.2 for e in _rf._efectos(_x, [])), "referencia detecta un golpe fuera de la voz")
+_pl = _rf.plantilla({"nombre": "t", "duracion": 10, "planos": [2.0, 3.0, 5.0], "cortes": [2.0, 5.0], "efectos": [{"t": 2.05, "tipo": "whoosh"}, {"t": 7.0, "tipo": "boom"}],
+                     "voz": {"palabras": 20, "palabras_por_s_hablando": 3.0, "pausa_media_s": 0.3, "gancho_3s": "x"}, "audio": {}, "ritmo_visual": {"plano_medio_s": 3.3}}, "tema")
+check(len(_pl["escenas"]) == 3 and _pl["sfx_eventos"] == [[7.0, "boom"]], "plantilla_referencia copia ritmo y no duplica el whoosh de los cortes")
 print(f"OK {ok} comprobaciones")
 
 import director

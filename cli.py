@@ -22,6 +22,10 @@ def main():
     vv = sub.add_parser("ver", help="inspecciona un video localmente: hoja de fotogramas, espectrograma, transcripcion, ruidos, LUFS (sin APIs)")
     vv.add_argument("video")
     sub.add_parser("catalogo", help="fondos, musica y libreria disponibles para reels")
+    an = sub.add_parser("analizar", help="analiza un video de referencia (ritmo, voz, sonidos) y guarda su ficha")
+    an.add_argument("video"); an.add_argument("--nombre", default="")
+    pl = sub.add_parser("plantilla", help="esqueleto de spec con el ritmo de una referencia ya analizada")
+    pl.add_argument("nombre"); pl.add_argument("tema"); pl.add_argument("--marca", default="kuramente")
     vv = sub.add_parser("validar", help="valida un spec de reel SIN renderizar (briefing, historial, director, stock)")
     vv.add_argument("spec")
     o = sub.add_parser("opciones", help="galeria de ideas sin repetir: ganchos, trends o educativos")
@@ -55,6 +59,14 @@ def main():
     elif a.cmd == "ver":
         import inspeccion
         print(json.dumps(inspeccion.inspeccionar(os.path.abspath(a.video)), indent=2, ensure_ascii=False, default=str))
+    elif a.cmd == "analizar":
+        import referencia
+        f = referencia.analizar(a.video, a.nombre or None)
+        f.pop("palabras", None)
+        print(json.dumps(f, indent=1, ensure_ascii=False))
+    elif a.cmd == "plantilla":
+        import referencia
+        print(json.dumps(referencia.plantilla(a.nombre, a.tema, a.marca), indent=1, ensure_ascii=False))
     elif a.cmd == "validar":
         import reel
         d = json.load(open(a.spec, encoding="utf-8"))

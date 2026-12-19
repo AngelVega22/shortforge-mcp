@@ -711,6 +711,27 @@ def validar_reel(spec: dict, folder: str = "") -> dict:
     return reel.validar(spec, _folder(folder))
 
 
+@mcp.tool()
+def analizar_referencia(video: str, nombre: str = "", umbral_corte: float = 0.1) -> dict:
+    """ANALIZADOR DE VIDEOS DE REFERENCIA (local, sin APIs). Saca la ficha de un video que el usuario te pasa: cortes y ritmo visual, transcripcion con tiempos,
+    palabras por segundo, pausas, gancho de los primeros 3 s, sonoridad, BPM y volumen de la musica, efectos (boom/whoosh/ding) con su tiempo, paleta por plano,
+    hoja de fotogramas (abrela con Read) y el tramo de voz mas limpio (`voz_ref.wav`). Se guarda en referencias/<nombre>/. Luego usa plantilla_referencia
+    para generar OTRA version con un tema nuevo. La muestra de voz solo se usa para clonar si la voz es del usuario o tiene permiso de su dueno."""
+    import referencia
+    f = referencia.analizar(video, nombre or None, umbral_corte)
+    f.pop("palabras", None)
+    return f
+
+
+@mcp.tool()
+def plantilla_referencia(nombre: str, tema: str, marca: str = "kuramente", estilo: str = "stick") -> dict:
+    """Esqueleto de spec que copia el RITMO de una referencia ya analizada (duracion y nº de palabras por escena, efectos con su tiempo, volumen de musica,
+    pausas, subtitulos de una palabra si el original es rapido) con un TEMA NUEVO. Despues: preguntas al usuario (tema, estilo, voz), escribe los `say`,
+    apruebalos, validar_reel y make_reel. Copia estructura y estilo, nunca el guion ni las imagenes del original."""
+    import referencia
+    return referencia.plantilla(nombre, tema, marca, estilo)
+
+
 @mcp.prompt()
 def nuevo_video(marca: str = "kuramente", cantidad: int = 1) -> str:
     """Flujo completo para crear videos nuevos con todas las mejoras del MCP."""

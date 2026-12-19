@@ -1,0 +1,363 @@
+{
+ "nombre": "prueba_v7",
+ "origen": "ref_test.mp4",
+ "duracion": 16.4,
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 30.0,
+ "cortes": [
+  2.43,
+  4.1,
+  7.4,
+  9.37,
+  13.47
+ ],
+ "planos": [
+  2.43,
+  1.67,
+  3.3,
+  1.97,
+  4.1,
+  2.93
+ ],
+ "ritmo_visual": {
+  "n_planos": 6,
+  "plano_medio_s": 2.73,
+  "plano_corto_s": 1.67,
+  "cortes_por_10s": 3.0
+ },
+ "voz": {
+  "palabras": 51,
+  "palabras_por_s": 3.11,
+  "palabras_por_s_hablando": 3.88,
+  "pausa_media_s": 0.62,
+  "pausas_largas": 2,
+  "gancho_3s": "tienes que dejar de contestar a las 3 de la mañana. Mateo",
+  "texto": "tienes que dejar de contestar a las 3 de la mañana. Mateo lo aprendió gritando, su celular decía escribiendo y él ya pensaba en una urgencia, era un paciente pidiendo hora. Ahora Mateo tiene una página con horarios y la gente reserva sola. Cuéntame a qué hora te escriben a ti."
+ },
+ "palabras": [
+  {
+   "w": "tienes",
+   "s": 0.0,
+   "e": 0.2
+  },
+  {
+   "w": "que",
+   "s": 0.2,
+   "e": 0.36
+  },
+  {
+   "w": "dejar",
+   "s": 0.36,
+   "e": 0.62
+  },
+  {
+   "w": "de",
+   "s": 0.62,
+   "e": 0.72
+  },
+  {
+   "w": "contestar",
+   "s": 0.72,
+   "e": 1.2
+  },
+  {
+   "w": "a",
+   "s": 1.2,
+   "e": 1.28
+  },
+  {
+   "w": "las",
+   "s": 1.28,
+   "e": 1.42
+  },
+  {
+   "w": "3",
+   "s": 1.42,
+   "e": 1.64
+  },
+  {
+   "w": "de",
+   "s": 1.64,
+   "e": 1.78
+  },
+  {
+   "w": "la",
+   "s": 1.78,
+   "e": 1.88
+  },
+  {
+   "w": "mañana.",
+   "s": 1.88,
+   "e": 2.22
+  },
+  {
+   "w": "Mateo",
+   "s": 2.56,
+   "e": 3.04
+  },
+  {
+   "w": "lo",
+   "s": 3.04,
+   "e": 3.24
+  },
+  {
+   "w": "aprendió",
+   "s": 3.24,
+   "e": 3.56
+  },
+  {
+   "w": "gritando,",
+   "s": 3.56,
+   "e": 4.04
+  },
+  {
+   "w": "su",
+   "s": 4.22,
+   "e": 4.3
+  },
+  {
+   "w": "celular",
+   "s": 4.3,
+   "e": 4.66
+  },
+  {
+   "w": "decía",
+   "s": 4.66,
+   "e": 4.98
+  },
+  {
+   "w": "escribiendo",
+   "s": 4.98,
+   "e": 5.66
+  },
+  {
+   "w": "y",
+   "s": 5.66,
+   "e": 5.94
+  },
+  {
+   "w": "él",
+   "s": 5.94,
+   "e": 6.12
+  },
+  {
+   "w": "ya",
+   "s": 6.12,
+   "e": 6.3
+  },
+  {
+   "w": "pensaba",
+   "s": 6.3,
+   "e": 6.72
+  },
+  {
+   "w": "en",
+   "s": 6.72,
+   "e": 6.82
+  },
+  {
+   "w": "una",
+   "s": 6.82,
+   "e": 6.88
+  },
+  {
+   "w": "urgencia,",
+   "s": 6.88,
+   "e": 7.42
+  },
+  {
+   "w": "era",
+   "s": 7.52,
+   "e": 7.64
+  },
+  {
+   "w": "un",
+   "s": 7.64,
+   "e": 7.7
+  },
+  {
+   "w": "paciente",
+   "s": 7.7,
+   "e": 8.06
+  },
+  {
+   "w": "pidiendo",
+   "s": 8.06,
+   "e": 8.48
+  },
+  {
+   "w": "hora.",
+   "s": 8.48,
+   "e": 8.66
+  },
+  {
+   "w": "Ahora",
+   "s": 9.52,
+   "e": 9.68
+  },
+  {
+   "w": "Mateo",
+   "s": 9.68,
+   "e": 10.2
+  },
+  {
+   "w": "tiene",
+   "s": 10.2,
+   "e": 10.38
+  },
+  {
+   "w": "una",
+   "s": 10.38,
+   "e": 10.54
+  },
+  {
+   "w": "página",
+   "s": 10.54,
+   "e": 10.78
+  },
+  {
+   "w": "con",
+   "s": 10.78,
+   "e": 11.06
+  },
+  {
+   "w": "horarios",
+   "s": 11.06,
+   "e": 11.44
+  },
+  {
+   "w": "y",
+   "s": 11.44,
+   "e": 11.86
+  },
+  {
+   "w": "la",
+   "s": 11.86,
+   "e": 11.98
+  },
+  {
+   "w": "gente",
+   "s": 11.98,
+   "e": 12.22
+  },
+  {
+   "w": "reserva",
+   "s": 12.22,
+   "e": 12.8
+  },
+  {
+   "w": "sola.",
+   "s": 12.8,
+   "e": 13.08
+  },
+  {
+   "w": "Cuéntame",
+   "s": 13.74,
+   "e": 14.1
+  },
+  {
+   "w": "a",
+   "s": 14.1,
+   "e": 14.36
+  },
+  {
+   "w": "qué",
+   "s": 14.36,
+   "e": 14.44
+  },
+  {
+   "w": "hora",
+   "s": 14.44,
+   "e": 14.56
+  },
+  {
+   "w": "te",
+   "s": 14.56,
+   "e": 14.68
+  },
+  {
+   "w": "escriben",
+   "s": 14.68,
+   "e": 15.04
+  },
+  {
+   "w": "a",
+   "s": 15.04,
+   "e": 15.16
+  },
+  {
+   "w": "ti.",
+   "s": 15.16,
+   "e": 15.3
+  }
+ ],
+ "audio": {
+  "lufs": -15.9,
+  "bpm": 187.5,
+  "bpm_confianza": 0.15,
+  "musica_vs_voz_db": -8.5,
+  "musica_volume_sugerido": 0.15
+ },
+ "efectos": [
+  {
+   "t": 2.52,
+   "tipo": "whoosh",
+   "fuerza": 3.2
+  },
+  {
+   "t": 4.14,
+   "tipo": "whoosh",
+   "fuerza": 4.4
+  },
+  {
+   "t": 9.05,
+   "tipo": "boom",
+   "fuerza": 3.3
+  },
+  {
+   "t": 13.5,
+   "tipo": "whoosh",
+   "fuerza": 3.4
+  }
+ ],
+ "paleta_por_plano": [
+  [
+   61,
+   49,
+   87
+  ],
+  [
+   58,
+   49,
+   85
+  ],
+  [
+   64,
+   56,
+   94
+  ],
+  [
+   65,
+   56,
+   91
+  ],
+  [
+   114,
+   164,
+   162
+  ],
+  [
+   63,
+   52,
+   82
+  ]
+ ],
+ "hoja": "/home/user/shortforge-mcp/referencias/prueba_v7/hoja.png",
+ "voz_ref": {
+  "archivo": "/home/user/shortforge-mcp/referencias/prueba_v7/voz_ref.wav",
+  "desde": 0.0,
+  "hasta": 8.66,
+  "aviso": "Usala para clonar SOLO si la voz es tuya o tienes permiso de su dueno."
+ }
+}

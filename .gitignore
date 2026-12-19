@@ -43,3 +43,8 @@ out_hus2/stock/
 out_hus2/*.wav
 out_nuevos/stock/
 out_nuevos/*.wav
+
+# referencias: la voz sacada de videos de terceros nunca se sube
+referencias/*/voz_ref.wav
+referencias/**/*.wav
+referencias/**/*.mp4

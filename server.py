@@ -451,7 +451,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
                   music_volume: float = 0.15, cta: str = "", name: str = "mezcla_01.mp4",
                   language: str = "es", voice_pitch: float = 0.0, voice_speed: float = 1.0,
                   director_check: bool = True, sfx_volume: float = 0.15,
-                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True, voice_pause: float = 0.22, cover_title: str = "") -> dict:
+                  voice_exaggeration: float = 0.5, voice_cfg: float = 0.5, subtitles: bool = True, voice_pause: float = 0.22, cover_title: str = "", caption_style: dict = None) -> dict:
     """MEZCLA tus videos con escenas generadas y animaciones en el orden que quieras.
 
     segments: lista en orden, cada elemento uno de:
@@ -587,6 +587,7 @@ def compose_video(segments: list, folder: str = "", script: str = "", title: str
         music, skipped_music = _pick_music([a for a in _scan(folder)[2]], language)
     cap = dict(preset["caption"])
     cap.update({"theme": theme, "progress": True, "y": 1480})
+    cap.update(caption_style or {})  # p. ej. una palabra a la vez, grande (estilo de los reels que si tienen vistas)
     out = os.path.join(folder, name)
     res = engine.render({"clips": tl, "transition": preset["transition"], "transition_dur": tdur,
                          "voice": voice if has_voice else None, "script": script if subtitles else None, "words": words if subtitles else None,
@@ -735,6 +736,22 @@ def opciones_video(tipo: str = "ganchos", marca: str = "", n: int = 4, incluir_u
                 "regla": "Ofrece estas opciones al usuario con AskUserQuestion (formato -> idea concreta -> voz). No elijas tu solo."}
     except ValueError as e:
         return {"error": str(e)}
+
+
+@mcp.tool()
+def brief_guion(marca: str = "kuramente", idea: str = "", estilo: str = "stick", duracion_s: int = 35) -> dict:
+    """Material para ESCRIBIR BIEN el guion de un video: reglas de redaccion hablada, antipatrones de folleto, ejemplo malo/bueno, datos verificados de la marca,
+    palabras objetivo. Luego escribe 3 borradores distintos, pasalos por guion_checklist y muestralos COMPLETOS al usuario para que apruebe uno antes de renderizar."""
+    import galeria
+    return galeria.brief_guion(marca, idea, estilo, duracion_s)
+
+
+@mcp.tool()
+def guion_checklist(guion: str, marca: str = "Kuramente") -> dict:
+    """Revisa un guion con metricas objetivas: gancho (max 12 palabras), ritmo hablado, frases de folleto, lista de funciones, escena concreta (hora/dialogo/nombre),
+    marca solo al final, siglas que la voz lee mal y cierre con accion. Devuelve puntaje 0-100 y avisos; corrige hasta ok (>=70) antes de mostrarselo al usuario."""
+    import galeria
+    return galeria.guion_checklist(guion, marca)
 
 
 @mcp.tool()
@@ -1137,6 +1154,51 @@ def _chunk_cache(c, ref, language, ex, cfg):
     return os.path.join(os.path.expanduser("~"), ".shortforge", "voicecache", "chunks", h.hexdigest() + ".pt")
 
 
+_NUMW = set("cero uno una un dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos trescientos cuatrocientos quinientos mil primero segundo tercero cuarto quinto por ciento".split())
+_MARCA = {"kuramente": "marca", "curamente": "marca", "concuramente": "marca", "incuramente": "marca", "bon": "marca", "bun": "marca", "von": "marca", "digital": "", "puntocom": "", "com": "", "punto": ""}
+
+
+def _norm_words(t):
+    import re
+    import unicodedata
+    t = unicodedata.normalize("NFD", (t or "").lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    out = []
+    for w in re.findall(r"[a-z0-9]+", t):
+        if w.isdigit() or w in _NUMW:
+            continue  # Whisper escribe 14 y el texto dice catorce: no se comparan los numeros
+        w = _MARCA.get(w, w)
+        if w:
+            out.append(w)
+    return out
+
+
+def _voz_similar(heard, text):
+    """0..1: cuanto de lo que se OYO (Whisper) coincide con lo que se queria decir (detecta frases repetidas, palabras comidas o mal dichas)."""
+    import difflib
+    a, b = _norm_words(heard), _norm_words(text)
+    if not b:
+        return 1.0
+    m = sum(blk.size for blk in difflib.SequenceMatcher(None, a, b).get_matching_blocks())
+    return min(m / max(len(a), 1), m / len(b))  # penaliza lo que sobra (frase repetida) y lo que falta (palabra comida)
+
+
+def _chunk_sim(w, sr, text):
+    """Transcribe el trozo de voz recien generado (Whisper 'small', cargado una vez) y lo compara con el texto. 1.0 si no se puede verificar."""
+    if os.environ.get("SHORTFORGE_VERIFY", "1") == "0":
+        return 1.0
+    try:
+        import torchaudio as ta
+        fw = _ensure("faster_whisper", "faster-whisper")
+        if ("w", "small") not in _TTS:
+            _TTS[("w", "small")] = fw.WhisperModel("small", compute_type="int8")
+        a16 = ta.functional.resample(w, sr, 16000).squeeze(0).numpy().astype("float32")
+        segs, _ = _TTS[("w", "small")].transcribe(a16, language="es", word_timestamps=False)
+        return _voz_similar(" ".join(sg.text for sg in segs), text)
+    except Exception:
+        return 1.0
+
+
 def _voice_cache_path(text, ref, language, engine_name, clean_ref, clean_level, polish, ex, cfg, pause=0.22):
     import hashlib
     try:
@@ -1302,14 +1364,16 @@ def generate_voice(text: str, out: str = "", reference_voice: str = "", language
                     except Exception:
                         best = None
                 if best is None:
-                    for attempt in range(3):  # reintenta con otra semilla si el final se corta o si el modelo balbucea de mas
+                    for attempt in range(4):  # reintenta con otra semilla si el final se corta o si el modelo balbucea de mas
                         torch.manual_seed(1234 + attempt * 17)
                         w = model.generate(c, language_id=language, audio_prompt_path=reference_voice,
                                            exaggeration=ex, cfg_weight=cfg_weight).reshape(1, -1).cpu()
                         score = _voice_badness(w, model.sr, c)
+                        sim = _chunk_sim(w, model.sr, c) if score < 1.5 else 0.0  # verificacion automatica: lo que se oye = lo que se escribio
+                        score += (1.0 - sim) * 4.0
                         if best is None or score < best[1]:
                             best = (w, score)
-                        if score < 1:
+                        if score < 1 and sim >= 0.85:
                             break
                     try:
                         os.makedirs(os.path.dirname(cp), exist_ok=True)

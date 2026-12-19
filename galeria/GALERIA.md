@@ -27,7 +27,7 @@ Fuentes: https://metricool.com/viral-video-hooks/, https://metricool.com/es/hook
 - **Si eres X y todavia...** — `Si eres [publico] y todavia [mala practica], esto es para ti`  _(usado en 1 video(s); reutilizable con otro tema)_
   - kuramente: "Si eres psicologo y todavia agendas por WhatsApp, esto es para ti"
   - bundigital: "Si eres emprendedor y todavia no apareces en Google, esto es para ti"
-- **3 senales de que...** — `3 senales de que [problema]`
+- **3 senales de que...** — `3 senales de que [problema]`  _(usado en 1 video(s))_
   - kuramente: "3 senales de que tu agenda te esta costando pacientes"
   - bundigital: "3 senales de que tu negocio es un secreto"
 - **Mito vs verdad** — `Mito: [creencia]. Verdad: [dato]`  _(usado en 1 video(s))_
@@ -93,7 +93,7 @@ Fuentes: https://metricool.com/viral-video-hooks/, https://metricool.com/es/hook
 - **Losing our baby faces together (crecer juntos)** — rising (+100 % semana, 411 creadores)
   - Que es: Montaje que muestra como cambiaron ustedes con los años, con audio sentimental.
   - Como adaptarlo: Como crecio un consultorio/negocio: de cuaderno y WhatsApp a agenda y pagina.
-- **Tell me baby do you recognize me (glow up)** — fresh (388 creadores)
+- **Tell me baby do you recognize me (glow up)** — fresh (388 creadores)  _(usado en 1 video(s))_
   - Que es: Serie de antes/despues de una transformacion con un audio especifico.
   - Como adaptarlo: Antes/despues de la agenda o de la pagina web del negocio.
 - **Eye trend acting challenge** — fresh (217x semana)
@@ -119,6 +119,8 @@ Fuentes: https://metricool.com/viral-video-hooks/, https://metricool.com/es/hook
 
 - **Stickman + graficos (lo que mas hemos usado)** (`stick`) — Humor y problemas cotidianos; el personaje reacciona y senala tarjetas (chat, pasos, flujo, barras).
   - Momentos sugeridos: El personaje se asusta al ver el chat y senala la tarjeta / Dialogo entre dos personajes con globos de texto / El personaje salta de alegria cuando aparece la solucion
+- **Mundo 3D de bloques (estilo Roblox / low-poly) con personajes que actuan** (`mundo3d`) — Mini-historias absurdas con personajes de bloques en un pueblo/calle (carteles, edificios, camara que se mueve, lluvia o nieve) y subtitulos de UNA palabra: el estilo de los reels de referencia con 12-35 mil likes.
+  - Momentos sugeridos: Plano general del pueblo con un cartel absurdo y la camara avanzando / Personajes que caminan, saludan o se asustan segun la voz / Objeto gigante que aparece y todos reaccionan (camara que sube)
 - **Video de stock real + texto cinetico (sin personaje)** (`stock_cinetico`) — Listas ('3 senales...'), frases y datos: se ve mas 'real' y distinto al stickman. Pixabay busca el clip por palabras.
   - Momentos sugeridos: Cada palabra clave se resalta en amarillo sobre video real / Lista que va apareciendo una por una con numeros grandes / Cierre con el logo sobre un clip real de consultorio/laptop
 - **Videojuego retro (niveles y enemigos)** (`pixel_game`) — Humor: cada problema es un enemigo de un nivel ('NIVEL 1: EL PACIENTE DE LAS 11 PM'). Muy distinto visualmente.
@@ -140,7 +142,7 @@ Fuentes: https://metricool.com/viral-video-hooks/, https://metricool.com/es/hook
 - **Infografia animada (pasos, flujo, barras, sellos) sin personaje** (`infografia`) — Datos y procesos claros; cuida que cada numero sea verdadero.
   - Momentos sugeridos: Pasos que aparecen con numeros y se resaltan al nombrarlos / Barras que crecen con datos verificados / Flujo con flechas que termina en el resultado verde
 
-Lo que falta construir: Pizarra con trazos dibujados en vivo (draw-on); Pantalla dividida antes/despues (wipe); Avatar/persona real hablando (no hay modelo local gratis); Texto-a-video generativo (requiere API de pago; descartado: 'sin APIs'); Capturas REALES de la app logueada (las debe enviar el usuario)
+Lo que falta construir: Pizarra con trazos dibujados en vivo (draw-on); Pantalla dividida antes/despues (wipe); Texto-a-video generativo (requiere API de pago; descartado: 'sin APIs'); Capturas REALES de la app logueada (las debe enviar el usuario); Blobs planos con fondo crema y titulo a mano (estilo 'signos del zodiaco'); Cuarto en pixel-art con barra de vida y personaje meme; Pantalla dividida: mundo 3D arriba + tarjeta educativa abajo (estilo 'codigo callejero'); Sincronia de labios (la boca se mueve con la voz)
 
 
 ## Educativos: kuramente
@@ -161,9 +163,9 @@ Lo que falta construir: Pizarra con trazos dibujados en vivo (draw-on); Pantalla
   - Dato: Asistente de pre-reserva en la pagina publica: responde dudas y deja una solicitud; el profesional siempre acepta o rechaza.
 - **Marketing con IA para tu consulta (posts, resenas, newsletter)**
   - Dato: Marketing con IA con la clave propia del profesional (Claude o Gemini).
-- **Insignia Verificado para psicologos colegiados**
+- **Insignia Verificado para psicologos colegiados**  _(ya usado: V5_insignia_verificado.mp4)_
   - Dato: Insignia 'Verificado' para psicologos colegiados, revisada por un admin.
-- **Plan Studio: equipos con roles y reserva por profesional**
+- **Plan Studio: equipos con roles y reserva por profesional**  _(ya usado: V4_plan_studio_equipo.mp4)_
   - Dato: Studio: equipos con roles y reserva por profesional.
 - **Programa de referidos: gana el 10 % (oferta Navidad hasta el 25-dic)**  _(ya usado: R1_referidos_10.mp4)_
   - Dato: 10 % de cada pago de plan del referido, 14 dias de Starter gratis para el colega, pago al juntar S/ 30. Ver R2.

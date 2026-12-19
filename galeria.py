@@ -111,6 +111,8 @@ def preguntas(marca="", tipo_idea="ganchos", tema="", n_video=1, estilo_anterior
         {"header": "Animación", "pregunta": "¿Con qué estilo de animación? (variado, distinto al anterior)", "opciones": animq},
         {"header": "Qué hace", "pregunta": "¿Qué debe HACER la animación? (depende del estilo elegido: ver `momentos` de cada estilo)", "opciones": moments or [{"label": "Que lo decida el productor", "description": "Sugerir yo el momento clave"}]},
         {"header": "Voz y extras", "pregunta": "¿Con qué voz, duración y música?", "opciones": [{"label": "Tercera, 35 s", "description": "voice/muestra_3.wav"}, {"label": "Grave, 35 s", "description": "voice/muestra_grave.wav"}, {"label": "Primera, 35 s", "description": "voice/muestra.wav"}]}],
+        "fase_2_guion": "DESPUES de estas 4 respuestas: llama brief_guion, escribe 3 BORRADORES distintos, pasalos por guion_checklist (>=70) y muestralos COMPLETOS con AskUserQuestion (Aprobar A / B / C / Quiero cambios). Solo con guion aprobado pon briefing.guion_aprobado=true.",
+        "tiempo": "Avisa al usuario el tiempo estimado (validar_reel.tiempo_estimado_min) antes de renderizar; propon videos de 30 s: cuestan la mitad.",
         "regla": "Lanza estas preguntas con AskUserQuestion ANTES de cada video; si el usuario ya contesto algo, no lo repitas. Tras elegir el estilo, pregunta/sugiere el 'momentos' de ESE estilo."}
 
 
@@ -148,3 +150,68 @@ def a_markdown():
 if __name__ == "__main__":
     open(os.path.join(HERE, "galeria", "GALERIA.md"), "w", encoding="utf-8").write(a_markdown())
     print("galeria/GALERIA.md actualizado")
+
+
+def guion_checklist(guion, marca="Kuramente"):
+    """Revisa un guion con metricas objetivas (no reemplaza criterio humano): gancho, ritmo, jerga de folleto, lista de funciones, escena concreta,
+    marca solo al final, siglas que la voz lee mal, cierre. Devuelve {puntaje 0-100, ok, avisos, metricas}."""
+    import re
+    R = cargar().get("guion", {})
+    txt = " ".join((guion or "").split())
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", txt) if s.strip()]
+    nrm = H._norm(txt)
+    avisos, pts = [], 100
+    hook = len(sents[0].split()) if sents else 0
+    if hook > 14:
+        avisos.append(f"El gancho tiene {hook} palabras (max 12): acortalo."); pts -= 12
+    lens = [len(s.split()) for s in sents]
+    prom = sum(lens) / max(len(lens), 1)
+    if prom > 14:
+        avisos.append(f"Oraciones largas (promedio {prom:.0f} palabras): suena a texto escrito, no hablado."); pts -= 12
+    larg = [l for l in lens if l > 20]
+    if larg:
+        avisos.append(f"{len(larg)} oracion(es) de mas de 20 palabras: partelas."); pts -= 6 * len(larg)
+    bad = [p for p in R.get("antipatrones", []) if H._norm(p) in nrm]
+    if bad:
+        avisos.append("Frases de folleto/relleno: " + ", ".join(bad)); pts -= 8 * len(bad)
+    funcs = set(R.get("palabras_funcion", []))
+    for s in sents:
+        n = len({w for w in H._words(s)} & funcs)
+        if n >= 3:
+            avisos.append(f"Lista de funciones en una sola frase ('{s[:60]}...'): cuenta UNA funcion con una escena."); pts -= 12
+            break
+    conc = len(re.findall(r"\d{1,2}[:.]\d{2}|[\"'«¿]|\b(doctora|doctor|senora|senor|don|dona)\b", txt, flags=re.I)) + len(re.findall(r"\b[A-Z][a-z]{3,}\b", " ".join(s.split(" ", 1)[1] if " " in s else "" for s in sents)))
+    if conc == 0:
+        avisos.append("No hay escena concreta (hora, dialogo literal, nombre propio): se siente generico."); pts -= 15
+    mq = H._norm(marca)
+    pos = [m.start() / max(len(nrm), 1) for m in re.finditer(re.escape(mq), nrm)] if mq else []
+    if any(p < 0.6 for p in pos):
+        avisos.append("La marca aparece antes del 60 % del guion: deja que primero duela el problema."); pts -= 10
+    if len(pos) > 2:
+        avisos.append("La marca se nombra mas de 2 veces."); pts -= 6
+    siglas = sorted(set(re.findall(r"\b[A-Z]{2,}[A-Za-z0-9-]*\b", txt)) - {"OK"})
+    if siglas:
+        avisos.append("Siglas que la voz puede leer mal: " + ", ".join(siglas) + " (escribelas como se dicen o evitalas)."); pts -= 6
+    cnt = {}
+    for w in H._words(txt):
+        if len(w) > 4 and w not in H.STOP:
+            cnt[w] = cnt.get(w, 0) + 1
+    rep = [w for w, c in cnt.items() if c >= 4]
+    if rep:
+        avisos.append("Palabras repetidas 4+ veces: " + ", ".join(rep)); pts -= 5 * len(rep)
+    if sents and not re.search(r"(sigue|sigueme|comenta|cuentame|prueba|entra|guarda|comparte|escribe)", H._norm(sents[-1] + " " + (sents[-2] if len(sents) > 1 else ""))):
+        avisos.append("Falta un cierre con accion (sigueme / comenta / prueba)."); pts -= 8
+    pts = max(0, min(100, pts))
+    return {"puntaje": pts, "ok": pts >= 70, "avisos": avisos,
+            "metricas": {"palabras": len(txt.split()), "oraciones": len(sents), "gancho_palabras": hook, "promedio_palabras_por_oracion": round(prom, 1)}}
+
+
+def brief_guion(marca="kuramente", idea="", estilo="stick", duracion_s=35):
+    """Lo que hace falta para ESCRIBIR BIEN un guion: reglas, antipatrones, ejemplo malo/bueno, datos verificados de la marca y el estilo de animacion."""
+    G = cargar()
+    datos = [e["dato"] for e in G.get("educativos", []) if e.get("marca") == marca and "VERIFICAR" not in e["nombre"]]
+    est = next((a for a in G.get("animaciones", []) if a["id"] == estilo), {})
+    return {"idea": idea, "palabras_objetivo": int(duracion_s * 2.4), "estilo": est.get("nombre", estilo), "como_se_ve": est.get("cuando", ""),
+            "reglas": G.get("guion", {}).get("reglas", []), "evita": G.get("guion", {}).get("antipatrones", []),
+            "ejemplo_malo": G.get("guion", {}).get("ejemplo_malo"), "ejemplo_bueno": G.get("guion", {}).get("ejemplo_bueno"),
+            "datos_verificados": datos, "entrega": "Escribe 3 BORRADORES distintos (angulo/tono diferente, cada uno con su gancho). Pasa cada uno por guion_checklist y corrige hasta ok. Muestralos COMPLETOS al usuario con AskUserQuestion para que apruebe uno (o pida cambios) ANTES de renderizar."}

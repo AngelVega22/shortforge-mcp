@@ -131,6 +131,16 @@ def build(spec, folder):
         est = sc.get("estilo")  # variedad de animacion: cada escena puede usar otro motor
         if sc.get("anim"):  # animacion ilustrada completa (chain-reaction, pixel-game, papercut, cross-section, money-split, zack-d-films)
             seg = {"anim": sc["anim"], "spec": dict(sc.get("spec") or {})}
+        elif est == "mundo3d" or sc.get("layout") == "mundo3d":
+            beat = {"layout": "mundo3d", "mundo": sc.get("mundo", {}), "props": [dict(p) for p in sc.get("props", [])], "label": sc.get("label")}
+            for p in beat["props"]:
+                for kk in ("path", "image"):
+                    if p.get(kk) and not os.path.isabs(p[kk]):
+                        p[kk] = os.path.join(folder, p[kk])
+            for o in beat["mundo"].get("objetos", []):
+                if o.get("image") and not os.path.isabs(o["image"]):
+                    o["image"] = os.path.join(folder, o["image"])
+            seg = {"scene": beat}
         elif est in ("art", "phone") or sc.get("layout") in ("art", "phone"):
             lay = sc.get("layout") or est
             beat = {"layout": lay}
@@ -173,6 +183,10 @@ def build(spec, folder):
               voice_exaggeration=float(spec.get("voice_exaggeration", 0.5)), voice_cfg=float(spec.get("voice_cfg", 0.5)),
               voice_pause=float(spec.get("voice_pause", 0.22)),
               sfx_volume=float(spec.get("sfx_volume", 0.08)))
+    if spec.get("subs_palabra"):  # subtitulos de UNA palabra grande a la vez (como los reels virales de referencia)
+        kw["caption_style"] = {"words_per_line": 1, "size": 150, "y": 1330, **(spec.get("caption_style") or {})}
+    elif spec.get("caption_style"):
+        kw["caption_style"] = spec["caption_style"]
     if spec.get("voice_sample"):
         kw["voice_sample"] = spec["voice_sample"]
     if spec.get("voice_file"):
@@ -218,7 +232,7 @@ def portada_limpia(spec, out_png, title):
     return out_png
 
 
-BRIEFING_CLAVES = ("idea", "estilo", "momento", "voz")
+BRIEFING_CLAVES = ("idea", "estilo", "momento", "voz", "guion_aprobado")
 
 
 def exigir_briefing(spec):
@@ -235,6 +249,8 @@ def exigir_briefing(spec):
         faltan.append(f"estilo valido ({', '.join(sorted(ids))})")
     if not faltan and spec.get("estilo") and spec["estilo"] != b["estilo"]:
         faltan.append("estilo del spec distinto al elegido en el briefing")
+    if not faltan and b.get("guion_aprobado") not in (True, "si", "sí", "aprobado"):
+        faltan.append("guion_aprobado (el usuario debe APROBAR el guion completo; usa brief_guion + guion_checklist y muestralo)")
     if faltan:
         q = galeria.preguntas(spec.get("marca", ""), "ganchos", spec.get("tema", ""), 1, "")
         raise ValueError("FALTAN LAS PREGUNTAS PREVIAS al usuario: " + ", ".join(faltan) +
@@ -267,6 +283,33 @@ def validar(spec, folder):
         if "animado por codigo (auto)" in str(f.get("fuente", "")) and spec.get("estilo") == "stock_cinetico":
             out["avisos"].append(f"escena {f['escena']}: pidio video real y cayo a fondo animado (sin clave/red o sin resultados)")
     palabras = sum(len((s.get("say") or s.get("text") or "").split()) for s in spec.get("scenes", []))
+    try:
+        import galeria
+        guion = " ".join((s.get("say") or s.get("text") or "") for s in spec.get("scenes", []))
+        ck = galeria.guion_checklist(guion, "Kuramente" if "kura" in (spec.get("tema", "") + spec.get("name", "")).lower() or spec.get("marca") == "kuramente" else spec.get("marca", "Bun Digital"))
+        out["guion"] = ck
+        if not ck["ok"]:
+            out["avisos"].append(f"guion {ck['puntaje']}/100: " + " | ".join(ck["avisos"][:3]))
+    except Exception:
+        pass
+    try:  # tiempo estimado: voz (solo frases que NO estan en cache) + render + codificado
+        import server as _sv
+        txt = _sv._tts_text(" ".join((s.get("say") or s.get("text") or "") for s in spec.get("scenes", [])), "es")
+        ref = spec.get("voice_sample") or ""
+        lim = os.path.join(folder, "_muestra_limpia.wav")  # la voz se clona desde la muestra ya limpiada: la cache usa ESE archivo
+        ref = lim if os.path.exists(lim) else (ref if os.path.isabs(ref) or not ref else os.path.join(HERE, ref))
+        ex = float(spec.get("voice_exaggeration", 0.5))
+        falta = 0
+        for c in _sv._chunks(txt, per_sentence=float(spec.get("voice_pause", 0.22)) > 0.3):
+            c = c if c[-1:] in ".!?…" else c + "."
+            exx = 0.9 if re.match(r"\W*(?i:hus+)\b", c) else ex
+            if not os.path.exists(_sv._chunk_cache(c, ref, "es", exx, float(spec.get("voice_cfg", 0.5)))):
+                falta += len(c.split())
+        dur_v = sum(len((s.get("say") or s.get("text") or "").split()) for s in spec.get("scenes", [])) / 2.4
+        out["tiempo_estimado_min"] = round((falta * 3.3 + dur_v * 1.7 + 70) / 60, 1)
+        out["palabras_de_voz_nuevas"] = falta
+    except Exception:
+        pass
     out.update({"fondos": info.get("fondos"), "palabras": palabras, "duracion_estimada_s": round(palabras / 2.4 + 2),
                 "estilo": spec.get("estilo", "stick")})
     out["ok"] = not out["problemas"]

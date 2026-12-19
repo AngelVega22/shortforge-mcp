@@ -116,3 +116,10 @@ El 75-80 % del guion es el problema; la marca solo entra en las ultimas 2 frases
 
 ## Originalidad
 Lee `historial_contenido.json` antes de escribir: cambia de tema, de personaje y de gancho. Un trend ya usado solo vuelve con una tematica y una historia totalmente distintas (nunca la misma panaderia/ferreteria/pueblo).
+
+
+## Calidad del guion (el usuario dijo que sonaban "hechos por un analfabeta")
+1. Llama `brief_guion(marca, idea, estilo, duracion_s)` y SIGUE sus reglas: habla como colega, frases cortas, escena concreta (hora, dialogo literal, nombre), UNA funcion del producto como alivio, cero palabras de folleto.
+2. Escribe 3 BORRADORES con angulos distintos (por ejemplo: historia con dialogo / dato incomodo / humor absurdo). Pasa cada uno por `guion_checklist` y corrige hasta puntaje >= 70.
+3. El agente principal los muestra COMPLETOS al usuario con AskUserQuestion (Aprobar A / B / C / Quiero cambios). Sin aprobacion no se renderiza (`briefing.guion_aprobado`).
+4. Referencias que SI tienen vistas: historias o ideas absurdas con personajes y un giro, subtitulos palabra por palabra, una sola idea. Mira `galeria/galeria.json` > `referencias`.

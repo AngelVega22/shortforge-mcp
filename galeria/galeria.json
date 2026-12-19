@@ -793,6 +793,26 @@
    ]
   },
   {
+   "id": "mundo3d",
+   "nombre": "Mundo 3D de bloques (estilo Roblox / low-poly) con personajes que actuan",
+   "tags": [
+    "historia",
+    "absurdo",
+    "humor",
+    "trend",
+    "personajes",
+    "narrativa",
+    "pueblo"
+   ],
+   "cuando": "Mini-historias absurdas con personajes de bloques en un pueblo/calle (carteles, edificios, camara que se mueve, lluvia o nieve) y subtitulos de UNA palabra: el estilo de los reels de referencia con 12-35 mil likes.",
+   "momentos": [
+    "Plano general del pueblo con un cartel absurdo y la camara avanzando",
+    "Personajes que caminan, saludan o se asustan segun la voz",
+    "Objeto gigante que aparece y todos reaccionan (camara que sube)"
+   ],
+   "spec": "scene: {estilo:'mundo3d', mundo:{cielo, suelo, lluvia|nieve, camara:{desde,hacia,a_desde,a_hacia}, personajes:[{x,z,camisa,patron,gorro,cara,anim:idle|walk|wave|shock|point|jump|talk|estornuda,camina_a}], objetos:[{tipo:cartel|casa|arbol|edificio|torre|pantalla|farol|caja}]}, label:'texto', props:[...], say} + spec.subs_palabra:true"
+  },
+  {
    "id": "stock_cinetico",
    "nombre": "Video de stock real + texto cinetico (sin personaje)",
    "tags": [
@@ -978,14 +998,139 @@
  "animaciones_faltan": [
   "Pizarra con trazos dibujados en vivo (draw-on)",
   "Pantalla dividida antes/despues (wipe)",
-  "Avatar/persona real hablando (no hay modelo local gratis)",
   "Texto-a-video generativo (requiere API de pago; descartado: 'sin APIs')",
-  "Capturas REALES de la app logueada (las debe enviar el usuario)"
+  "Capturas REALES de la app logueada (las debe enviar el usuario)",
+  "Blobs planos con fondo crema y titulo a mano (estilo 'signos del zodiaco')",
+  "Cuarto en pixel-art con barra de vida y personaje meme",
+  "Pantalla dividida: mundo 3D arriba + tarjeta educativa abajo (estilo 'codigo callejero')",
+  "Sincronia de labios (la boca se mueve con la voz)"
  ],
  "preguntas_por_video": [
   "1) Idea: gancho/trend/tema (3-4 opciones de la galeria, sin repetir).",
   "2) Animacion: estilo (3-4 sugerencias segun el tema, distinto al video anterior) o 'otra: dime'.",
   "3) Que debe HACER la animacion: momento clave / efecto (sugerencias concretas segun el estilo elegido).",
   "4) Voz + duracion + musica/tono (voz siempre se pregunta; sugiere musica distinta a la ultima)."
+ ],
+ "guion": {
+  "reglas": [
+   "Habla como un colega que le cuenta algo a otro colega, NO como folleto: frases cortas (6-12 palabras) y una larga de vez en cuando; la voz tiene que poder decirse en un aliento.",
+   "Una sola idea por video. El producto aparece como ALIVIO al final de una escena concreta, no como lista de funciones.",
+   "Escena concreta: hora exacta, objeto, frase literal de un paciente/cliente ('Doctora, ¿tiene hora?'), nombre propio. Lo abstracto no se ve ni se recuerda.",
+   "Estructura: gancho (conflicto o pregunta incomoda, max 12 palabras) -> escalada (2 golpes que empeoran) -> giro ('hasta que...') -> alivio con UNA funcion -> cierre humano (pregunta para comentar / sigueme).",
+   "Humor por especificidad y exageracion creible; el remate va al final de la frase; una repeticion con variacion (regla de tres) funciona.",
+   "Segunda persona ('tu') y verbos concretos (contestas, pierdes, apuntas, arrastras). Cero verbos de brochure (potencia, optimiza, centraliza, gestiona, junta).",
+   "Para la voz: nada de siglas ni parentesis, numeros en palabras, sin dos palabras muy parecidas seguidas (Yape/Plin se leen mal: ponlas dentro de una frase corta).",
+   "Prueba final: leelo en voz alta. Si suena a anuncio o a lista del manual, reescribelo."
+  ],
+  "antipatrones": [
+   "todo en un solo lugar",
+   "junta tu",
+   "te ayuda a",
+   "plataforma",
+   "solucion",
+   "optimiza",
+   "potencia tu",
+   "gestiona",
+   "centraliza",
+   "innovador",
+   "esto es para ti",
+   "descubre como",
+   "sabias que",
+   "en este video",
+   "cuentame en los comentarios cuantas",
+   "no te lo pierdas"
+  ],
+  "palabras_funcion": [
+   "agenda",
+   "calendario",
+   "pagina",
+   "finanzas",
+   "portal",
+   "pagos",
+   "cobros",
+   "recordatorios",
+   "reservas",
+   "asistente",
+   "importar",
+   "formularios",
+   "marketing",
+   "insignia",
+   "equipo",
+   "notas"
+  ],
+  "ejemplo_malo": "Kuramente junta tu página pública, tu calendario y tus finanzas, para que nada se te pase.",
+  "ejemplo_bueno": "Son las 11:47 de la noche. Un paciente nuevo escribe: 'Doctora, ¿tiene hora?'. Tú ya dormías. A la mañana, ya reservó con otra. Hasta que tu página responde por ti: ahí están tus horarios, y él elige uno. Tú sigues durmiendo."
+ },
+ "referencias": [
+  {
+   "id": "r1",
+   "video": "Cartel 'PROHIBIDO ESTORNUDAR' (12.5K likes, 7.8K envios)",
+   "estilo": "3D bloques, noche lluviosa, 3 personajes con camisas de cuadros y gorro, cartel de madera con orden municipal",
+   "claves": [
+    "ley absurda",
+    "personajes en fila",
+    "cartel legible"
+   ]
+  },
+  {
+   "id": "r2",
+   "video": "Torre-semaforo gigante en pueblo nevado ('EEEAAUUUH', 1K envios)",
+   "estilo": "3D low-poly pastel, casas diminutas, objeto gigante que domina el plano, texto onomatopeya",
+   "claves": [
+    "escala absurda",
+    "camara alta",
+    "paleta suave"
+   ]
+  },
+  {
+   "id": "r3",
+   "video": "Signos del zodiaco (4.8K likes, 1.1K envios)",
+   "estilo": "2D blobs planos con carita, fondo crema punteado, titulo a mano grande en negro+rojo, subtitulo con la palabra actual resaltada",
+   "claves": [
+    "numerado 'N° 3'",
+    "palabra resaltada",
+    "personajes simples"
+   ]
+  },
+  {
+   "id": "r4",
+   "video": "Cuarto pixel-art con barra de vida (19K likes, 35.8K envios)",
+   "estilo": "Pixel-art 2D, luna en ventana, personaje y peluche meme, barra HP, rotulos 'el paciente (aun sano)' estilo videojuego, subtitulos en caja negra",
+   "claves": [
+    "salud/medicina con humor negro",
+    "barra de vida",
+    "meme"
+   ]
+  },
+  {
+   "id": "r5",
+   "video": "Codigo Callejero (educativo, pantalla dividida)",
+   "estilo": "3D estilizado arriba con personajes expresivos y subtitulo grande; abajo tarjeta educativa (codigo JSON) con la linea activa resaltada",
+   "claves": [
+    "educativo + personajes",
+    "tarjeta con lo que se explica"
+   ]
+  },
+  {
+   "id": "r6",
+   "video": "Personajes Roblox con subtitulo de UNA palabra (35.9K likes, 3.8K compartidos)",
+   "estilo": "3D Roblox, atardecer, camara baja frontal, un personaje con sombrero asustado entre otros que pasan",
+   "claves": [
+    "subtitulo de una palabra",
+    "camara baja",
+    "humor absurdo"
+   ]
+  },
+  {
+   "id": "comun",
+   "video": "Lo que comparten todas",
+   "estilo": "Historias o ideas absurdas con PERSONAJES (no solo texto), mundo coherente, voz narrando, subtitulo grande palabra por palabra, un solo chiste/idea por video, mucho 'envio' (compartir) mas que likes.",
+   "claves": [
+    "personaje + mundo",
+    "una idea absurda",
+    "subtitulos palabra por palabra",
+    "guion con giro"
+   ]
+  }
  ]
 }

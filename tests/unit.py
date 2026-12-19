@@ -230,7 +230,7 @@ try:
     check(False, "sin briefing debe fallar")
 except ValueError as _e:
     check("PREGUNTAS PREVIAS" in str(_e), "make_reel exige las preguntas previas (briefing)")
-_sp["briefing"] = {"idea": "a", "estilo": "chain_reaction", "momento": "b", "voz": "Tercera"}
+_sp["briefing"] = {"idea": "a", "estilo": "chain_reaction", "momento": "b", "voz": "Tercera", "guion_aprobado": True}
 _sp["estilo"] = "chain_reaction"
 try:
     _reel.exigir_briefing(_sp)
@@ -243,12 +243,31 @@ try:
     check(False, "estilo invalido debe fallar")
 except ValueError:
     check(True, "estilo invalido falla")
-_v = _reel.validar({**_sp, "briefing": {"idea": "a", "estilo": "stick", "momento": "b", "voz": "x"}, "estilo": "stick", "formato": "test"}, ".")
+_v = _reel.validar({**_sp, "briefing": {"idea": "a", "estilo": "stick", "momento": "b", "voz": "x", "guion_aprobado": True}, "estilo": "stick", "formato": "test"}, ".")
 check(isinstance(_v, dict) and "problemas" in _v and "duracion_estimada_s" in _v, "validar_reel devuelve diagnostico sin renderizar")
 import galeria as _g
 check(len(_g.opciones("animaciones", "", 4, False, "causa efecto")) == 4 and _g.preguntas("kuramente")["preguntas"], "preguntas_video y animaciones por tema")
 import stock as _st
 check(_st._score_hit({"tags": "office, green-screen, woman", "duration": 10}, ["office", "woman"]) < _st._score_hit({"tags": "office, woman", "duration": 10}, ["office", "woman"]), "stock penaliza pantalla verde")
+
+# --- guion: checklist, voz verificada, mundo 3D ---
+_malo = "Kuramente junta tu página pública, tu calendario y tus finanzas, para que nada se te pase. Prueba catorce días gratis. Sígueme para más."
+_bueno = _g.cargar()["guion"]["ejemplo_bueno"] + " Prueba Kuramente catorce días gratis. Sígueme y cuéntame: ¿a qué hora te escriben a ti?"
+check(not _g.guion_checklist(_malo)["ok"] and _g.guion_checklist(_bueno)["ok"], "guion_checklist distingue un guion de folleto de uno hablado")
+_r = _reel.exigir_briefing
+try:
+    _r({"name": "y.mp4", "briefing": {"idea": "a", "estilo": "stick", "momento": "b", "voz": "x"}})
+    check(False, "sin guion aprobado debe fallar")
+except ValueError as _e2:
+    check("guion_aprobado" in str(_e2), "el briefing exige guion aprobado")
+_ns = {}
+_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
+exec(_src[_src.index("_NUMW = set("):_src.index("def _chunk_sim")], _ns)
+check(_ns["_voz_similar"]("Así era mi agenda hace un año, hace un año.", "Así era mi agenda hace un año.") < 0.85, "verificacion de voz detecta frase repetida")
+check(_ns["_voz_similar"]("Prueba 14 días gratis, en curamente punto com", "Prueba catorce días gratis, en kuramente puntocom.") > 0.85, "verificacion de voz tolera numeros y la marca")
+import mundo3d as _m3
+_fr = _m3.scene_fn({"mundo": {"cielo": "dia", "suelo": "pasto", "personajes": [{"x": 0, "z": 0, "anim": "wave"}], "objetos": [{"tipo": "cartel", "x": 3, "z": 0, "texto": "HOLA"}]}}, 0, 2.0)(0.5)
+check(_fr.size == (1080, 1920), "mundo3d genera un cuadro 9:16")
 
 print(f"OK {ok} comprobaciones")
 
